@@ -1,0 +1,597 @@
+import "./style.css";
+import {
+  BookOpen,
+  Folder,
+  SquareTerminal,
+  Settings,
+  CodeXml,
+  Store,
+  LayoutGrid,
+  Minus,
+  Maximize2,
+  X,
+  Calculator,
+  Timer,
+  ListChecks,
+  createElement,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+} from "lucide";
+import { attach, term, boot, request, save, disk } from "./machine.js";
+import { tracks, lessons, reading } from "./courses.js";
+import { sky } from "./sky.js";
+const $ = (s) => document.querySelector(s);
+const prefs = JSON.parse(localStorage.vira || "{}");
+const state = Object.assign(
+  {
+    name: "Student",
+    day: 1,
+    completed: [],
+    apps: [],
+    theme: "Light",
+    wall: "Fjord",
+    size: 15,
+    ram: 256,
+    key: "Ctrl + K",
+    sound: true,
+    data: {},
+  },
+  prefs,
+);
+const persist = () => (localStorage.vira = JSON.stringify(state));
+function el(parent, tag, text, cls) {
+  const x = document.createElement(tag);
+  if (text != null) x.textContent = text;
+  if (cls) x.className = cls;
+  parent.append(x);
+  return x;
+}
+function btn(p, label, fn, icon, cls) {
+  const b = el(p, "button", label, cls);
+  if (icon) b.prepend(createElement(icon));
+  b.onclick = async () => {
+    try {
+      await fn();
+    } catch (e) {
+      notice(e.message);
+    }
+  };
+  return b;
+}
+let timer;
+function notice(msg) {
+  clearTimeout(timer);
+  $("#toast").hidden = false;
+  $("#toast").textContent = msg;
+  timer = setTimeout(() => ($("#toast").hidden = true), 5000);
+}
+function paint() {
+  document.body.className = state.theme;
+  document.documentElement.style.fontSize = state.size + "px";
+  $("#user").textContent = state.name;
+  sky(state.wall);
+  persist();
+}
+paint();
+function tick() {
+  $("time").textContent = new Date().toLocaleString([], {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+tick();
+setInterval(tick, 10000);
+const icons = {
+  Academy: BookOpen,
+  Terminal: SquareTerminal,
+  Files: Folder,
+  Editor: CodeXml,
+  Store,
+  Settings,
+  Calculator,
+  Focus: Timer,
+  Board: ListChecks,
+};
+const packs = import.meta.glob(
+  "./apps/{Calculator,Focus,Board}.js",
+);
+const windows = new Map();
+let z = 1,
+  current;
+function focus(w) {
+  current?.classList.remove("active");
+  current = w;
+  w.hidden = false;
+  w.classList.add("active");
+  w.style.zIndex = ++z;
+  if (w.id === "Terminal" && term.element) term.focus();
+  dock();
+}
+function hide(w, close) {
+  w.hidden = true;
+  if (close && w.id !== "Terminal" && w.id !== "Editor") {
+    w.controller.abort();
+    windows.delete(w.id);
+    w.remove();
+  }
+  dock();
+}
+function launch(name) {
+  $("aside").hidden = true;
+  if (windows.has(name)) {
+    const w = windows.get(name);
+    focus(w);
+    return w.panel;
+  }
+  const w = el($("main"), "section", null, "window");
+  w.id = name;
+  w.controller = new AbortController();
+  windows.set(name, w);
+  const bar = el(w, "div", null, "bar");
+  bar.append(createElement(icons[name]));
+  el(bar, "b", name);
+  function toggle() {
+    w.classList.toggle("full");
+  }
+  for (const [label, icon, fn] of [
+    ["Minimize", Minus, () => hide(w)],
+    ["Maximize or restore", Maximize2, toggle],
+    ["Close", X, () => hide(w, true)],
+  ]) {
+    btn(bar, "", fn, icon).title = label;
+  }
+  w.onpointerdown = () => focus(w);
+  bar.ondblclick = (e) => {
+    if (!e.target.closest("button")) toggle();
+  };
+  bar.onpointerdown = (e) => {
+    if (e.target.closest("button") || w.classList.contains("full")) return;
+    const dx = e.clientX - w.offsetLeft,
+      dy = e.clientY - w.offsetTop;
+    bar.setPointerCapture(e.pointerId);
+    bar.onpointermove = (e) => {
+      w.style.left =
+        Math.max(0, Math.min(innerWidth - w.offsetWidth, e.clientX - dx)) +
+        "px";
+      w.style.top =
+        Math.max(0, Math.min($("main").clientHeight - 50, e.clientY - dy)) +
+        "px";
+    };
+    bar.onlostpointercapture = () => (bar.onpointermove = null);
+  };
+  const p = (w.panel = el(w, "div", null, "panel"));
+  focus(w);
+  const actions = {
+    Terminal: () => attach(p),
+    Academy: academy,
+    Files: files,
+    Editor: editor,
+    Settings: settings,
+    Store: store,
+  };
+  if (actions[name])
+    Promise.resolve(actions[name](p)).catch((e) => notice(e.message));
+  else
+    packs["./apps/" + name + ".js"]()
+      .then((m) =>
+        m.default(p, {
+          initial: state.data[name],
+          store: (v) => {
+            state.data[name] = v;
+            persist();
+          },
+          signal: w.controller.signal,
+          toast: notice,
+        }),
+      )
+      .catch((e) => notice(e.message));
+  return p;
+}
+function dock() {
+  const nav = $("nav");
+  nav.replaceChildren();
+  for (const name of [
+    "Launcher",
+    ...Object.keys(icons).slice(0, 6),
+    ...state.apps,
+  ]) {
+    const w = windows.get(name);
+    const b = btn(
+      nav,
+      "",
+      () =>
+        name === "Launcher"
+          ? search()
+          : w === current && !w.hidden
+            ? hide(w)
+            : launch(name),
+      icons[name] || LayoutGrid,
+      w && !w.hidden ? "running" : "",
+    );
+    b.title = name;
+    b.dataset.name = name;
+  }
+}
+function results() {
+  const q = $("aside input").value.toLowerCase(),
+    list = $("aside section");
+  list.replaceChildren();
+  for (const name of [...Object.keys(icons).slice(0, 6), ...state.apps])
+    if (name.toLowerCase().includes(q))
+      btn(list, name, () => launch(name), icons[name]);
+  for (const l of lessons)
+    if (q && (l.day + " " + l.course + " " + l.title).toLowerCase().includes(q))
+      btn(list, l.day + " · " + l.title, () => go(l.day), BookOpen);
+  if (!list.children.length) el(list, "p", "No matches");
+}
+function search() {
+  const a = $("aside");
+  a.hidden = !a.hidden;
+  if (!a.hidden) {
+    $("aside input").value = "";
+    results();
+    $("aside input").focus();
+  }
+}
+$("aside input").oninput = results;
+document.onpointerdown = (e) => {
+  if (!e.target.closest("aside,nav")) $("aside").hidden = true;
+};
+document.onkeydown = (e) => {
+  if (e.key === "Escape") $("aside").hidden = true;
+  if (e.ctrlKey && e.key.toLowerCase() === state.key.at(-1).toLowerCase()) {
+    e.preventDefault();
+    search();
+  }
+  if (e.ctrlKey && e.key === "s" && current?.id === "Editor") {
+    e.preventDefault();
+    $("#Editor button.primary").click();
+  }
+};
+function go(day) {
+  state.day = day;
+  persist();
+  academy(launch("Academy"));
+}
+function academy(p) {
+  p.replaceChildren();
+  const l = lessons[state.day - 1];
+  const side = el(p, "div", null, "side");
+  el(side, "strong", "90-day path");
+  el(side, "small", state.completed.length + " of 90 complete");
+  const progress = el(side, "progress");
+  progress.max = 90;
+  progress.value = state.completed.length;
+  for (const t of tracks) {
+    const group = el(side, "details");
+    group.open = t === l.course;
+    el(group, "summary", t);
+    for (const a of lessons.filter((a) => a.course === t))
+      btn(
+        group,
+        (state.completed.includes(a.day) ? "✓ " : a.day + "  ") + a.title,
+        () => go(a.day),
+        null,
+        a === l ? "selected" : "",
+      );
+  }
+  const page = el(p, "article");
+  const top = el(page, "div", null, "row");
+  el(
+    top,
+    "small",
+    "DAY " + String(l.day).padStart(2, "0") + "  /  " + l.course.toUpperCase(),
+  );
+  const prev = btn(top, "", () => go(l.day - 1), ChevronLeft);
+  prev.disabled = l.day === 1;
+  prev.title = "Previous lesson";
+  const next = btn(top, "", () => go(l.day + 1), ChevronRight);
+  next.disabled = l.day === 90;
+  next.title = "Next lesson";
+  el(page, "h1", l.title);
+  const [heading, lecture, tip] = reading[tracks.indexOf(l.course)];
+  const intro = el(page, "details", null, "reading");
+  el(intro, "summary", "Read · " + heading);
+  el(intro, "p", lecture);
+  el(page, "p", l.explanation);
+  el(page, "small", "EXAMPLE");
+  el(page, "pre", l.example);
+  el(page, "small", "YOUR TASK");
+  el(page, "p", l.task);
+  const hint = el(page, "details");
+  el(hint, "summary", "Show a hint");
+  el(
+    hint,
+    "p",
+    l.day <= 30
+      ? "Try this command in Terminal first: " +
+          l.solution.split(" ")[0] +
+          ". Save just the script in " +
+          l.filename +
+          "."
+      : "Keep the supplied function signature. The first step uses " +
+          l.solution.split("\n")[1].trim().split(/[;(]/)[0] +
+          ". Complete earlier imports first.",
+  );
+  el(hint, "p", tip);
+  const row = el(page, "div", null, "row");
+  btn(
+    row,
+    "Edit " + l.filename,
+    () => edit(l.filename, l.starter),
+    CodeXml,
+    "primary",
+  );
+  const run = btn(
+    row,
+    "Run tests",
+    async () => {
+      if (
+        windows.get("Editor")?.panel.dirty &&
+        $("#Editor input").value === l.filename
+      )
+        throw Error("Save your changes in Editor first");
+      await save();
+      run.disabled = true;
+      out.textContent = "Running in Linux…";
+      try {
+        const [code, msg] = await request("test", l.test);
+        out.textContent = code
+          ? "Check " + l.filename + " and save before running.\n" + msg
+          : "Passed · Day " + l.day;
+        if (!code) {
+          if (!state.completed.includes(l.day)) {
+            state.completed.push(l.day);
+            persist();
+          }
+          if (state.sound) {
+            const ac = new AudioContext(),
+              tone = ac.createOscillator(),
+              gain = ac.createGain();
+            gain.gain.value = 0.045;
+            tone.connect(gain).connect(ac.destination);
+            tone.start();
+            tone.stop(ac.currentTime + 0.15);
+            tone.onended = () => ac.close();
+          }
+          academy(p);
+        }
+      } finally {
+        run.disabled = false;
+      }
+    },
+    Check,
+  );
+  const out = el(
+    page,
+    "output",
+    state.completed.includes(l.day) ? "Passed · Day " + l.day : "",
+  );
+  side.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
+}
+function editor(p) {
+  const row = el(p, "div", null, "row");
+  const path = el(row, "input");
+  path.value = "notes.txt";
+  path.setAttribute("aria-label", "Relative file path");
+  btn(
+    row,
+    "Save",
+    async () => {
+      await save();
+      if (
+        !path.value.trim() ||
+        path.value.startsWith("/") ||
+        path.value.split("/").some((n) => !n || n === "." || n === "..")
+      )
+        throw Error("Enter a file name");
+      await request("write", [path.value, box.value]);
+      await save();
+      p.dirty = false;
+      $("#Editor .bar b").textContent = "Editor";
+      notice("Saved ~/" + path.value);
+    },
+    null,
+    "primary",
+  );
+  const box = el(p, "textarea");
+  box.spellcheck = false;
+  box.setAttribute("aria-label", "Code");
+  box.oninput = path.oninput = () => {
+    p.dirty = true;
+    $("#Editor .bar b").textContent = "Editor • unsaved";
+  };
+}
+async function edit(name, starter = "") {
+  const home = await save(),
+    p = launch("Editor");
+  if (p.dirty && !confirm("Discard unsaved editor changes?")) return;
+  const data = Object.hasOwn(home, name)
+    ? new TextDecoder("utf8", { fatal: true }).decode(
+        Uint8Array.from(atob(home[name][0]), (c) => c.charCodeAt(0)),
+      )
+    : starter;
+  if (data.includes("\0")) throw Error("Only UTF-8 text can be edited");
+  p.querySelector("input").value = name;
+  p.querySelector("textarea").value = data;
+  p.dirty = false;
+  $("#Editor .bar b").textContent = "Editor";
+  p.querySelector("textarea").focus();
+}
+async function files(p) {
+  p.replaceChildren();
+  const row = el(p, "div", null, "row");
+  el(row, "strong", "/home/student");
+  btn(row, "New file", () => edit("untitled.txt"));
+  btn(row, "Refresh", () => files(p));
+  const home = await save();
+  for (const name of Object.keys(home).sort()) {
+    const r = el(p, "div", null, "row entry");
+    btn(r, name, () => edit(name), CodeXml);
+    btn(r, "Delete", async () => {
+      if (confirm("Delete " + name + "?")) {
+        await request("delete", name);
+        await files(p);
+      }
+    });
+  }
+  if (!Object.keys(home).length)
+    el(p, "p", "Home is empty. Create a file or save a lesson here.");
+}
+function store(p) {
+  p.replaceChildren();
+  el(p, "h1", "App Store");
+  el(
+    p,
+    "p",
+    "Local desktop tools. This 32-bit Linux lab has loopback networking only. Windows installers, 64-bit binaries and native GUI apps cannot run here.",
+  );
+  for (const [name, desc] of Object.entries({
+    Calculator: "Basic arithmetic and percentages",
+    Focus: "Work sessions and break timer",
+    Board: "A personal checklist",
+  })) {
+    const row = el(p, "div", null, "row entry");
+    row.append(createElement(icons[name]));
+    el(row, "strong", name);
+    el(row, "span", desc);
+    const installed = state.apps.includes(name);
+    if (installed) btn(row, "Open", () => launch(name));
+    btn(
+      row,
+      installed ? "Remove" : "Install",
+      async () => {
+        if (installed) {
+          if (windows.has(name)) hide(windows.get(name), true);
+          state.apps = state.apps.filter((a) => a !== name);
+        } else {
+          await packs["./apps/" + name + ".js"]();
+          state.apps.push(name);
+        }
+        persist();
+        dock();
+        store(p);
+      },
+      null,
+      "primary",
+    );
+  }
+}
+function settings(p) {
+  el(p, "h1", "Settings");
+  for (const [label, key, values] of [
+    ["Profile", "name"],
+    ["Theme", "theme", ["Light", "Dark"]],
+    ["Wallpaper", "wall", ["Fjord", "Dusk"]],
+    ["Display · px", "size", [14, 15, 16, 18]],
+    ["Success sound", "sound", [true, false]],
+    ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
+    ["Guest MiB · next reload", "ram", [192, 256, 384]],
+  ]) {
+    const r = el(p, "label", label, "row entry"),
+      input = el(r, values ? "select" : "input");
+    if (values) for (const v of values) input.add(new Option(String(v), v));
+    input.value = state[key];
+    input.onchange = () => {
+      state[key] = values
+        ? values[input.selectedIndex]
+        : input.value.slice(0, 32);
+      paint();
+    };
+  }
+  el(p, "h2", "Storage");
+  el(
+    p,
+    "p",
+    "Regular home files save every 4 seconds, up to 1 MiB. Save editor changes before leaving. Backups include settings, app data and progress.",
+  );
+  const info = el(p, "output");
+  const row = el(p, "div", null, "row");
+  btn(row, "Save now", async () => {
+    const files = await save();
+    info.textContent =
+      Object.values(files).reduce((n, [s]) => n + atob(s).length, 0) +
+      " bytes saved";
+  });
+  btn(row, "Export", async () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ version: 1, files: await save(), state })], {
+        type: "application/json",
+      }),
+    );
+    a.download = "orbit.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+  const file = el(p, "input");
+  file.type = "file";
+  file.hidden = true;
+  btn(row, "Restore", () => file.click());
+  file.onchange = async () => {
+    try {
+      const b = JSON.parse(await file.files[0].text());
+      if (
+        b.version !== 1 ||
+        !b.files ||
+        !Array.isArray(b.state.apps) ||
+        !b.state.apps.every((a) =>
+          ["Focus", "Calculator", "Board"].includes(a),
+        ) ||
+        !lessons[b.state.day - 1] ||
+        ![192, 256, 384].includes(b.state.ram)
+      )
+        throw Error("Invalid backup");
+      let size = 0;
+      for (const [name, [s, mode]] of Object.entries(b.files)) {
+        if (
+          !name ||
+          name.startsWith("/") ||
+          name.split("/").includes("..") ||
+          !Number.isInteger(mode)
+        )
+          throw Error("Invalid file");
+        size += atob(s).length;
+      }
+      if (size > 1048576) throw Error("Backup exceeds 1 MiB");
+      if (confirm("Replace this workspace with a trusted backup?")) {
+        await disk(b.files);
+        localStorage.vira = JSON.stringify(b.state);
+        window.onbeforeunload = null;
+        location.reload();
+      }
+    } catch (e) {
+      notice(e.message);
+    }
+  };
+  btn(row, "Reset", async () => {
+    if (confirm("Erase Orbit files, progress and preferences?")) {
+      await disk({});
+      localStorage.removeItem("vira");
+      window.onbeforeunload = null;
+      location.reload();
+    }
+  });
+}
+window.onbeforeunload = (e) => {
+  if (windows.get("Editor")?.panel.dirty) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+};
+window.onresize = () => {
+  sky(state.wall);
+  for (const w of windows.values()) {
+    if (w.offsetLeft + w.offsetWidth > innerWidth) w.style.left = "0";
+    if (w.offsetTop > innerHeight - 150) w.style.top = "0";
+  }
+};
+launch("Academy");
+launch("Terminal");
+boot(state.ram, (s) => ($("#status").textContent = s)).catch((e) =>
+  notice(e.message),
+);
