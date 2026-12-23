@@ -51,6 +51,7 @@ import {
   save,
   replaceHome,
   online,
+  disconnected,
 } from "./machine.js";
 import { tracks, lessons, reading } from "./courses.js";
 import { background, looks } from "./appearance.js";
@@ -816,6 +817,11 @@ function waitingForLinux(p, render) {
   );
   const timer = setInterval(() => {
     if (!hint.isConnected) return clearInterval(timer);
+    if (disconnected) {
+      clearInterval(timer);
+      hint.textContent = disconnected + ". Open Terminal for recovery.";
+      return;
+    }
     if (online) {
       clearInterval(timer);
       render(p).catch((e) => notice(e.message));
@@ -1316,11 +1322,52 @@ btn(
   LayoutGrid,
   "session",
 );
+const startApp = new URL(location.href).searchParams.get("app");
+if (["Me", "Academy", "Browser", "Terminal"].includes(startApp)) {
+  history.replaceState(null, "", location.pathname);
+  launch(startApp);
+}
+function recover(message) {
+  terminalNotice.hidden = false;
+  terminalNotice.textContent = message + ". ";
+  el(
+    terminalNotice,
+    "span",
+    live.engine === "Server"
+      ? "Close other Orbit sessions and make sure the local server is running. Retry loads the last saved files."
+      : "Retry loads the last saved files.",
+  );
+  const retry = btn(terminalNotice, "Retry Linux", async () => {
+    retry.disabled = true;
+    try {
+      if (live.engine === "Server") {
+        const status = await fetch("/vm/server.json", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(3500),
+        });
+        if (!status.ok || !(await status.json()).available) throw Error();
+      }
+      location.reload();
+    } catch {
+      notice("Start Orbit.cmd on this computer, then retry.");
+    } finally {
+      retry.disabled = false;
+    }
+  });
+  btn(terminalNotice, "Settings", () => launch("Settings")?.system());
+}
 let resumed = false;
 boot(
   state.ram,
   (s) => {
-    $("#status").textContent = s;
+    $("#status").textContent = disconnected || s;
+    if (disconnected) {
+      $("#status").classList.remove("online");
+      recover(disconnected);
+      for (const id of ["Store", "Display"])
+        windows.get(id)?.panel.redrawPackages?.();
+      return;
+    }
     $("#status").classList.toggle("online", online);
     terminalNotice.hidden = online;
     terminalNotice.textContent = online
@@ -1333,7 +1380,6 @@ boot(
   },
   live,
 ).catch((e) => {
-  terminalNotice.hidden = false;
-  terminalNotice.textContent = `Linux failed: ${e.message} — terminal input is unavailable.`;
+  recover("Linux failed · " + e.message);
   notice(e.message);
 });

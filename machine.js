@@ -37,11 +37,13 @@ let vm,
   pending,
   queue = Promise.resolve(),
   online = false;
-export { online };
+let disconnected = "";
+export { online, disconnected };
 export function request(action, data = null) {
   const task = queue.then(
     () =>
       new Promise((ok, no) => {
+        if (disconnected) return no(Error(disconnected));
         const id = ++seq;
         const timer = setTimeout(
           () => {
@@ -82,7 +84,9 @@ export async function replaceHome(files) {
 export function save(poll = false) {
   const run = async () => {
     if (!online || replacing)
-      throw Error("Linux is starting or replacing the workspace");
+      throw Error(
+        disconnected || "Linux is starting or replacing the workspace",
+      );
     const [removed, first] = await request("sync");
     if (!first && !removed.length) return poll ? undefined : snapshot;
     const files = Object.assign(Object.create(null), snapshot);
@@ -181,7 +185,10 @@ export async function boot(ram, status, options = {}) {
         }
         clearTimeout(timer);
         online = false;
-        status(e.reason || "Server unavailable · check Settings");
+        disconnected = e.reason || "Linux server disconnected";
+        pending?.done(disconnected);
+        pending = null;
+        status(disconnected);
       };
     }
     connect();
@@ -237,6 +244,7 @@ export async function boot(ram, status, options = {}) {
         await restoreHome(files, status);
         await request("size", [term.rows, term.cols]);
         clearTimeout(timer);
+        if (disconnected) return;
         online = true;
         status("Linux online");
         setInterval(() => {

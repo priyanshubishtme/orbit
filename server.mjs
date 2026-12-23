@@ -15,6 +15,7 @@ const binary =
   process.env.QEMU || (existsSync(local) ? local : "qemu-system-x86_64");
 const types = {
   ".html": "text/html",
+  ".webmanifest": "application/manifest+json",
   ".js": "text/javascript",
   ".wasm": "application/wasm",
   ".css": "text/css",

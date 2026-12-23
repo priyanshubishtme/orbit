@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Orbit",
+  "short_name": "Orbit",
+  "description": "A personal Linux desktop for learning, studying and building software.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111a36",
+  "theme_color": "#111a36",
+  "icons": [
+    {"src": "/orbit.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name":"Study today", "url":"/?app=Academy"},
+    {"name":"My day", "url":"/?app=Me"},
+    {"name":"Browser", "url":"/?app=Browser"},
+    {"name":"Terminal", "url":"/?app=Terminal"}
+  ]
+}
