@@ -1,32 +1,38 @@
 # Orbit verification
 
-[Orbit on GitHub](https://github.com/priyanshubishtme/orbit) contains the desktop, Linux build recipes, Academy and tests. This update went directly to Orbit main as requested. No new pull request or public deployment was created. Typo was left unchanged.
+[Orbit main](https://github.com/priyanshubishtme/orbit) contains the source and tests. Changes were pushed directly to the requested branch. No public site was deployed, no pull request was opened for this update and Typo was left unchanged.
 
-## What runs
+## Run locally
 
-Use [the local server](http://127.0.0.1:4180/) for x86-64 Linux with optional outbound networking, Alpine Store downloads and a disk. Use [the preview](http://localhost:4173/) for in-browser Linux. Both need a running local web service. See [setup and recovery](README.md).
+- [Server edition](http://127.0.0.1:4180/) uses QEMU with a 1 GiB default. Choose 512, 1024, 1536 or 2048 MiB. Enable Internet access and reboot with at least 1024 MiB for the graphical Store.
+- [Browser preview](http://localhost:4173/) uses v86 with a 256 MiB default. Choose 192, 256, 384 or 512 MiB. This runtime supports the shell and lessons without guest internet.
+- Both guests use a browser home limit of 1, 4, 8 or 16 MiB. The server can attach a separate 256 MiB, 1 GiB or 2 GiB persistent disk. The host needs additional memory for Node, the browser, emulation and the local AI model. The model file is about 491 MB. Peak host RAM was not measured.
 
-| Resource | Browser | Server |
-| --- | --- | --- |
-| Default guest RAM | 256 MiB | 1 GiB |
-| Selectable guest RAM | 192 to 512 MiB | 512 MiB to 2 GiB |
-| Synced regular home files | 1 to 16 MiB | 1 to 16 MiB |
-| Additional disk | None | Optional 256 MiB, 1 GiB or 2 GiB |
+See [setup](README.md) and the [operations guide](RUNBOOK.md) for installation, recovery and disabling startup.
 
-Guest allocations exclude the host OS, browser and emulator. Peak host RAM was not measured. Files in home are local to a browser profile and origin. Server disks persist separately on the host.
+## Tests on the development computer
 
-## Evidence
+### Linux and desktop
 
-- Rebuilt both Alpine images and the production UI. Tested with Edge and Playwright in disposable profiles.
-- The full browser Academy suite rejected all 90 incorrect submissions and accepted all 90 reference solutions. This run preceded the final file importer and focus controls. The lesson definitions and test dispatch stayed unchanged. The server suite separately passed day one through Editor.
-- Local server tests exercised 1 GiB and 2 GiB guests, read and wrote a 256 MiB virtual drive and installed Links, nano, jq and tree. The Store UI installed and removed tree. Individual interactive workflows in each package and all disk sizes were not exhaustively tested.
-- The final server test retrieved an article, ran an imported Python file, moved it, imported a project with an apostrophe and spaces in its name, skipped a hidden file, ran unittest against the imported module, imported 40 additional sample modules and rejected a duplicate batch.
-- Desktop checks exercised tasks, focus restrictions, optional Player access, notes, bookmarks, local retrieval, WAV loading, timestamp notes, Academy notes and installing, using and removing Sketch, Soundscape and Keys. No private media or account content was committed.
-- The sequential settings run passed window movement and maximize, profile changes, keyboard shortcut, display options and restoration of the 8 KiB file at 192 and 384 MiB.
-- The final sequential browser smoke run passed shell input, Files, Editor, day one, Calculator, Focus, Board, search, JSON download, reload, reset and restore. Running multiple emulator suites together caused reboot timeouts at 90 seconds. Both suites passed separately with a 180-second boot allowance.
+- Built the server and browser images and the production frontend. The server guest booted Linux 7.3.9-0-virt x86-64. A timed direct server run reached the guest bridge in 7.43 seconds. This is one measurement, excluding browser startup and package downloads.
+- Installed and uninstalled XCalc, XClock and XTerm from Store. Verified nonblank rendered windows and sent a command through the XTerm canvas. Orbit Files showed the file it created. An early screenshot test could mistake a cursor for an application. The final check requires more than 500 bright pixels and tests input.
+- Store installed tree, curl, jq, Links, nano and SQLite. The test removed five packages, rebooted with the remaining selection and verified tree --version in the terminal. This checks installation and selection recovery. Full interactive workflows in all six tools were not exercised.
+- Server tests ran Python, moved files, imported a folder, skipped a hidden file, ran unittest, imported 40 generated modules, rejected duplicate names and checked a 55,000-byte file after reboot. A stale guest initially broke the sync test. The updated server now uses a versioned guest image.
+- Settings tests restored the 8 KiB file at 192 and 384 MiB and verified window controls, keyboard, profile and display settings. The browser smoke run verified terminal input, Files, Editor, day one, Calculator, Focus, Board, launcher search, export, reload, reset and restore. Desktop checks exercised Me, tasks, focus restrictions, bookmarks, Notes, local retrieval, WAV audio, VP8 video, timestamp notes, Sketch, Soundscape and Keys.
+- Chromium, Firefox and WebKit passed the HTML preview script-blocking check, stage navigation, keyboard window switching and duplicate-tab guard. Boot, package and media coverage used Edge. The three-engine check was limited to those UI features.
+- The disk tool passed a disposable test of interrupted blank allocation, basic FAT32 header validation, backup collision rejection, restore and wrong-size rejection. Checked the existing local 256 MiB drive header without modifying its contents.
+- The dependency audit reported zero known vulnerabilities after updating the transitive tar dependency. Generated a [base package inventory](GUEST-PACKAGES.md) from the pinned Alpine archives. See [notices](NOTICES.md) before redistributing binaries.
 
-## Boundaries
+### Tutor
 
-Orbit runs a single local study VM. It does not provide a hosted multi-user Linux service, arbitrary graphical Linux installs, device-wide restrictions or physical storage guarantees. External websites open in host tabs. Tracking measures Orbit foreground time and counts outgoing domains. It cannot measure time spent in unrelated apps or tabs.
+- Verified the Qwen model digest. Tested CPU generation, recurring schedules, restart recovery, removal and a prompt scheduled in the browser with the tab closed before reading its answer.
+- The small model initially hallucinated a meaning for RAM. After adding course retrieval, the repeated closed-tab check correctly described random access memory. Outputs can still be wrong. Do not execute model suggestions without checking them.
+- Registered the limited Windows task **Orbit study server** for the current user, explicitly started it and verified the listener and closed-tab generation. A real sign-out, machine reboot and power failure were not simulated. No messages were sent and no test schedule was left behind.
 
-The assistant is local retrieval plus explicit web actions. No always-on model or unattended messaging is running. No messages were sent. CodeCrafters is linked externally. No signed-in course extraction was performed. Four additional ChatGPT projects could not be identified, so the import checks used generated fixtures. See [decisions](DECISIONS.md) and [remaining work](TODO.md).
+### Academy
+
+The in-browser suite passed 90 correct and 90 incorrect submissions. The pipeline fixture was subsequently bounded to avoid unlimited output from an incorrect buffered solution. The final 64-bit server suite accepted all 90 reference answers and rejected all 90 incorrect answers, including the revised fixture. The server checks also verified that unchanged files were omitted and new files and deletions were transferred. Original staged projects include quoted shell pipelines, RESP2 arrays, loopback TCP message framing, editor undo and HTML previews.
+
+## Limits
+
+The assistant operates only while the host can run its server. The Store supports a curated package list and one fixed X display. Screen time and restrictions cover Orbit. The assistant prepares drafts and has no Gmail or WhatsApp account access. The local browser connector could not read the signed-in CodeCrafters account. Public project overviews informed the structure. The course text, examples and tests are original. See [decisions](DECISIONS.md) and the [scope checklist](TODO.md).
