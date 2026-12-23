@@ -56,9 +56,11 @@ for path in [src / "init", src / "bridge.py",src/"display.py"]:
 files["init"]=(0o100755,files["init"][1].replace(b'cd /home/student', (src/'server-init').read_text().encode()+b'\ncd /home/student'))
 files["TRAILER!!!"] = (0, b"")
 
-with gzip.open(dest / "root.gz", "wb", compresslevel=3) as out:
+with gzip.open(dest / "root-v2.gz.tmp", "wb", compresslevel=3) as out:
     for index, (name, (mode, body)) in enumerate(files.items(), 1):
         filename = name.encode() + b"\0"
         fields = [index, mode, 0, 0, 1, 0, len(body), 0, 0, 0, 0, len(filename), 0]
         for block in (b"070701" + "".join("%08x" % n for n in fields).encode() + filename, body):
             out.write(block + bytes(-len(block) % 4))
+
+(dest / "root-v2.gz.tmp").replace(dest / "root-v2.gz")

@@ -33,6 +33,8 @@ export function linuxApps({
     if (!r?.isConnected) return;
     r.replaceChildren();
     el(r, "strong", name + " · " + programs[name]);
+    if (graphical(name) && live.ram < 1024)
+      return el(r, "small", "Select 1024 MiB RAM or more and reboot.");
     if (jobs.has(name)) return el(r, "output", "Working in Alpine…");
     if (installed.has(name) && graphical(name))
       btn(
@@ -85,7 +87,8 @@ export function linuxApps({
   async function resume() {
     if (!enabled) return;
     for (const name of [...wanted])
-      if (wanted.has(name)) await change(name, true);
+      if (wanted.has(name) && (!graphical(name) || live.ram >= 1024))
+        await change(name, true);
   }
   function store(p) {
     if (!enabled)

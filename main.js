@@ -33,7 +33,15 @@ import {
   ChevronRight,
   Check,
 } from "lucide";
-import { attach, term, boot, request, save, disk, online } from "./machine.js";
+import {
+  attach,
+  term,
+  boot,
+  request,
+  save,
+  replaceHome,
+  online,
+} from "./machine.js";
 import { tracks, lessons, reading } from "./courses.js";
 import { sky } from "./sky.js";
 const $ = (s) => document.querySelector(s);
@@ -44,6 +52,32 @@ const hostServer =
       .then((r) => r.json())
       .catch(() => null)
   )?.available;
+if (navigator.locks) {
+  const acquired = await new Promise((resolve) => {
+    navigator.locks.request(
+      "orbit-workspace",
+      { ifAvailable: true },
+      (lock) => {
+        resolve(Boolean(lock));
+        if (lock) return new Promise(() => {});
+      },
+    );
+  });
+  if (!acquired) {
+    document.body.replaceChildren();
+    const panel = document.createElement("article");
+    panel.style.cssText =
+      "margin:10vh auto;padding:2rem;background:white;color:#222;max-width:440px;border-radius:20px";
+    panel.textContent =
+      "Orbit is open in another tab. Close it before opening this workspace.";
+    const retry = document.createElement("button");
+    retry.textContent = "Try again";
+    retry.onclick = () => location.reload();
+    panel.append(retry);
+    document.body.append(panel);
+    await new Promise(() => {});
+  }
+}
 const prefs = JSON.parse(localStorage.vira || "{}");
 const state = Object.assign(
   {
@@ -863,13 +897,30 @@ function settings(p) {
     "p",
     "Regular home files save every 4 seconds. Virtual drives are separate from backups and reset. Save editor changes before leaving. Backups include settings, app data and progress.",
   );
+  const meter = el(p, "meter");
+  meter.max = live.capacity * 1048576;
+  meter.style.width = "100%";
+  meter.setAttribute("aria-label", "Saved home storage");
   const info = el(p, "output");
+  const usage = (files) => {
+    meter.value = Object.values(files).reduce(
+      (n, [s]) => n + atob(s).length,
+      0,
+    );
+    info.textContent =
+      meter.value +
+      " bytes saved · " +
+      live.capacity +
+      " MiB available in total";
+  };
+  if (online)
+    save()
+      .then(usage)
+      .catch((e) => (info.textContent = e.message));
   const row = el(p, "div", null, "row");
   btn(row, "Save now", async () => {
     const files = await save();
-    info.textContent =
-      Object.values(files).reduce((n, [s]) => n + atob(s).length, 0) +
-      " bytes saved";
+    usage(files);
   });
   btn(row, "Export", async () => {
     const a = document.createElement("a");
@@ -926,7 +977,7 @@ function settings(p) {
           (n) => size <= n * 1048576 && n >= (b.state.capacity || 1),
         ) || 16;
       if (confirm("Replace this workspace with a trusted backup?")) {
-        await disk(b.files);
+        await replaceHome(b.files);
         localStorage.vira = JSON.stringify(b.state);
         window.onbeforeunload = null;
         location.reload();
@@ -937,7 +988,7 @@ function settings(p) {
   };
   btn(row, "Reset", async () => {
     if (confirm("Erase Orbit files, progress and preferences?")) {
-      await disk({});
+      await replaceHome({});
       localStorage.removeItem("vira");
       window.onbeforeunload = null;
       location.reload();

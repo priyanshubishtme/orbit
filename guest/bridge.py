@@ -8,10 +8,12 @@ def path(name):
         raise ValueError("Use a regular file under home")
     return p
 
-previous=None
+previous={}
+transfer=None
+chunks=None
 limit=4*1048576
 def dispatch(action, data):
-    global previous,limit
+    global previous,limit,transfer,chunks
     if action=='limit':
         if data not in (1,4,8,16): raise ValueError('Unknown home limit')
         limit=data*1048576
@@ -26,7 +28,7 @@ def dispatch(action, data):
         result=Path('/run/results/status')
         before=result.stat().st_ino if result.exists() else None
         with open('/run/packages','w') as f: print(op,app,file=f)
-        for _ in range(2100):
+        for _ in range(4200):
             if result.exists() and result.stat().st_ino!=before:
                 return [int(result.read_text()),Path('/run/package-log').read_text()[-900:]]
             time.sleep(.1)
@@ -35,17 +37,49 @@ def dispatch(action, data):
     if action=='size':
         with open('/dev/ttyS0','wb') as tty:
             termios.tcsetwinsize(tty,data)
-    if action in ('save','poll'):
+    if action in ('sync','baseline'):
         result={}
         size=0
         for p in home.rglob('*'):
             if p.is_symlink() or not p.is_file(): continue
-            size+=p.stat().st_size
+            stat=p.stat()
+            size+=stat.st_size
             if size>limit: raise ValueError("Home exceeds selected limit. Remove large files to resume saving.")
-            result[str(p.relative_to(home))]=[base64.b64encode(p.read_bytes()).decode(),p.stat().st_mode&511]
-        if action=="poll" and previous==result: return None
-        previous=result
-        return result
+            result[str(p.relative_to(home))]=(stat.st_ino,stat.st_mtime_ns,stat.st_ctime_ns,stat.st_size,stat.st_mode&511)
+        if action=='baseline':
+            previous=result
+            return
+        transfer=result
+        def parts():
+            for name,stamp in result.items():
+                if previous.get(name)==stamp: continue
+                with path(name).open("rb") as f:
+                    offset=0
+                    while True:
+                        buf=f.read(24576)
+                        if not buf and offset: break
+                        yield [name,stamp[-1],offset,base64.b64encode(buf).decode()]
+                        offset+=len(buf)
+                        if len(buf)<24576: break
+        chunks=parts()
+        return [list(previous.keys()-result.keys()),next(chunks,None)]
+    if action=='next': return next(chunks,None)
+    if action=='commit':
+        previous=transfer
+        transfer=chunks=None
+    if action=='resume':
+        name,mode,offset,encoded,end=data
+        target=path(name)
+        target.parent.mkdir(parents=True,exist_ok=True)
+        stage=Path('/tmp/orbit-restore')
+        if offset and (not stage.exists() or stage.stat().st_size!=offset): return 0
+        with stage.open('ab' if offset else 'wb') as f:
+            f.write(base64.b64decode(encoded,validate=True))
+            pos=f.tell()
+        if end:
+            stage.chmod(mode&511)
+            stage.replace(target)
+        return pos
     if action=='import':
         created=[]
         try:

@@ -1,17 +1,11 @@
+import { prepare } from "./drive.mjs";
 import { assistant } from "./assistant.mjs";
 import { reference } from "./reader.mjs";
 // Optional local Linux runtime. No host shell, host mounts or remote listeners.
 import { createServer } from "node:http";
 import { createServer as serial } from "node:net";
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  openSync,
-  ftruncateSync,
-  closeSync,
-  createReadStream,
-  mkdirSync,
-} from "node:fs";
+import { existsSync, createReadStream, mkdirSync } from "node:fs";
 import { resolve, extname } from "node:path";
 import { WebSocketServer } from "ws";
 const port = Number(process.env.PORT || 4180);
@@ -159,21 +153,13 @@ app.on("upgrade", (req, socket, head) => {
           "-kernel",
           "cache/server/vmlinuz-virt",
           "-initrd",
-          "cache/server/root.gz",
+          "cache/server/root-v2.gz",
         ];
         if (binary === local) args.push("-L", resolve("cache/qemu/share"));
         if (drive) {
           mkdirSync("cache/drives", { recursive: true });
           const file = "cache/drives/home-" + drive + ".raw";
-          if (!existsSync(file)) {
-            const fd = openSync(file, "wx", 0o600);
-            try {
-              ftruncateSync(fd, drive * 1048576);
-            } finally {
-              closeSync(fd);
-            }
-            flags.push("fresh");
-          }
+          if (prepare(file, drive)) flags.push("fresh");
           flags.push("drive");
           args.push(
             "-drive",

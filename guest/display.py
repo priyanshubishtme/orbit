@@ -34,6 +34,13 @@ def handle(event):
                     if (screen/'Xvfb_screen0').exists() and tool('getdisplaygeometry').returncode==0: break
                     time.sleep(.1)
             client = sp.Popen([name,*apps[name]],**opts)
+            for _ in range(60):
+                ids=tool("search","--onlyvisible","--class","^"+name+"$").stdout.splitlines()
+                if ids:
+                    tool("windowfocus",ids[-1].decode())
+                    break
+                if client.poll() is not None: break
+                time.sleep(.1)
         return
     if not client or client.poll() is not None:
         raise ValueError('Window exited. '+(screen/'log').read_text()[-400:])

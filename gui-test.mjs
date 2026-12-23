@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
 try {
   const p = await b.newPage();
-  p.setDefaultTimeout(230000);
+  p.setDefaultTimeout(440000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.addInitScript(() => {
@@ -34,18 +34,23 @@ try {
           c
             .getContext("2d")
             .getImageData(0, 0, 680, 420)
-            .data.some((n, i) => i % 4 === 0 && n > 100)
+            .data.reduce(
+              (count, n, i) => count + Number(i % 4 === 0 && n > 100),
+              0,
+            ) > 500
         );
       },
       null,
       { timeout: 30000 },
     );
+    await p.waitForTimeout(1500);
     await canvas.screenshot({ path: "cache/" + name + ".png" });
     if (name === "xterm") {
       await canvas.click({ position: { x: 65, y: 55 } });
       await p.keyboard.type("touch graphical");
       await p.keyboard.press("Enter");
-      await p.waitForTimeout(5000);
+      await p.waitForTimeout(8500);
+      await canvas.screenshot({ path: "cache/input.png" });
       await app("Files");
       await p
         .getByText("graphical", { exact: true })

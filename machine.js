@@ -48,7 +48,7 @@ export function request(action, data = null) {
             pending = null;
             no(Error("Linux timed out. Reload to recover the last save."));
           },
-          action === "package" ? 225000 : 60000,
+          action === "package" ? 435000 : 60000,
         );
         pending = {
           id,
@@ -66,17 +66,86 @@ export function request(action, data = null) {
   queue = task.catch(() => {});
   return task;
 }
-let previous;
-export async function save(poll = false) {
-  if (!online) throw Error("Linux is starting");
-  const files = await request(poll ? "poll" : "save");
-  if (!files) return;
-  const snapshot = JSON.stringify(files);
-  if (previous !== snapshot) {
+let snapshot = {},
+  saving = Promise.resolve(),
+  replacing = false;
+export async function replaceHome(files) {
+  replacing = true;
+  try {
+    await saving.catch(() => {});
     await disk(files);
-    previous = snapshot;
+  } catch (e) {
+    replacing = false;
+    throw e;
   }
-  return files;
+}
+export function save(poll = false) {
+  const run = async () => {
+    if (!online || replacing)
+      throw Error("Linux is starting or replacing the workspace");
+    const [removed, first] = await request("sync");
+    if (!first && !removed.length) return poll ? undefined : snapshot;
+    const files = Object.assign(Object.create(null), snapshot);
+    for (const name of removed) delete files[name];
+    let part = first;
+    while (part) {
+      const [name, mode, offset, chunk] = part;
+      if (!offset) files[name] = ["", mode];
+      if (files[name][0].length * 3 !== offset * 4)
+        throw Error("Transfer interrupted. Retry Save now.");
+      files[name][0] += chunk;
+      part = await request("next");
+    }
+    await disk(files);
+    snapshot = files;
+    await request("commit");
+    return files;
+  };
+  saving = saving.catch(() => {}).then(run);
+  return saving;
+}
+async function restoreHome(files, status) {
+  const small = Object.create(null);
+  let total = 0;
+  for (const [name, [encoded, mode]] of Object.entries(files)) {
+    if (encoded.length <= 32768) {
+      small[name] = [encoded, mode];
+      total += encoded.length;
+      if (total >= 32768) {
+        await request("restore", small);
+        for (const key of Object.keys(small)) delete small[key];
+        total = 0;
+      }
+      continue;
+    }
+    for (let start = 0; start < encoded.length;) {
+      const end = Math.min(start + 32768, encoded.length);
+      status(
+        "Restoring " +
+          name +
+          " · " +
+          Math.floor((100 * start) / encoded.length) +
+          "%",
+      );
+      const args = [
+        name,
+        mode,
+        (start / 4) * 3,
+        encoded.slice(start, end),
+        end === encoded.length,
+      ];
+      let pos;
+      try {
+        pos = await request("resume", args);
+      } catch {
+        pos = await request("resume", args);
+      }
+      start = pos === 0 ? 0 : end;
+    }
+  }
+  if (total || Object.keys(small).length) await request("restore", small);
+  await request("baseline");
+  snapshot = files;
 }
 export async function boot(ram, status, options = {}) {
   const files = await disk();
@@ -151,7 +220,7 @@ export async function boot(ram, status, options = {}) {
     try {
       if (msg === "READY") {
         await request("limit", options.capacity || 4);
-        await request("restore", files);
+        await restoreHome(files, status);
         await request("size", [term.rows, term.cols]);
         clearTimeout(timer);
         online = true;
