@@ -9,8 +9,26 @@ def path(name):
     return p
 
 previous=None
+limit=4*1048576
 def dispatch(action, data):
-    global previous
+    global previous,limit
+    if action=='limit':
+        if data not in (1,4,8,16): raise ValueError('Unknown home limit')
+        limit=data*1048576
+    if action=='package':
+        import time
+        op,app=data
+        if op not in ('add','del') or app not in ('nano','jq','tree','lynx','htop','git','lua5.4','sqlite','curl','links'): raise ValueError('Unknown package')
+        if not Path('/run/packages').is_fifo(): raise ValueError('Enable server networking and reboot first')
+        result=Path('/run/results/status')
+        before=result.stat().st_ino if result.exists() else None
+        with open('/run/packages','w') as f: print(op,app,file=f)
+        for _ in range(500):
+            if result.exists() and result.stat().st_ino!=before:
+                return [int(result.read_text()),Path('/run/package-log').read_text()[-900:]]
+            time.sleep(.1)
+        raise ValueError('Package operation timed out')
+
     if action=='size':
         with open('/dev/ttyS0','wb') as tty:
             termios.tcsetwinsize(tty,data)
@@ -20,7 +38,7 @@ def dispatch(action, data):
         for p in home.rglob('*'):
             if p.is_symlink() or not p.is_file(): continue
             size+=p.stat().st_size
-            if size>1024*1024: raise ValueError("Home exceeds 1 MiB. Remove large files to resume saving.")
+            if size>limit: raise ValueError("Home exceeds selected limit. Remove large files to resume saving.")
             result[str(p.relative_to(home))]=[base64.b64encode(p.read_bytes()).decode(),p.stat().st_mode&511]
         if action=="poll" and previous==result: return None
         previous=result

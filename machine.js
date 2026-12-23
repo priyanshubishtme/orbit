@@ -74,23 +74,53 @@ export async function save(poll = false) {
   }
   return files;
 }
-export async function boot(ram, status) {
+export async function boot(ram, status, options = {}) {
   const files = await disk();
   const file = (name) => ({ url: "/vm/" + name });
-  vm = new V86({
-    wasm_path: "/vm/v86.wasm",
-    bios: file("seabios.bin"),
-    vga_bios: file("vgabios.bin"),
-    bzimage: file("vmlinuz-lts"),
-    initrd: file("root.gz"),
-    memory_size: ram << 20,
-    uart1: true,
-    autostart: true,
-    disable_keyboard: true,
-    disable_mouse: true,
-    disable_speaker: true,
-    cmdline: "console=ttyS0 quiet random.trust_cpu=on nokaslr",
-  });
+  if (options.engine === "Server") {
+    const socket = new WebSocket("ws://" + location.host + "/linux");
+    socket.binaryType = "arraybuffer";
+    const handlers = [];
+    socket.onopen = () =>
+      socket.send(
+        JSON.stringify({
+          ram,
+          drive: options.drive || 0,
+          network: options.network,
+        }),
+      );
+    socket.onmessage = (e) => {
+      const data = new Uint8Array(e.data);
+      for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
+    };
+    socket.onclose = (e) => {
+      clearTimeout(timer);
+      online = false;
+      status(e.reason || "Server unavailable · check Settings");
+    };
+    vm = {
+      serial_send_bytes(i, bytes) {
+        socket.send(new Blob([new Uint8Array([i]), bytes]));
+      },
+      add_listener(name, fn) {
+        handlers[+name[6]] = fn;
+      },
+    };
+  } else
+    vm = new V86({
+      wasm_path: "/vm/v86.wasm",
+      bios: file("seabios.bin"),
+      vga_bios: file("vgabios.bin"),
+      bzimage: file("vmlinuz-lts"),
+      initrd: file("root.gz"),
+      memory_size: ram << 20,
+      uart1: true,
+      autostart: true,
+      disable_keyboard: true,
+      disable_mouse: true,
+      disable_speaker: true,
+      cmdline: "console=ttyS0 quiet random.trust_cpu=on nokaslr",
+    });
   const timer = setTimeout(() => status("Slow boot · check Terminal"), 45000);
   term.onData((s) => {
     if (online) vm.serial_send_bytes(0, encoder.encode(s));
@@ -116,13 +146,14 @@ export async function boot(ram, status) {
     line = "";
     try {
       if (msg === "READY") {
+        await request("limit", options.capacity || 4);
         await request("restore", files);
         await request("size", [term.rows, term.cols]);
         clearTimeout(timer);
         online = true;
         status("Linux online");
         setInterval(() => {
-          if (!pending)
+          if (online && !pending)
             save(true)
               .then(() => status("Linux online"))
               .catch((e) => status(e.message));

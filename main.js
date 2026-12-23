@@ -22,6 +22,13 @@ import { attach, term, boot, request, save, disk } from "./machine.js";
 import { tracks, lessons, reading } from "./courses.js";
 import { sky } from "./sky.js";
 const $ = (s) => document.querySelector(s);
+const hostServer =
+  location.hostname === "127.0.0.1" &&
+  (
+    await fetch("/vm/server.json")
+      .then((r) => r.json())
+      .catch(() => null)
+  )?.available;
 const prefs = JSON.parse(localStorage.vira || "{}");
 const state = Object.assign(
   {
@@ -32,13 +39,25 @@ const state = Object.assign(
     theme: "Light",
     wall: "Fjord",
     size: 15,
-    ram: 256,
+    engine: hostServer ? "Server" : "Browser",
+    ram: hostServer ? 1024 : 256,
+    capacity: 4,
+    drive: 0,
+    network: false,
     key: "Ctrl + K",
     sound: true,
     data: {},
   },
   prefs,
 );
+const memory = {
+  Browser: [192, 256, 384, 512],
+  Server: [512, 1024, 1536, 2048],
+};
+if (!hostServer || state.engine !== "Server") state.engine = "Browser";
+if (!memory[state.engine].includes(state.ram))
+  state.ram = state.engine === "Server" ? 1024 : 256;
+const live = { ...state };
 const persist = () => (localStorage.vira = JSON.stringify(state));
 function el(parent, tag, text, cls) {
   const x = document.createElement(tag);
@@ -96,9 +115,7 @@ const icons = {
   Focus: Timer,
   Board: ListChecks,
 };
-const packs = import.meta.glob(
-  "./apps/{Calculator,Focus,Board}.js",
-);
+const packs = import.meta.glob("./apps/{Calculator,Focus,Board}.js");
 const windows = new Map();
 let z = 1,
   current;
@@ -448,8 +465,53 @@ function store(p) {
   el(
     p,
     "p",
-    "Local desktop tools. This 32-bit Linux lab has loopback networking only. Windows installers, 64-bit binaries and native GUI apps cannot run here.",
+    "Desktop tools stay installed in this browser profile. Native graphical installers and Windows apps are unsupported.",
   );
+  el(p, "h2", "Linux packages");
+  if (live.engine !== "Server" || !live.network) {
+    el(
+      p,
+      "p",
+      "Use the local Linux server with Internet access enabled in Settings to download terminal programs.",
+    );
+  } else {
+    el(
+      p,
+      "p",
+      "Alpine downloads run in Terminal for this boot. Reinstall after reboot. Files in home are saved.",
+    );
+    for (const [name, label] of Object.entries({
+      links: "Text browser",
+      nano: "Terminal editor",
+      tree: "Directory viewer",
+      jq: "JSON processor",
+    })) {
+      const row = el(p, "div", null, "row entry");
+      el(row, "strong", name + " · " + label);
+      const action = btn(row, "Download", async () => {
+        const op = action.textContent === "Uninstall" ? "del" : "add";
+        action.disabled = true;
+        const log = el(row, "output", "Contacting Alpine…");
+        try {
+          const [code, msg] = await request("package", [op, name]);
+          if (code) log.textContent = msg;
+          else {
+            log.textContent =
+              op === "add" ? "Run " + name + " in Terminal" : "Removed";
+            action.textContent = op === "add" ? "Uninstall" : "Download";
+          }
+        } finally {
+          action.disabled = false;
+        }
+      });
+      request("test", "command -v " + name)
+        .then(([code]) => {
+          if (!code) action.textContent = "Uninstall";
+        })
+        .catch(() => {});
+    }
+  }
+  el(p, "h2", "Desktop apps");
   for (const [name, desc] of Object.entries({
     Calculator: "Basic arithmetic and percentages",
     Focus: "Work sessions and break timer",
@@ -490,7 +552,15 @@ function settings(p) {
     ["Display · px", "size", [14, 15, 16, 18]],
     ["Success sound", "sound", [true, false]],
     ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
-    ["Guest MiB · next reload", "ram", [192, 256, 384]],
+    ["Guest RAM · MiB", "ram", memory[state.engine]],
+    ["Home limit · MiB", "capacity", [1, 4, 8, 16]],
+    ...(hostServer ? [["Linux runtime", "engine", ["Browser", "Server"]]] : []),
+    ...(state.engine === "Server"
+      ? [
+          ["Virtual drive · MiB", "drive", [0, 256, 1024, 2048]],
+          ["Internet access", "network", [false, true]],
+        ]
+      : []),
   ]) {
     const r = el(p, "label", label, "row entry"),
       input = el(r, values ? "select" : "input");
@@ -500,14 +570,30 @@ function settings(p) {
       state[key] = values
         ? values[input.selectedIndex]
         : input.value.slice(0, 32);
+      if (key === "engine") {
+        state.ram = state.engine === "Server" ? 1024 : 256;
+        p.replaceChildren();
+        settings(p);
+      }
       paint();
     };
   }
+  el(
+    p,
+    "p",
+    hostServer
+      ? "Apply machine changes with a reboot. Each drive size selects a separate disk at /mnt/drive. Zero disconnects it. Network access allows the guest to reach the internet and local network."
+      : "Start npm run server to use 64-bit Linux with 1–2 GiB RAM, a persistent disk and Alpine packages.",
+  );
+  btn(p, "Save and reboot", async () => {
+    if ($("#status").textContent === "Linux online") await save();
+    location.reload();
+  });
   el(p, "h2", "Storage");
   el(
     p,
     "p",
-    "Regular home files save every 4 seconds, up to 1 MiB. Save editor changes before leaving. Backups include settings, app data and progress.",
+    "Regular home files save every 4 seconds. Virtual drives are separate from backups and reset. Save editor changes before leaving. Backups include settings, app data and progress.",
   );
   const info = el(p, "output");
   const row = el(p, "div", null, "row");
@@ -543,7 +629,7 @@ function settings(p) {
           ["Focus", "Calculator", "Board"].includes(a),
         ) ||
         !lessons[b.state.day - 1] ||
-        ![192, 256, 384].includes(b.state.ram)
+        ![192, 256, 384, 512, 1024, 1536, 2048].includes(b.state.ram)
       )
         throw Error("Invalid backup");
       let size = 0;
@@ -557,7 +643,13 @@ function settings(p) {
           throw Error("Invalid file");
         size += atob(s).length;
       }
-      if (size > 1048576) throw Error("Backup exceeds 1 MiB");
+      if (size > 16777216) throw Error("Backup exceeds 16 MiB");
+      b.state.network = false;
+      b.state.drive = 0;
+      b.state.capacity =
+        [1, 4, 8, 16].find(
+          (n) => size <= n * 1048576 && n >= (b.state.capacity || 1),
+        ) || 16;
       if (confirm("Replace this workspace with a trusted backup?")) {
         await disk(b.files);
         localStorage.vira = JSON.stringify(b.state);
@@ -592,6 +684,6 @@ window.onresize = () => {
 };
 launch("Academy");
 launch("Terminal");
-boot(state.ram, (s) => ($("#status").textContent = s)).catch((e) =>
+boot(state.ram, (s) => ($("#status").textContent = s), live).catch((e) =>
   notice(e.message),
 );

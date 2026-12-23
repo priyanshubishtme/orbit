@@ -7,7 +7,9 @@
     "build": "python guest/image.py public/vm && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "server": "node server.mjs",
+    "build:server": "python guest/server.py cache/server"
   },
   "keywords": [],
   "author": "",
@@ -19,7 +21,8 @@
     "lucide": "^1.95.0",
     "playwright-core": "^1.66.1",
     "v86": "^0.5.494",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "ws": "^8.23.4"
   },
   "private": true,
   "devDependencies": {

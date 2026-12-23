@@ -1,0 +1,179 @@
+// Optional local Linux runtime. No host shell, host mounts or remote listeners.
+import { createServer } from "node:http";
+import { createServer as serial } from "node:net";
+import { spawn } from "node:child_process";
+import {
+  existsSync,
+  openSync,
+  ftruncateSync,
+  closeSync,
+  createReadStream,
+  mkdirSync,
+} from "node:fs";
+import { resolve, extname } from "node:path";
+import { WebSocketServer } from "ws";
+const port = Number(process.env.PORT || 4180);
+const origin = "http://127.0.0.1:" + port;
+const local = resolve("cache/qemu/qemu-system-x86_64.exe");
+const binary =
+  process.env.QEMU || (existsSync(local) ? local : "qemu-system-x86_64");
+const types = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".wasm": "application/wasm",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+};
+const app = createServer((req, res) => {
+  const path = new URL(req.url, origin).pathname;
+  if (
+    req.headers.host !== new URL(origin).host ||
+    !/^\/(?:|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(path)
+  )
+    return res.writeHead(404).end();
+  if (req.url === "/vm/server.json") return res.end('{"available":true}');
+  const file = path === "/" ? "dist/index.html" : "dist" + path;
+  if (!existsSync(file)) return res.writeHead(404).end();
+  res.setHeader(
+    "Content-Type",
+    types[extname(file)] || "application/octet-stream",
+  );
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  createReadStream(file)
+    .on("error", () => res.destroy())
+    .pipe(res);
+});
+const wss = new WebSocketServer({
+  noServer: true,
+  maxPayload: 32 * 1024 * 1024,
+});
+let busy = false;
+app.on("upgrade", (req, socket, head) => {
+  if (
+    busy ||
+    req.headers.origin !== origin ||
+    req.headers.host !== new URL(origin).host ||
+    req.url !== "/linux"
+  )
+    return socket.destroy();
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    busy = true;
+    let vm, control, tty;
+    const bridge = serial((s) => {
+      control = s;
+      bridge.close();
+      s.on("data", (buf) => ws.send(Buffer.concat([Buffer.from([1]), buf])));
+      s.on("error", () => ws.close());
+    });
+    const consolePort = serial((s) => {
+      tty = s;
+      consolePort.close();
+      s.on("data", (buf) => ws.send(Buffer.concat([Buffer.from([0]), buf])));
+      s.on("error", () => ws.close());
+    });
+    const stop = () => {
+      tty?.destroy();
+      if (consolePort.listening) consolePort.close();
+      control?.destroy();
+      if (bridge.listening) bridge.close();
+      if (vm) vm.kill();
+      else busy = false;
+    };
+    ws.once("close", stop);
+    ws.on("error", () => ws.terminate());
+    ws.once("message", (input) => {
+      try {
+        const { ram, drive, network } = JSON.parse(input);
+        if (
+          ![512, 1024, 1536, 2048].includes(ram) ||
+          ![0, 256, 1024, 2048].includes(drive)
+        )
+          return ws.close(4001, "Invalid machine size");
+        const flags = [
+          "console=ttyS0",
+          "quiet",
+          "panic=1",
+          "random.trust_cpu=on",
+        ];
+        const args = [
+          "-accel",
+          "tcg",
+          "-cpu",
+          "max",
+          "-m",
+          ram + "M",
+          "-nodefaults",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-no-reboot",
+          "-kernel",
+          "cache/server/vmlinuz-virt",
+          "-initrd",
+          "cache/server/root.gz",
+        ];
+        if (binary === local) args.push("-L", resolve("cache/qemu/share"));
+        if (drive) {
+          mkdirSync("cache/drives", { recursive: true });
+          const file = "cache/drives/home-" + drive + ".raw";
+          if (!existsSync(file)) {
+            const fd = openSync(file, "wx", 0o600);
+            try {
+              ftruncateSync(fd, drive * 1048576);
+            } finally {
+              closeSync(fd);
+            }
+            flags.push("fresh");
+          }
+          flags.push("drive");
+          args.push(
+            "-drive",
+            "file=" + file + ",if=virtio,format=raw,cache=writethrough",
+          );
+        }
+        if (network === true) {
+          args.push("-nic", "user,model=e1000");
+          flags.push("network");
+        } else args.push("-nic", "none");
+        bridge.once("error", () => ws.close(4003, "Serial unavailable"));
+        consolePort.once("error", () => ws.close(4003, "Terminal unavailable"));
+        consolePort.listen(0, "127.0.0.1", () =>
+          bridge.listen(0, "127.0.0.1", () => {
+            if (ws.readyState !== 1) return bridge.close();
+            args.push(
+              "-serial",
+              "tcp:127.0.0.1:" + consolePort.address().port,
+              "-serial",
+              "tcp:127.0.0.1:" + bridge.address().port,
+              "-append",
+              flags.join(" "),
+            );
+            vm = spawn(binary, args, { windowsHide: true });
+            vm.on("error", () =>
+              ws.close(4004, "Install QEMU or select browser mode"),
+            );
+            vm.on("close", () => {
+              busy = false;
+              ws.close(4005, "Linux stopped");
+            });
+            vm.stdin.on("error", () => ws.close());
+            vm.stdout.on("data", (buf) =>
+              ws.send(Buffer.concat([Buffer.from([0]), buf])),
+            );
+            vm.stderr.pipe(process.stderr, { end: false });
+            ws.on("message", (buf) => {
+              if (buf[0] === 0) tty?.write(buf.subarray(1));
+              else if (buf[0] === 1) control?.write(buf.subarray(1));
+            });
+          }),
+        );
+      } catch {
+        ws.close(4002, "Unable to start machine");
+      }
+    });
+  });
+});
+app.listen(port, "127.0.0.1", () => console.log("Orbit Linux server", origin));

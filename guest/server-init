@@ -1,0 +1,28 @@
+if grep -qw drive /proc/cmdline; then
+  for driver in virtio_blk nls_cp437 nls_iso8859-1 fat vfat; do insmod "/drivers/$driver.ko"; done
+  for n in 1 2 3 4 5; do [ -b /dev/vda ] && break; sleep 1; done
+  if grep -qw fresh /proc/cmdline; then mkfs.vfat /dev/vda >/dev/null; fi
+  mkdir -p /mnt/drive
+  mount -t vfat -o sync,nosuid,nodev,uid=1000,gid=1000,umask=077,codepage=437,iocharset=iso8859-1 /dev/vda /mnt/drive && df -h /mnt/drive || echo 'Drive offline'
+fi
+if grep -qw network /proc/cmdline; then
+  insmod /drivers/e1000.ko
+  ip link set eth0 up
+  ip addr add 10.0.2.15/24 dev eth0
+  ip route add default via 10.0.2.2
+  echo nameserver 10.0.2.3 > /etc/resolv.conf
+  mkdir -p /run
+  mkfifo /run/packages
+  chown student /run/packages
+  mkdir /run/results
+  (
+    while true; do
+      read -r action app < /run/packages || continue
+      case "$action" in add|del) ;; *) continue ;; esac
+      case "$app" in nano|jq|tree|lynx|htop|git|lua5.4|sqlite|curl|links) ;; *) continue ;; esac
+      apk "$action" "$app" > /run/package-log 2>&1
+      echo $? > /run/results/next
+      mv /run/results/next /run/results/status
+    done
+  ) &
+fi
