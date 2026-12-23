@@ -1,3 +1,4 @@
+import { tutor } from "./tutor.js";
 import { lessons } from "./courses.js";
 const videos = [
   ["Linux for beginners", "sWbUDq4S6Y8"],
@@ -275,6 +276,7 @@ export function study(
     });
     btn(controls, "Save note", () => note(value(), ""));
     reader(p, controls, q);
+    if (hostServer) tutor(p, { el, btn, notice, windows }, value, note);
     const result = el(p, "div");
     form.onsubmit = (e) => {
       e.preventDefault();

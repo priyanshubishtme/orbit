@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "smoke": "node smoke.mjs",
     "server": "node server.mjs",
-    "build:server": "python guest/server.py cache/server"
+    "build:server": "python guest/server.py cache/server",
+    "model": "node model.mjs",
+    "gui": "node gui-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +21,7 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
     "lucide": "^1.95.0",
+    "node-llama-cpp": "^3.22.5",
     "parse5": "^8.1.1",
     "playwright-core": "^1.66.1",
     "v86": "^0.5.494",
@@ -28,5 +31,8 @@
   "private": true,
   "devDependencies": {
     "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "tar": "8.1.12"
   }
 }

@@ -1,3 +1,4 @@
+import { assistant } from "./assistant.mjs";
 import { reference } from "./reader.mjs";
 // Optional local Linux runtime. No host shell, host mounts or remote listeners.
 import { createServer } from "node:http";
@@ -26,6 +27,12 @@ const types = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
 };
+const tutor = assistant();
+setInterval(
+  () =>
+    tutor.tick().catch((e) => console.error("Schedule write failed", e.code)),
+  5000,
+).unref();
 const app = createServer((req, res) => {
   if (
     !req.url.startsWith("/") ||
@@ -35,7 +42,7 @@ const app = createServer((req, res) => {
     return res.writeHead(400).end();
   const path = new URL(req.url, origin).pathname;
   if (
-    path === "/reference" &&
+    (path === "/reference" || path === "/assistant") &&
     req.method === "POST" &&
     req.headers.origin === origin &&
     req.headers["content-type"] === "application/json"
@@ -44,12 +51,22 @@ const app = createServer((req, res) => {
     req.setEncoding("utf8");
     req.on("data", (s) => {
       input += s;
-      if (input.length > 1024) req.destroy();
+      if (input.length > 8192) req.destroy();
     });
     req.on("end", async () => {
       res.setHeader("Content-Type", "application/json");
       try {
-        res.end(JSON.stringify(await reference(JSON.parse(input))));
+        res.setHeader("Cache-Control", "no-store");
+        const body = JSON.parse(input);
+        if (path === "/assistant") {
+          try {
+            res.end(JSON.stringify(await tutor.handle(body)));
+          } catch (e) {
+            res
+              .writeHead(400)
+              .end(JSON.stringify({ error: e.message.slice(0, 180) }));
+          }
+        } else res.end(JSON.stringify(await reference(body)));
       } catch {
         res.writeHead(404).end("{}");
       }
