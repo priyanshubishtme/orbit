@@ -1,4 +1,9 @@
-export async function tutor(p, { el, btn, notice, windows }, value, note) {
+export async function tutor(
+  p,
+  { el, btn, notice, form, response },
+  value,
+  note,
+) {
   const pane = el(p, "details", null, "reading");
   pane.open = true;
   el(pane, "summary", "Local AI · scheduled study");
@@ -21,18 +26,27 @@ export async function tutor(p, { el, btn, notice, windows }, value, note) {
       return;
     }
     status.textContent = "Qwen 0.5B · CPU · Verify answers before using them.";
-    const row = el(pane, "div", null, "row");
-    const answer = el(pane, "p");
+    const answer = el(response, "p");
+    answer.setAttribute("role", "status");
+    response.hidden = true;
+    let currentPrompt;
+    const saveReply = btn(response, "Save answer in Notes", () =>
+      note(currentPrompt, answer.textContent),
+    );
     answer.style.whiteSpace = "pre-wrap";
     const ask = btn(
-      row,
+      form,
       "Generate locally",
       async () => {
         const prompt = value();
+        currentPrompt = prompt;
+        response.hidden = false;
+        saveReply.hidden = true;
         ask.disabled = true;
         answer.textContent = "Thinking on this computer…";
         try {
           answer.textContent = (await api("ask", { prompt })).answer;
+          saveReply.hidden = false;
         } catch (e) {
           answer.textContent = e.message;
         } finally {
@@ -42,6 +56,7 @@ export async function tutor(p, { el, btn, notice, windows }, value, note) {
       null,
       "primary",
     );
+    ask.type = "button";
     el(
       pane,
       "p",

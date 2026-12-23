@@ -1,0 +1,40 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.env.CHANNEL || "msedge",
+});
+try {
+  const p = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: "reduce",
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.setDefaultTimeout(120000);
+  await p.goto("http://127.0.0.1:4180");
+  await p.getByText("Linux online", { exact: true }).waitFor();
+  await p.screenshot({ path: "cache/orbit-desktop.png" });
+  await p.click("nav [title=Assistant]");
+  await p.getByText("Generate locally", { exact: true }).waitFor();
+  const input = p.getByLabel("Question", { exact: true });
+  await input.fill("What is RAM? Explain in one sentence.");
+  await input.press("Enter");
+  await p.getByText("Save answer in Notes", { exact: true }).click();
+  const reply = await p.locator("#Assistant .local-response p").innerText();
+  assert.ok(reply.length > 15);
+  assert.equal(await p.inputValue("#Notes textarea"), reply);
+  await p.click("#Notes [title=Close]");
+  await input.fill("process");
+  await p.getByText("Find in notes & lessons", { exact: true }).click();
+  await p
+    .locator("#Assistant")
+    .getByRole("button", { name: /^Day / })
+    .first()
+    .waitFor();
+  assert.deepEqual(errors, []);
+  console.log(
+    "Linux, local generation, answer saved in Notes and lesson search passed",
+  );
+} finally {
+  await browser.close();
+}

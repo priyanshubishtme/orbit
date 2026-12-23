@@ -168,3 +168,13 @@ main{top:42px}
  #Academy .panel .side :is(button,select,input){font-size:.93rem;padding:10px}
 }
 #Academy{container-type:inline-size}
+#Assistant:not(.full){width:min(710px,94%);height:92%;left:max(3%,calc(50% - 355px));top:4%}
+#Assistant form {background:var(--shade);border-radius:17px;padding:7px;margin-bottom:12px;border:1px solid var(--line)}
+#Assistant form:focus-within{border-color:var(--green)}
+#Assistant form input {flex:1;min-width:min(235px,100%);font-size:1rem;background:transparent}
+#Assistant form button{margin:0;padding:12px 15px;border-radius:12px}
+#Assistant .local-response:not(:empty){background:var(--high);border-radius:15px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+#Assistant .local-response p{color:var(--fg);line-height:1.6}
+#Assistant .reading{border:1px solid var(--line);border-radius:15px;padding:12px 15px}
+#Assistant .reading small{display:block;margin:7px 0 10px}
+#Assistant .reading input[type=datetime-local]{max-width:100%}

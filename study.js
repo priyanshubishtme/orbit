@@ -257,18 +257,21 @@ export function study(
     el(
       p,
       "p",
-      "Search your notes and lessons, add a task, or open a web search. Online lookup and draft buttons send the entered text to the selected site.",
+      "Local answers run on this computer. Web searches, Wikipedia and drafts send the text you enter to the selected site.",
     );
     const form = el(p, "form", null, "row");
     const q = el(form, "input");
     q.placeholder = "Ask about processes, memory, Python…";
     q.required = true;
-    el(form, "button", "Ask locally", "primary");
+    q.setAttribute("aria-label", "Question");
+    const response = el(p, "div", null, "local-response");
+    const result = el(p, "div");
     const controls = el(p, "div", null, "row");
     const value = () => {
       if (!q.value.trim()) throw Error("Enter a topic or task");
       return q.value.trim();
     };
+    const lookup = btn(controls, "Find in notes & lessons", () => find());
     btn(controls, "Search web ↗", () => me.open(search(value())));
     btn(controls, "Add task", () => {
       me.addTask(value());
@@ -276,10 +279,13 @@ export function study(
     });
     btn(controls, "Save note", () => note(value(), ""));
     reader(p, controls, q);
-    if (hostServer) tutor(p, { el, btn, notice, windows }, value, note);
-    const result = el(p, "div");
+    if (hostServer) tutor(p, { el, btn, notice, form, response }, value, note);
     form.onsubmit = (e) => {
       e.preventDefault();
+      (form.querySelector("button") || lookup).click();
+    };
+    function find() {
+      value();
       result.replaceChildren();
       const words =
         value()
@@ -335,7 +341,7 @@ export function study(
         });
         el(result, "p", n.explanation.slice(0, 450));
       }
-    };
+    }
     const details = el(p, "details");
     el(details, "summary", "Prepare a message");
     el(details, "p", "Opens a draft for your review. You choose when to send.");
