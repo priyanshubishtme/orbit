@@ -39,6 +39,9 @@ try {
   await p.goto("http://127.0.0.1:4180");
   await p.click("nav [title=Academy]");
   await p.getByText("CodeCrafters · 12 projects").click();
+  await p.locator("[data-course=shell]").waitFor();
+  assert.equal(await p.locator(".project-grid button").count(), 12);
+  await p.locator("[data-course=shell]").click();
   const side = p.locator("#Academy .side");
   await side.locator("input").fill("prompt");
   assert.ok((await side.locator("div button").count()) < 76);

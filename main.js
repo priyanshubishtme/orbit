@@ -1,10 +1,15 @@
-import { guide, preview } from "./guide.js";
+import { contents, guide, preview } from "./guide.js";
 import { linuxApps } from "./linux-apps.js";
 import "./style.css";
 import "./desktop.css";
 import { study } from "./study.js";
 import {
   Globe,
+  Search,
+  Palette,
+  Volume2,
+  RefreshCw,
+  Database,
   Monitor,
   NotebookPen,
   AudioLines,
@@ -313,6 +318,7 @@ function launch(name) {
   return p;
 }
 function dock() {
+  $("#dock-tip").hidden = true;
   const nav = $("nav");
   nav.replaceChildren();
   for (const name of ["Launcher", ...names()]) {
@@ -332,6 +338,16 @@ function dock() {
     b.append(appIcon(name));
     b.setAttribute("aria-label", name);
     b.title = name;
+    b.onpointerenter = b.onfocus = () => {
+      const rect = b.getBoundingClientRect();
+      const tip = $("#dock-tip");
+      tip.textContent = name === "Display" ? "Linux apps" : name;
+      tip.style.left =
+        Math.max(56, Math.min(innerWidth - 56, rect.left + rect.width / 2)) +
+        "px";
+      tip.hidden = false;
+    };
+    b.onpointerleave = b.onblur = () => ($("#dock-tip").hidden = true);
     b.dataset.name = name;
   }
 }
@@ -357,8 +373,13 @@ function search() {
   }
 }
 $("aside input").oninput = results;
+$("aside input").onkeydown = (e) => {
+  if (e.key === "Enter") $("aside section button")?.click();
+};
+const find = btn($("header"), "Search", search, Search, "search-trigger");
+$("#user").after(find);
 document.onpointerdown = (e) => {
-  if (!e.target.closest("aside,nav")) $("aside").hidden = true;
+  if (!e.target.closest("aside,nav,.search-trigger")) $("aside").hidden = true;
 };
 document.onkeydown = (e) => {
   if (e.key === "Escape") $("aside").hidden = true;
@@ -390,7 +411,7 @@ function go(day) {
 function academy(p) {
   p.replaceChildren();
   const l = lessons[state.day - 1];
-  const side = el(p, "div", null, "side");
+  const side = contents(p, el, btn, "Lessons and projects");
   btn(
     side,
     "CodeCrafters · 12 projects",
@@ -956,10 +977,23 @@ function settings(panel) {
   function section(title) {
     const heading = el(p, "h2", title);
     heading.tabIndex = -1;
-    btn(menu, title, () => {
-      p.scrollTop = heading.offsetTop - 12;
-      heading.focus({ preventScroll: true });
-    });
+    const sectionIcon = {
+      Personalization: Palette,
+      "Sound & keys": Volume2,
+      System: Monitor,
+      "Linux Update": RefreshCw,
+      "Local AI": Sparkles,
+      Storage: Database,
+    };
+    btn(
+      menu,
+      title,
+      () => {
+        p.scrollTop = heading.offsetTop - 12;
+        heading.focus({ preventScroll: true });
+      },
+      sectionIcon[title],
+    );
   }
   section("Personalization");
   for (const [label, key, values] of [

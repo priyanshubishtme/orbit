@@ -1,7 +1,41 @@
+import { contents } from "./guide.js";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import catalog from "./library.json";
 import { request, save } from "./machine.js";
+import {
+  SquareTerminal,
+  Layers,
+  Globe,
+  GitBranch,
+  Database,
+  Search,
+  Network,
+  Radio,
+  Braces,
+  Share2,
+  Binary,
+  Cpu,
+  LayoutGrid,
+} from "lucide";
+
+const projects = {
+  shell: [SquareTerminal, "Parse arguments and connect commands with pipes."],
+  redis: [Layers, "Serve keys, expiry times and streams over TCP."],
+  "http-server": [
+    Globe,
+    "Respond to requests, send files and handle compression.",
+  ],
+  git: [GitBranch, "Read objects, write trees and create commits."],
+  sqlite: [Database, "Follow database pages to answer SQL queries."],
+  grep: [Search, "Match patterns with a regular expression engine."],
+  "dns-server": [Network, "Turn UDP packets into DNS questions and replies."],
+  kafka: [Radio, "Read and write messages through a broker."],
+  interpreter: [Braces, "Scan and execute programs written in Lox."],
+  bittorrent: [Share2, "Decode metadata and exchange file pieces."],
+  tokenizer: [Binary, "Learn byte pairs and turn text into token IDs."],
+  "inference-engine": [Cpu, "Inspect tensors and generate text with GPT-2."],
+};
 
 export function library(
   p,
@@ -10,6 +44,7 @@ export function library(
   back,
   me,
 ) {
+  const firstVisit = !Object.keys(state.library?.last || {}).length;
   const progress = (state.library ??= { done: [], course: "shell", last: {} });
   const course =
     catalog.find((c) => c.course === progress.course) || catalog[0];
@@ -23,14 +58,61 @@ export function library(
     persist();
     library(p, { state, el, btn, persist, launch }, edit, back, me);
   }
+  function browse() {
+    p.replaceChildren();
+    const page = el(p, "article", null, "catalog");
+    const row = el(page, "div", null, "row");
+    el(row, "small", "ACADEMY   /   CODECRAFTERS");
+    btn(row, "← 90-day path", back);
+    el(page, "h1", "Build your own");
+    el(
+      page,
+      "p",
+      "Choose a project to open its Python starter. Run the first check in Linux and review later stages at your own pace.",
+    );
+    const grid = el(page, "div", null, "project-grid");
+    for (const c of catalog) {
+      const [icon, description] = projects[c.course];
+      const count = c.stages.filter((s) =>
+        progress.done.includes(c.course + "/" + s.id),
+      ).length;
+      const card = btn(
+        grid,
+        "",
+        () => go(progress.last[c.course] || 0, c),
+        icon,
+      );
+      card.dataset.course = c.course;
+      el(card, "strong", c.title.replace(/^build your own /i, ""));
+      el(card, "span", description);
+      el(
+        card,
+        "small",
+        count
+          ? count + " / " + c.stages.length + " reviewed"
+          : c.stages.length + " stages",
+      );
+    }
+    el(
+      page,
+      "p",
+      "Some later stages need a network connection, extra packages or external files. The tokenizer and inference projects are early access. Large models require separate storage.",
+    );
+  }
+  if (firstVisit) return browse();
   p.replaceChildren();
-  const side = el(p, "div", null, "side");
+  const side = contents(p, el, btn, "Project stages");
   btn(side, "← 90-day path", back);
-  el(side, "strong", "CodeCrafters");
+  btn(side, "Browse all projects", browse, LayoutGrid, "primary");
   const select = el(side, "select");
   select.setAttribute("aria-label", "CodeCrafters course");
   for (const c of catalog)
-    select.add(new Option(c.title + " (" + c.stages.length + ")", c.course));
+    select.add(
+      new Option(
+        c.title.replace(/^build your own /i, "") + " (" + c.stages.length + ")",
+        c.course,
+      ),
+    );
   select.value = course.course;
   select.onchange = () =>
     go(

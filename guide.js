@@ -150,3 +150,20 @@ h1 { font: 3rem Georgia; margin: .4em 0 }
     timer = setTimeout(render, 180);
   });
 }
+
+// Readers on small screens can swap the lesson for its table of contents.
+export function contents(p, el, btn, label) {
+  const toggle = btn(
+    p,
+    label,
+    () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      toggle.textContent = expanded ? label : "← Return to lesson";
+    },
+    null,
+    "outline-toggle",
+  );
+  toggle.setAttribute("aria-expanded", "false");
+  return el(p, "div", null, "side");
+}

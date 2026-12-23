@@ -1,3 +1,14 @@
+import { appIcon } from "./art.js";
+import {
+  createElement,
+  Timer,
+  ArrowUpRight,
+  BookOpen,
+  Play,
+  Pause,
+  Plus,
+  ListChecks,
+} from "lucide";
 export function personal({
   state,
   el,
@@ -79,8 +90,22 @@ export function personal({
   };
   const nav = btn($("header"), "Me", () => launch("Me"), null, "session");
   const desk = el($("main"), "div", null, "desktop");
-  const eyebrow = el(desk, "div", null, "greeting");
+  const actions = el(desk, "div", null, "shortcuts");
+  const options = [
+    "Files",
+    "Notes",
+    live.engine === "Server" ? "Display" : "Terminal",
+    "Browser",
+  ];
+  for (const key of options) {
+    const shortcut = btn(actions, key === "Display" ? "Linux apps" : key, () =>
+      launch(key),
+    );
+    shortcut.prepend(appIcon(key));
+  }
+  const dateLine = el(desk, "div", null, "deskdate");
   const clock = el(desk, "div", null, "clock");
+  const eyebrow = el(desk, "div", null, "greeting");
   const cards = el(desk, "div", null, "cards");
   const next = () => {
     const i = state.completed;
@@ -109,24 +134,55 @@ export function personal({
   function draw() {
     cards.replaceChildren();
     const n = next();
-    const a = el(cards, "section");
-    el(a, "small", "ACADEMY    /    " + state.completed.length + " OF 90");
+    const a = el(cards, "section", null, "today-lesson");
+    const label = el(a, "div", null, "caption");
+    label.append(createElement(BookOpen));
+    el(label, "small", "Academy");
+    el(label, "span", state.completed.length + " / 90");
     el(a, "h2", n ? "Day " + n + " · " + apps.lesson(n) : "Path complete");
     const bar = el(a, "progress");
     bar.max = 90;
     bar.value = state.completed.length;
-    btn(a, n ? "Continue learning →" : "Review your work", () =>
+    bar.setAttribute("aria-label", "Academy progress");
+    const more = btn(a, n ? "Continue learning" : "Review your work", () =>
       go(n || state.day),
     );
-    const f = el(cards, "section");
-    el(f, "small", "MY DAY");
-    el(f, "h2", tasks().filter((x) => !x.done).length + " tasks left");
-    const row = el(f, "div", null, "row");
-    btn(row, focused() ? "End focus" : "Focus · 25 min", () => session());
-    btn(row, "Me →", () => launch("Me"));
+    more.append(createElement(ArrowUpRight));
+    const f = el(cards, "section", null, "today-focus");
+    const focusHeader = el(f, "div", null, "caption");
+    focusHeader.append(createElement(Timer));
+    el(focusHeader, "small", focused() ? "Focusing" : "Focus");
+    const task = btn(focusHeader, "", () => launch("Me"), ListChecks);
+    task.title = "Open daily plan";
+    el(f, "h2", focused() ? countdown() : "25:00", "count");
+    const remaining = tasks().filter((t) => !t.done).length;
+    const r = el(f, "div", null, "row");
+    btn(
+      r,
+      focused() ? "End focus" : "Start focus",
+      () => session(),
+      focused() ? Pause : Play,
+    );
+    btn(
+      r,
+      remaining
+        ? remaining + (remaining === 1 ? " task" : " tasks")
+        : "Add task",
+      () => {
+        const panel = launch("Me");
+        panel?.querySelector("form input")?.focus();
+      },
+      remaining ? null : Plus,
+    );
     tick();
   }
   function tick() {
+    dateLine.textContent = new Date().toLocaleDateString([], {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+    if (focused()) cards.querySelector(".count").textContent = countdown();
     clock.textContent = new Date().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",

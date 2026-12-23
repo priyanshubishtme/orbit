@@ -9,6 +9,9 @@ try {
   await p.goto("http://localhost:4173/");
   await p.click("nav [title=Academy]");
   await p.getByText("CodeCrafters · 12 projects").click();
+  await p.locator("[data-course=shell]").waitFor();
+  assert.equal(await p.locator(".project-grid button").count(), 12);
+  await p.locator("[data-course=shell]").click();
   for (const course of JSON.parse(readFileSync("library.json"))) {
     await p.getByLabel("CodeCrafters course").selectOption(course.course);
     const titles = await p.evaluate(() => {
