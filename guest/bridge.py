@@ -122,7 +122,7 @@ def dispatch(action, data):
         p.write_text(data[1])
     if action=='delete': path(data).unlink()
     if action=='test':
-        proc=subprocess.run(['/bin/sh','-c',data],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
+        proc=subprocess.run(['/bin/sh','-c',data],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45 if sys.maxsize < 2**32 else 20)
         return [proc.returncode,proc.stdout[:1500].decode(errors='replace')]
 
 print('READY')

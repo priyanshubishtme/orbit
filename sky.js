@@ -5,27 +5,49 @@ export function sky(style) {
     h = (c.height = innerHeight),
     g = c.getContext("2d");
   const colors =
-    style === "Dusk"
+    style === "Aurora"
       ? [
-          "#3b3858",
-          "#f19978",
-          "#ffd3a1",
-          "#b26971",
-          "#814c66",
-          "#4d3852",
-          "#28283e",
-          "#151c32",
+          "#071934",
+          "#126b78",
+          "#87ffbf",
+          "#418894",
+          "#296076",
+          "#173855",
+          "#112840",
+          "#07142b",
         ]
-      : [
-          "#477e8e",
-          "#b1d8cb",
-          "#ffe2b6",
-          "#87b3ac",
-          "#578d90",
-          "#326675",
-          "#164555",
-          "#0c2939",
-        ];
+      : style === "Sunrise"
+        ? [
+            "#908bdb",
+            "#ffb8ac",
+            "#ffe9b4",
+            "#d99b83",
+            "#b76f74",
+            "#8b566a",
+            "#583960",
+            "#2d2948",
+          ]
+        : style === "Dusk"
+          ? [
+              "#3b3858",
+              "#f19978",
+              "#ffd3a1",
+              "#b26971",
+              "#814c66",
+              "#4d3852",
+              "#28283e",
+              "#151c32",
+            ]
+          : [
+              "#477e8e",
+              "#b1d8cb",
+              "#ffe2b6",
+              "#87b3ac",
+              "#578d90",
+              "#326675",
+              "#164555",
+              "#0c2939",
+            ];
   const grad = g.createLinearGradient(0, 0, 0, h * 0.77);
   colors.slice(0, 3).forEach((v, i) => grad.addColorStop(i / 2, v));
   g.fillStyle = grad;

@@ -99,6 +99,40 @@ export function guide(page, l, lessons, state, el, btn, go) {
 export function preview(p, box, el, btn) {
   const wrap = el(p, "details", null, "preview");
   el(wrap, "summary", "Live HTML preview");
+  const tools = el(wrap, "div", null, "row");
+  const width = el(tools, "select");
+  width.setAttribute("aria-label", "Preview width");
+  for (const [label, size] of [
+    ["Fit window", "100%"],
+    ["Phone", "375px"],
+    ["Tablet", "768px"],
+    ["Laptop", "1280px"],
+  ])
+    width.add(new Option(label, size));
+  width.onchange = () => (frame.style.width = width.value);
+  btn(tools, "Starter page", () => {
+    if (
+      box.value &&
+      !confirm("Replace the editor contents with a sample page?")
+    )
+      return;
+    box.value = `<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field notes</title>
+<style>
+body { margin: 8%; font: 18px system-ui; color: #193c44; background: #eef6f2 }
+article { padding: 2rem; background: white; border-radius: 24px }
+h1 { font: 3rem Georgia; margin: .4em 0 }
+@media(max-width: 480px) { h1 { font-size: 2rem } }
+</style>
+<article>
+  <small>ORBIT / 01</small>
+  <h1>Field notes</h1>
+  <p>Write about something you learned today.</p>
+</article>`;
+    box.dispatchEvent(new Event("input"));
+  });
+  el(tools, "small", "HTML + CSS · scripts and external assets blocked");
   const frame = el(wrap, "iframe");
   frame.title = "Sandboxed HTML preview";
   frame.setAttribute("sandbox", "");

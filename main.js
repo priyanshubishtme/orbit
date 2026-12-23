@@ -594,7 +594,28 @@ function editor(p) {
     if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey) {
       e.preventDefault();
       box.setRangeText("    ", box.selectionStart, box.selectionEnd, "end");
-      box.oninput();
+      box.dispatchEvent(new Event("input"));
+    } else if (
+      e.key === "Enter" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.isComposing
+    ) {
+      const indent = box.value
+        .slice(0, box.selectionStart)
+        .split("\n")
+        .at(-1)
+        .match(/^[ \t]+/)?.[0];
+      if (indent) {
+        e.preventDefault();
+        box.setRangeText(
+          "\n" + indent,
+          box.selectionStart,
+          box.selectionEnd,
+          "end",
+        );
+        box.dispatchEvent(new Event("input"));
+      }
     }
   };
   btn(foot, "Run saved file", async () => {
@@ -621,6 +642,42 @@ function editor(p) {
     box.setSelectionRange(i, i + q.length);
     cursor();
   });
+  box.addEventListener("input", cursor);
+  btn(foot, "Replace all", () => {
+    const text = prompt("Exact text to replace");
+    if (!text) return;
+    if (!box.value.includes(text)) throw Error("No match");
+    const next = prompt("Replacement text");
+    if (next === null) return;
+    box.setRangeText(
+      box.value.split(text).join(next),
+      0,
+      box.value.length,
+      "start",
+    );
+    box.dispatchEvent(new Event("input"));
+    box.focus();
+  });
+  btn(foot, "Go to line", () => {
+    const value = prompt("Line number");
+    if (!value) return;
+    const n = Number(value),
+      lines = box.value.split("\n");
+    if (!Number.isInteger(n) || n < 1 || n > lines.length)
+      throw Error("Line outside file");
+    const start = lines.slice(0, n - 1).reduce((a, b) => a + b.length + 1, 0);
+    box.focus();
+    box.setSelectionRange(start, start + lines[n - 1].length);
+    box.scrollTop =
+      (n - 1) * (parseFloat(getComputedStyle(box).lineHeight) || 20);
+    cursor();
+  });
+  const wrap = btn(foot, "Wrap lines", () => {
+    box.wrap = box.wrap === "off" ? "soft" : "off";
+    box.style.whiteSpace = box.wrap === "off" ? "pre" : "pre-wrap";
+    wrap.setAttribute("aria-pressed", String(box.wrap !== "off"));
+  });
+  wrap.setAttribute("aria-pressed", String(box.wrap !== "off"));
   btn(foot, "Lesson tests", () => {
     const l = lessons.find((l) => l.filename === path.value);
     if (!l) throw Error("Open a day file to run lesson tests");
@@ -883,12 +940,24 @@ function store(p) {
     );
   }
 }
-function settings(p) {
-  el(p, "h1", "Settings");
+function settings(panel) {
+  const shell = el(panel, "div", null, "preferences");
+  const menu = el(shell, "div", null, "pref-menu");
+  el(menu, "strong", "Settings");
+  const p = el(shell, "div", null, "pref-page");
+  function section(title) {
+    const heading = el(p, "h2", title);
+    heading.tabIndex = -1;
+    btn(menu, title, () => {
+      p.scrollTop = heading.offsetTop - 12;
+      heading.focus({ preventScroll: true });
+    });
+  }
+  section("Personalization");
   for (const [label, key, values] of [
     ["Profile", "name"],
-    ["Theme", "theme", ["Light", "Dark"]],
-    ["Wallpaper", "wall", ["Night", "Fjord", "Dusk"]],
+    ["Theme", "theme", ["Light", "Dark", "Tide", "Rose"]],
+    ["Wallpaper", "wall", ["Night", "Fjord", "Dusk", "Aurora", "Sunrise"]],
     ["Display · px", "size", [14, 15, 16, 18]],
     ["Success sound", "sound", [true, false]],
     ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
@@ -902,6 +971,8 @@ function settings(p) {
         ]
       : []),
   ]) {
+    if (key === "sound") section("Sound & keys");
+    if (key === "ram") section("System");
     const r = el(p, "label", label, "row entry"),
       input = el(r, values ? "select" : "input");
     if (values) for (const v of values) input.add(new Option(String(v), v));
@@ -912,8 +983,8 @@ function settings(p) {
         : input.value.slice(0, 32);
       if (key === "engine") {
         state.ram = state.engine === "Server" ? 1024 : 256;
-        p.replaceChildren();
-        settings(p);
+        panel.replaceChildren();
+        settings(panel);
       }
       paint();
     };
@@ -929,7 +1000,88 @@ function settings(p) {
     if (online) await save();
     location.reload();
   });
-  el(p, "h2", "Storage");
+  if (hostServer) {
+    section("Linux Update");
+    if (live.engine !== "Server" || !live.network) {
+      el(
+        p,
+        "p",
+        "Choose Server, enable Internet access and reboot to check Alpine packages.",
+      );
+    } else {
+      el(
+        p,
+        "p",
+        "Updates affect this running guest. Rebooting restores the bundled versions. Close Linux apps before installing.",
+      );
+      const actions = el(p, "div", null, "row");
+      const log = el(p, "pre", null, "update-log");
+      log.role = "status";
+      const check = btn(actions, "Check for updates", () => update("refresh"));
+      const apply = btn(
+        actions,
+        "Install updates",
+        () => update("upgrade"),
+        null,
+        "primary",
+      );
+      apply.disabled = true;
+      async function update(op) {
+        if (!online || me.focused())
+          throw Error("Wait for Linux and exit focus mode first");
+        if (
+          op === "upgrade" &&
+          !confirm("Upgrade Alpine packages for this session?")
+        )
+          return;
+        check.disabled = apply.disabled = true;
+        log.textContent =
+          op === "refresh" ? "Checking Alpine…" : "Installing updates…";
+        try {
+          const [code, msg] = await request("package", [op, "all"]);
+          log.textContent =
+            (code
+              ? "Operation failed"
+              : op === "refresh"
+                ? "Check complete"
+                : "Update complete") +
+            "\n" +
+            msg;
+          apply.disabled = Boolean(code) || op !== "refresh";
+        } catch (e) {
+          log.textContent = e.message;
+        } finally {
+          check.disabled = false;
+        }
+      }
+    }
+    section("Local AI");
+    const status = el(p, "strong", "Checking local model…");
+    el(
+      p,
+      "p",
+      "Qwen 0.5B runs on your CPU. Scheduled questions run even with the tab closed while this computer stays awake and Orbit server is running.",
+    );
+    fetch("/assistant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "list" }),
+    })
+      .then((r) => r.json())
+      .then(
+        (data) =>
+          (status.textContent = data.available
+            ? "Model installed · " +
+              data.jobs.length +
+              " scheduled · " +
+              data.pending +
+              " pending"
+            : "Install on this PC with npm run model"),
+      )
+      .catch(() => (status.textContent = "Local server unavailable"));
+    btn(p, "Open assistant", () => launch("Assistant"));
+  }
+  section("Storage");
   el(
     p,
     "p",

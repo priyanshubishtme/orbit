@@ -110,3 +110,24 @@ aside{width:min(450px,95vw)}
 #Display{width:min(760px,95vw);left:12%;height:86%;top:7%}
 #Display .row input,#Store .row input{flex:1;min-width:140px}
 #Display pre,#Store pre{overflow-wrap:anywhere;white-space:pre-wrap}
+body.Tide{--bg:#102a33;--shade:#0a202b;--fg:#e4fff8;--green:#81e4c8;--high:#1c4951;--muted:#aec8ca;--line:#31515a}
+body.Rose{--bg:#fffbfa;--shade:#f8eef0;--fg:#422d40;--green:#923f63;--high:#f7dce6;--muted:#705666;--line:#ead7db}
+#Settings:not(.full){width:min(860px,95vw)}
+#Settings .panel{padding:0;overflow:hidden}
+.preferences{height:100%;display:grid;grid-template-columns:185px minmax(0,1fr);background:var(--shade)}
+.pref-menu,.pref-page{overflow:auto;padding:16px}
+.pref-menu strong{display:block;padding:16px 10px;font-size:1.25em}
+.pref-menu button{width:100%;text-align:left;background:transparent;margin-bottom:4px}
+.pref-menu button:is(:focus,:hover){background:var(--high);color:var(--green)}
+.pref-page{position:relative;padding:0 24px 40px;scroll-padding:16px}
+.pref-page h2{margin:28px 0 14px;letter-spacing:-.04em}
+.pref-page .entry{background:var(--bg);padding:12px 16px;margin:3px 0;border-radius:10px}
+.pref-page input{min-width:0;max-width:60%}
+.pref-page p,.update-log{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+@container (max-width:600px){
+  .preferences{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+  .pref-menu{display:flex;padding:4px}
+  .pref-menu strong{display:none}
+  .pref-menu button{width:auto;flex:none}
+  .pref-page{padding:0 10px 30px}
+}
