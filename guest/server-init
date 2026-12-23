@@ -5,27 +5,41 @@ if grep -qw drive /proc/cmdline; then
   mkdir -p /mnt/drive
   mount -t vfat -o sync,nosuid,nodev,uid=1000,gid=1000,umask=077,codepage=437,iocharset=iso8859-1 /dev/vda /mnt/drive && df -h /mnt/drive || echo 'Drive offline'
 fi
+mkdir -p /run /tmp/.X11-unix /run/results
+chmod 1777 /tmp /tmp/.X11-unix
+for dir in /usr/share/fonts/*; do [ -d "$dir" ] && mkfontdir "$dir"; done
 if grep -qw network /proc/cmdline; then
   insmod /drivers/e1000.ko
   ip link set eth0 up
   ip addr add 10.0.2.15/24 dev eth0
   ip route add default via 10.0.2.2
   echo nameserver 10.0.2.3 > /etc/resolv.conf
-  mkdir -p /run /tmp/.X11-unix
-  chmod 1777 /tmp /tmp/.X11-unix
   mkfifo /run/packages
   chown student /run/packages
-  mkdir /run/results
+  mkdir /run/selected
   (
     while true; do
       read -r action app < /run/packages || continue
-      case "$action" in add|del) ;; *) continue ;; esac
-      case "$app" in nano|jq|tree|lynx|htop|git|lua5.4|sqlite|curl|links|xcalc|xterm|xclock) ;; *) continue ;; esac
-      set -- "$app"
-      case "$action/$app" in
-        add/xcalc|add/xclock|add/xterm) set -- "$app" xvfb xdotool font-dejavu ;;
-      esac
-      apk "$action" "$@" > /run/package-log 2>&1
+      (
+        case "$app" in ""|[!a-z0-9]*|*[!a-z0-9._+-]*) exit 2 ;; esac
+        case "$action" in
+          add)
+            if grep -Fxq "$app" /etc/orbit-base; then
+              echo "$app is part of the Orbit base image"
+              exit 1
+            fi
+            apk add -- "$app" || exit 1
+            # Protect bundled files that apk has taken ownership of as dependencies.
+            sed -n 's/^P://p' /lib/apk/db/installed | grep -Fxf /etc/orbit-base > /run/base-installed
+            sort -u /run/base-installed /etc/apk/world > /etc/apk/world.next &&
+              mv /etc/apk/world.next /etc/apk/world && touch "/run/selected/$app" ;;
+          del)
+            [ -f "/run/selected/$app" ] && apk del -- "$app" && rm "/run/selected/$app" ;;
+          refresh) apk update && apk list --upgradable ;;
+          upgrade) apk upgrade ;;
+          *) exit 2 ;;
+        esac
+      ) > /run/package-log 2>&1
       echo $? > /run/results/next
       mv /run/results/next /run/results/status
     done

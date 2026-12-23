@@ -11,13 +11,14 @@ rows = ["# Alpine guest packages", "",
 
 for arch, pin, cache in [
         ("x86", "downloads.sha256", root / "cache"),
-        ("x86_64", "server.sha256", root / "cache/server")]:
+        ("x86_64", "server.sha256", root / "cache/server"),
+        ("x86_64 graphical layer", "graphics.sha256", root / "cache/server")]:
     rows += ["## " + arch, "", "| Package | Version | Declared license |",
              "| --- | --- | --- |"]
     packages = {}
     for line in (root / "guest" / pin).read_text().splitlines():
         digest, name = line.split()
-        path = cache / name
+        path = cache / Path(name).name
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError("Unexpected digest for " + name)
         if not name.endswith((".tar.gz", ".apk")):

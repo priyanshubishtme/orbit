@@ -68,3 +68,73 @@ See NOTICES.md for build sources and release checks.
 | ssl_client | 1.38.0-r9 | GPL-2.0-only |
 | xz-libs | 5.8.5-r0 | GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later |
 | zlib | 1.4-r0 | Zlib |
+
+## x86_64 graphical layer
+
+| Package | Version | Declared license |
+| --- | --- | --- |
+| brotli-libs | 1.2.1-r0 | MIT |
+| encodings | 1.1.0-r0 | Public Domain |
+| font-alias | 1.0.6-r0 | custom |
+| font-cursor-misc | 1.0.4-r1 | Public Domain |
+| font-dejavu | 2.37-r6 | Bitstream-Vera |
+| font-misc-misc | 1.1.3-r1 | Public Domain |
+| fontconfig | 2.18.4-r0 | MIT |
+| freetype | 2.14.3-r0 | FTL OR GPL-2.0-or-later |
+| gmp | 6.3.0-r4 | LGPL-3.0-or-later OR GPL-2.0-or-later |
+| hwdata-pci | 0.413-r0 | GPL-2.0-or-later OR XFree86-1.1 |
+| libbsd | 0.12.2-r0 | BSD-3-Clause |
+| libdrm | 2.4.134-r0 | MIT |
+| libelf | 0.195-r0 | GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later ) |
+| libfontenc | 1.1.10-r0 | MIT |
+| libgcc | 15.2.0-r9 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| libice | 1.1.2-r0 | X11 |
+| libmd | 1.3.0-r0 | BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain |
+| libncursesw | 6.6_p20261114-r0 | X11 |
+| libpciaccess | 0.19-r0 | X11 |
+| libpng | 1.6.59-r0 | Libpng |
+| libsm | 1.2.6-r0 | MIT |
+| libstdc++ | 15.2.0-r9 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| libuuid | 2.42.4-r3 | BSD-3-Clause |
+| libx11 | 1.8.14-r0 | X11 |
+| libxau | 1.0.12-r0 | MIT |
+| libxaw | 1.0.16-r1 | MIT |
+| libxcb | 1.17.0-r2 | MIT |
+| libxdmcp | 1.1.5-r1 | MIT |
+| libxext | 1.3.7-r0 | MIT |
+| libxfont2 | 2.0.10-r0 | MIT |
+| libxft | 2.3.9-r0 | MIT |
+| libxinerama | 1.1.6-r0 | MIT |
+| libxkbcommon | 1.13.2-r0 | MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation |
+| libxkbfile | 1.2.0-r0 | MIT |
+| libxml2 | 2.13.9-r5 | MIT |
+| libxmu | 1.3.1-r0 | MIT |
+| libxpm | 3.5.20-r0 | X11 |
+| libxrender | 0.9.13-r0 | MIT |
+| libxshmfence | 1.3.3-r0 | MIT |
+| libxt | 1.3.1-r0 | MIT |
+| libxtst | 1.2.6-r0 | MIT |
+| libxxf86vm | 1.1.7-r0 | MIT |
+| llvm23-libs | 23.1.6-r0 | Apache-2.0 |
+| mesa | 26.3.2-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 |
+| mesa-egl | 26.3.2-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 |
+| mesa-gbm | 26.3.2-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 |
+| mesa-gl | 26.3.2-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 |
+| mesa-gles | 26.3.2-r0 | MIT AND SGI-B-2.0 AND BSL-1.0 |
+| mkfontscale | 1.2.4-r0 | MIT |
+| ncurses-terminfo-base | 6.6_p20261114-r0 | X11 |
+| nettle | 3.10.2-r0 | GPL-2.0-or-later OR LGPL-3.0-or-later |
+| pixman | 0.46.4-r0 | MIT |
+| pkgconf | 3.0.11-r0 | ISC |
+| spirv-tools | 1.4.357.0-r0 | Apache-2.0 |
+| util-macros | 1.20.2-r0 | MIT |
+| wayland-libs-client | 1.26.0-r0 | MIT |
+| xcalc | 1.1.3-r0 | MIT |
+| xclock | 1.2.1-r0 | MIT |
+| xdotool | 4.20260303.1-r0 | BSD-3-Clause |
+| xkbcomp | 1.5.0-r0 | MIT |
+| xkeyboard-config | 2.49-r0 | MIT |
+| xorg-server-common | 21.1.26-r0 | MIT |
+| xterm | 413-r0 | MIT |
+| xvfb | 21.1.26-r0 | MIT |
+| zstd-libs | 1.6.0-r1 | BSD-3-Clause OR GPL-2.0-or-later |

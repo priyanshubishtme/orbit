@@ -1,5 +1,5 @@
 """Second serial port. Run with the same uid as the interactive shell."""
-import sys,json,base64,subprocess,termios
+import sys,json,base64,subprocess,termios,re
 from pathlib import Path
 home = Path.cwd()
 def path(name):
@@ -20,10 +20,18 @@ def dispatch(action, data):
     if action=='display':
         import display
         return display.handle(data)
+    if action in ('search','commands'):
+        if not re.fullmatch(r'[a-z0-9][a-z0-9.+_-]{0,75}',data): raise ValueError("Use an Alpine package name")
+        args=['apk','search','-v','*'+data+'*'] if action=='search' else ['apk','info','-L',data]
+        proc=subprocess.run(args,capture_output=True,text=True,timeout=55)
+        if proc.returncode: raise ValueError(proc.stderr[-300:])
+        lines=proc.stdout.splitlines()
+        if action=='search': return sorted(lines,key=lambda s:not s.startswith(data+'-'))[:30]
+        return sorted({p.rsplit('/',1)[1] for p in lines if p.lstrip('/').startswith('usr/bin/') and Path('/'+p).is_file()})[:60]
     if action=='package':
         import time
         op,app=data
-        if op not in ('add','del') or app not in ('nano','jq','tree','lynx','htop','git','lua5.4','sqlite','curl','links','xterm','xclock','xcalc'): raise ValueError('Unknown package')
+        if op not in ('add','del','refresh','upgrade') or not re.fullmatch(r'[a-z0-9][a-z0-9.+_-]{0,75}',app): raise ValueError('Invalid package')
         if not Path('/run/packages').is_fifo(): raise ValueError('Enable server networking and reboot first')
         result=Path('/run/results/status')
         before=result.stat().st_ino if result.exists() else None

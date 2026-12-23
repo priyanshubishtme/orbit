@@ -10,7 +10,7 @@ const programs = {
   sqlite: "SQLite database",
   curl: "HTTP client",
 };
-const graphical = (name) => ["xcalc", "xclock", "xterm"].includes(name);
+
 export function linuxApps({
   el,
   btn,
@@ -21,110 +21,203 @@ export function linuxApps({
   persist,
   notice,
 }) {
-  const installed = new Set();
+  const builtins = ["xterm", "xcalc", "xclock"];
+  const valid = (name) =>
+    typeof name === "string" && /^[a-z0-9][a-z0-9+._-]{0,75}$/.test(name);
+  const installed = new Set(builtins);
   const wanted = new Set(
-    (state.packages || []).filter((n) => Object.hasOwn(programs, n)),
+    (state.packages || []).filter((n) => valid(n) && !builtins.includes(n)),
   );
-  const enabled = live.engine === "Server" && live.network;
-  const rows = new Map();
-  const jobs = new Map();
-  function draw(name) {
-    const r = rows.get(name);
-    if (!r?.isConnected) return;
-    r.replaceChildren();
-    el(r, "strong", name + " · " + programs[name]);
-    if (graphical(name) && live.ram < 1024)
-      return el(r, "small", "Select 1024 MiB RAM or more and reboot.");
-    if (jobs.has(name)) return el(r, "output", "Working in Alpine…");
-    if (installed.has(name) && graphical(name))
-      btn(
-        r,
-        "Open",
-        () => {
-          const p = launch("Display");
-          if (p) show(p, name);
-        },
-        null,
-        "primary",
-      );
-    if (installed.has(name) && !graphical(name))
-      el(r, "small", "Terminal · " + (name === "sqlite" ? "sqlite3" : name));
-    btn(r, installed.has(name) ? "Uninstall" : "Download", () =>
-      change(name, !installed.has(name)),
-    );
-    if (!installed.has(name) && wanted.has(name))
-      btn(r, "Forget", () => {
-        wanted.delete(name);
-        save();
-        draw(name);
-      });
-  }
-  function save() {
-    state.packages = [...wanted];
-    persist();
+  const enabled = live.engine === "Server";
+  const jobs = new Set();
+  const commands = new Map();
+  const failures = new Map();
+  const refresh = () => {
+    for (const app of ["Display", "Store"]) {
+      const panel = windows.get(app)?.panel;
+      panel?.redrawPackages?.();
+    }
+  };
+  function open(name) {
+    const p = launch("Display");
+    if (p) show(p, name);
   }
   async function change(name, add) {
-    if (jobs.has(name)) return;
-    jobs.set(name, true);
-    draw(name);
-    let failure;
+    if (!valid(name) || builtins.includes(name))
+      throw Error("Choose an Alpine package name");
+    if (jobs.has(name) || !live.network || !online) return;
+    jobs.add(name);
+    failures.delete(name);
+    refresh();
     try {
       const [code, msg] = await request("package", [add ? "add" : "del", name]);
-      if (code) throw Error(msg);
-      for (const set of [wanted, installed])
+      if (code) throw Error(msg || "Alpine rejected the package");
+      for (const set of [installed, wanted])
         add ? set.add(name) : set.delete(name);
-      save();
+      state.packages = [...wanted];
+      persist();
+      if (add && !Object.hasOwn(programs, name))
+        commands.set(name, await request("commands", name));
+      if (!add) commands.delete(name);
     } catch (e) {
-      failure = e.message;
-      notice(name + " · download or removal failed");
+      failures.set(name, e.message);
+      notice("Alpine could not complete the request for " + name);
     } finally {
       jobs.delete(name);
-      draw(name);
-      if (failure && rows.get(name)?.isConnected)
-        el(rows.get(name), "pre", failure);
+      refresh();
     }
   }
+  function packages(p) {
+    const gallery = el(p, "div", null, "linux-grid");
+    for (const name of builtins) {
+      const b = btn(gallery, programs[name], () => open(name));
+      el(b, "small", name + "  ·  Built in");
+      b.disabled = !online;
+    }
+    const status = el(p, "p");
+    const form = el(p, "div", null, "row");
+    const query = el(form, "input");
+    query.placeholder = "Package name, e.g. xeyes";
+    query.setAttribute("aria-label", "Alpine package");
+    const result = el(p, "div");
+    const list = el(p, "div");
+    const term = () => {
+      const name = query.value.trim().toLowerCase();
+      if (!valid(name)) throw Error("Use a name from Alpine main or community");
+      return name;
+    };
+    const install = async (name) => {
+      if (!online || !live.network)
+        throw Error("Enable guest internet and reboot");
+      if (installed.has(name)) return notice("Already installed");
+      result.replaceChildren();
+      await change(name, true);
+    };
+    const search = btn(form, "Search", async () => {
+      const name = term();
+      result.textContent = "Searching Alpine…";
+      try {
+        const rows = await request("search", name);
+        result.replaceChildren();
+        const seen = new Set();
+        for (const line of rows) {
+          const match = line.match(
+            /^([a-z0-9][a-z0-9.+_-]*)-[0-9][^\s]*-r\d+\b/,
+          );
+          if (!match || seen.has(match[1])) continue;
+          seen.add(match[1]);
+          const r = el(result, "div", null, "row entry");
+          el(r, "span", line);
+          if (!installed.has(match[1]))
+            btn(r, "Install", () => install(match[1]));
+        }
+        if (!seen.size)
+          result.textContent =
+            "No matching names. Try a shorter search or install by exact name.";
+      } catch (e) {
+        result.textContent = e.message;
+      }
+    });
+    btn(form, "Install by name", () => install(term()), null, "primary");
+    query.onkeydown = (e) => {
+      if (e.key === "Enter") search.click();
+    };
+    p.redrawPackages = () => {
+      if (!list.isConnected) return;
+      for (const b of gallery.children) b.disabled = !online;
+      status.textContent = !online
+        ? "Starting the Linux guest…"
+        : live.network
+          ? "Search official Alpine packages. Selections reinstall on networked boots. Some apps require more memory, services or graphics support."
+          : "Built-in windows work offline. Enable Internet access in Settings and reboot for more packages.";
+      form.hidden = !online || !live.network;
+      list.replaceChildren();
+      if (!live.network) btn(list, "Open Settings", () => launch("Settings"));
+      const names = new Set([
+        ...wanted,
+        ...jobs,
+        ...failures.keys(),
+        ...Object.keys(programs).filter((n) => !builtins.includes(n)),
+      ]);
+      for (const name of names) {
+        if (!live.network && !wanted.has(name)) continue;
+        const r = el(list, "div", null, "row entry");
+        el(
+          r,
+          "strong",
+          name +
+            " · " +
+            (Object.hasOwn(programs, name) ? programs[name] : "Alpine"),
+        );
+        if (jobs.has(name)) {
+          el(r, "output", "Working in Alpine…");
+          continue;
+        }
+        if (installed.has(name)) {
+          if (commands.get(name)?.length) {
+            const pick = el(r, "select");
+            pick.setAttribute("aria-label", name + " command");
+            for (const command of commands.get(name))
+              pick.add(new Option(command, command));
+            btn(r, "Open in X11", () => open(pick.value));
+            btn(r, "Run in XTerm", () => open("xterm:" + pick.value));
+          } else
+            el(
+              r,
+              "small",
+              "Terminal · " + (name === "sqlite" ? "sqlite3" : name),
+            );
+        }
+        if (online && live.network)
+          btn(r, installed.has(name) ? "Uninstall" : "Download", () =>
+            change(name, !installed.has(name)),
+          );
+        if (wanted.has(name) && !installed.has(name))
+          btn(r, "Forget", () => {
+            wanted.delete(name);
+            state.packages = [...wanted];
+            persist();
+            refresh();
+          });
+        if (failures.has(name)) el(r, "pre", failures.get(name));
+      }
+    };
+    p.redrawPackages();
+  }
   async function resume() {
-    if (!enabled) return;
+    refresh();
+    if (!enabled || !live.network) return;
     for (const name of [...wanted])
-      if (wanted.has(name) && (!graphical(name) || live.ram >= 1024))
-        await change(name, true);
+      if (wanted.has(name)) await change(name, true);
   }
   function store(p) {
     if (!enabled)
       return el(
         p,
         "p",
-        "Choose Server, enable Internet access and reboot to install Linux packages.",
+        "Open the local Linux server for graphical apps and Alpine packages.",
       );
-    if (!online) return el(p, "p", "Reopen Store once Linux is online.");
-    el(
-      p,
-      "p",
-      "Saved selections download each networked boot. The first graphical app installs a shared X display. Allow several minutes.",
-    );
-    for (const [name] of Object.entries(programs)) {
-      if (name === "xcalc" || name === "links")
-        el(p, "h3", name === "links" ? "Command line" : "Linux windows");
-      rows.set(name, el(p, "div", null, "row entry"));
-      draw(name);
-    }
+    packages(p);
+  }
+  function home(p) {
+    p.replaceChildren();
+    el(p, "h1", "Linux apps");
+    packages(p);
   }
   function display(p) {
-    el(p, "h2", "Linux display");
-    el(
-      p,
-      "p",
-      "Open a graphical app from Store. One X program runs at a time.",
-    );
-    btn(p, "App Store", () => launch("Store"));
+    home(p);
     windows.get("Display").controller.signal.addEventListener("abort", () => {
       if (online) request("display", ["close"]).catch(() => {});
     });
   }
+
   async function show(p, name) {
     p.replaceChildren();
     const header = el(p, "div", null, "row");
+    btn(header, "← Apps", async () => {
+      home(p);
+      await request("display", ["close"]);
+    });
     el(header, "strong", name + " · X11");
     const status = el(header, "small", "Starting…");
     const c = el(p, "canvas");

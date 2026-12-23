@@ -102,3 +102,11 @@ aside{width:min(450px,95vw)}
 #Academy .cc .project p{font-size:.86rem}
 #Academy .cc .project pre{margin:6px 0}
 #Academy .cc h2{margin-top:24px}
+.linux-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.linux-grid button{flex-direction:column;align-items:start;gap:7px;padding:17px;background:var(--high);border:1px solid var(--line)}
+.linux-grid button:first-child{background:#1a2740;color:#edf9ff}
+.linux-grid button:first-child small{color:#b3e5d3}
+.linux-grid button:hover{box-shadow:inset 0 0 0 2px var(--green)}
+#Display{width:min(760px,95vw);left:12%;height:86%;top:7%}
+#Display .row input,#Store .row input{flex:1;min-width:140px}
+#Display pre,#Store pre{overflow-wrap:anywhere;white-space:pre-wrap}

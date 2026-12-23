@@ -7,15 +7,17 @@ dest = Path(sys.argv[1])
 dest.mkdir(exist_ok=True, parents=True)
 base = "https://dl-cdn.alpinelinux.org/alpine/v3.25/"
 files = {}
+bundled = set()
 
-for line in (src / "server.sha256").read_text().splitlines():
-    digest, name = line.split()
+for line in (src / "server.sha256").read_text().splitlines() + (src / "graphics.sha256").read_text().splitlines():
+    digest, relative = line.split()
+    name = relative.split("/")[-1]
     path = dest / name
     if not path.exists():
         sub = "main/x86_64/" if name.endswith(".apk") else "releases/x86_64/"
         if name in ("vmlinuz-virt", "initramfs-virt"):
             sub += "netboot/"
-        path.write_bytes(urllib.request.urlopen(base + sub + name, timeout=90).read())
+        path.write_bytes(urllib.request.urlopen(base + (relative if "/" in relative else sub + name), timeout=90).read())
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         sys.exit("Review updated upstream release before repinning " + name)
     if name == "vmlinuz-virt":
@@ -41,22 +43,28 @@ for line in (src / "server.sha256").read_text().splitlines():
     with tarfile.open(path, ignore_zeros=True) as tar:
         for entry in tar:
             key = entry.name.removeprefix("./")
+            if key == ".PKGINFO":
+                for field in tar.extractfile(entry).read().decode().splitlines():
+                    if field.startswith("pkgname = "):
+                        bundled.add(field.split(" = ",1)[1])
             if not key or key.startswith((".", "/")) or ".." in Path(key).parts:
                 continue
             if entry.isdir():
                 files[key] = (stat.S_IFDIR | entry.mode, b"")
             elif entry.issym():
                 files[key] = (stat.S_IFLNK | 0o777, entry.linkname.encode())
-            elif entry.isfile():
+            elif entry.isfile() or entry.islnk():
                 files[key] = (stat.S_IFREG | entry.mode, tar.extractfile(entry).read())
 
+bundled.update(line[2:] for line in files["lib/apk/db/installed"][1].decode().splitlines() if line.startswith("P:"))
+files["etc/orbit-base"]=(0o100644, ("\n".join(sorted(bundled))+"\n").encode())
 files["lesson"] = (0o40755, b"")
 for path in [src / "init", src / "bridge.py",src/"display.py"]:
     files[path.relative_to(src).as_posix()] = (0o100755, path.read_bytes().replace(b"\r\n", b"\n"))
 files["init"]=(0o100755,files["init"][1].replace(b'cd /home/student', (src/'server-init').read_text().encode()+b'\ncd /home/student'))
 files["TRAILER!!!"] = (0, b"")
 
-with gzip.open(dest / "root-v2.gz.tmp", "wb", compresslevel=3) as out:
+with gzip.open(dest / "root-v2.gz.tmp", "wb", compresslevel=2) as out:
     for index, (name, (mode, body)) in enumerate(files.items(), 1):
         filename = name.encode() + b"\0"
         fields = [index, mode, 0, 0, 1, 0, len(body), 0, 0, 0, 0, len(filename), 0]

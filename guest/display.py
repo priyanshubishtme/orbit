@@ -1,5 +1,5 @@
 """One private, non-networked X display for the student."""
-import os, time, zlib, base64, subprocess as sp
+import re, os, time, zlib, base64, subprocess as sp
 from pathlib import Path
 
 screen = Path('/tmp/orbit-x')
@@ -23,7 +23,9 @@ def handle(event):
         client = last = None
         if kind == 'close': return
         name, = args
-        if name not in apps: raise ValueError('Unknown X application')
+        terminal=name.startswith("xterm:")
+        if terminal: name=name[6:]
+        if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,99}',name) or not (Path('/usr/bin')/name).is_file(): raise ValueError('Unknown X application')
         screen.mkdir(mode=0o700,exist_ok=True)
         with (screen/'log').open('w') as log:
             opts = dict(stdin=sp.DEVNULL,stdout=log,stderr=log,env=env)
@@ -33,8 +35,12 @@ def handle(event):
                     if server.poll() is not None: raise ValueError((screen/'log').read_text()[-500:])
                     if (screen/'Xvfb_screen0').exists() and tool('getdisplaygeometry').returncode==0: break
                     time.sleep(.1)
-            client = sp.Popen([name,*apps[name]],**opts)
-            for _ in range(60):
+            argv=['/usr/bin/'+name,*apps.get(name,[])]
+            if terminal:
+                argv=['/usr/bin/xterm',*apps['xterm'],'-hold','-e',*argv]
+                name='xterm'
+            client = sp.Popen(argv,**opts)
+            for _ in range(30):
                 ids=tool("search","--onlyvisible","--class","^"+name+"$").stdout.splitlines()
                 if ids:
                     tool("windowfocus",ids[-1].decode())

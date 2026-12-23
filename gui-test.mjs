@@ -11,19 +11,19 @@ try {
       localStorage.vira = JSON.stringify({
         engine: "Server",
         ram: 1536,
-        network: true,
+        network: false,
       });
   });
   await p.goto(process.env.URL || "http://127.0.0.1:4180");
   const app = (name) => p.click('nav [title="' + name + '"]');
   await p.getByText("Linux online", { exact: true }).waitFor();
-  await app("Store");
+
   for (const name of ["xcalc", "xclock", "xterm"]) {
-    const row = p.locator("#Store .entry").filter({ hasText: name });
-    await row.getByText("Download").click();
-    await row.locator('pre,button:text-is("Open")').first().waitFor();
-    assert.equal(await row.locator("pre").count(), 0, await row.innerText());
-    await row.getByText("Open").click();
+    await app("Display");
+    await p
+      .locator("#Display .linux-grid button")
+      .filter({ hasText: name })
+      .click();
     const canvas = p.locator("#Display canvas[data-rendered]");
     await canvas.waitFor({ timeout: 30000 });
     await p.waitForFunction(
@@ -59,8 +59,6 @@ try {
     }
     console.log(name, "rendered");
     await p.click("#Display [title=Close]");
-    await row.getByText("Uninstall").click();
-    await row.getByText("Download").waitFor();
   }
   assert.deepEqual(errors, []);
 } finally {

@@ -45,11 +45,7 @@ try {
   await click("Browser", "Bookmark");
   await p.getByText("https://example.org/ ↗", { exact: true }).waitFor();
   await close("Browser");
-  await app("Assistant");
-  await p.fill("#Assistant form input", "syscalls");
-  await click("Assistant", "Ask locally");
-  await p.getByText("Remember syscalls").waitFor();
-  await close("Assistant");
+  assert.equal(await p.locator('nav [title="Assistant"]').count(), 0);
   await app("Player");
   const bytes = Buffer.alloc(16044);
   bytes.write("RIFF");
@@ -114,7 +110,7 @@ try {
   console.log("VP8 video played");
   await close("Player");
   console.log(
-    "Me, focus restrictions, notes, bookmarks, assistant and media passed",
+    "Me, focus restrictions, notes, bookmarks, private app exclusion and media passed",
   );
   await app("Store");
   for (const name of ["Sketch", "Soundscape", "Keys"]) {

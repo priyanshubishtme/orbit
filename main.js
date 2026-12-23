@@ -102,7 +102,7 @@ const state = Object.assign(
 );
 const memory = {
   Browser: [192, 256, 384, 512],
-  Server: [512, 1024, 1536, 2048],
+  Server: [1024, 1536, 2048],
 };
 if (!hostServer || state.engine !== "Server") state.engine = "Browser";
 if (!memory[state.engine].includes(state.ram))
@@ -180,7 +180,9 @@ const packs = import.meta.glob(
 );
 const windows = new Map();
 const names = () => [
-  ...Object.keys(icons).slice(1, 12),
+  ...Object.keys(icons)
+    .slice(1, 12)
+    .filter((n) => n !== "Assistant" || hostServer),
   ...(linux.enabled ? ["Display"] : []),
   ...state.apps,
 ];
@@ -224,6 +226,7 @@ function hide(w, close) {
 }
 function launch(name) {
   $("aside").hidden = true;
+  if (name === "Assistant" && !hostServer) return;
   if (!me.allowed(name)) {
     notice("Unavailable during focus or past your daily limit");
     return;
@@ -838,7 +841,7 @@ function store(p) {
   el(
     p,
     "p",
-    "Desktop tools stay installed in this browser profile. Native graphical installers and Windows apps are unsupported.",
+    "Install tools in this workspace. Linux apps run in the guest. Windows installers are unsupported.",
   );
   el(p, "h2", "Linux packages");
   linux.store(p);
