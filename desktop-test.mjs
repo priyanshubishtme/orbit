@@ -24,9 +24,13 @@ try {
   await p.fill("#Me form input", "Practice five commands");
   await click("Me", "Add");
   await p.getByText("Practice five commands").waitFor();
+  await p.click("#Me summary");
+  await p.locator("#Me").getByLabel("Player", { exact: true }).check();
   await click("Me", "Start focus · minutes");
   await app("Browser");
   assert.equal(await p.locator("#Browser").count(), 0);
+  await app("Player");
+  await close("Player");
   await app("Notes");
   await click("Notes", "New note");
   await p.fill("#Notes textarea", "Remember syscalls");

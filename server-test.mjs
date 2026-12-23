@@ -66,13 +66,15 @@ try {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-  const batch = Array.from({length:40},(_,i)=>({
-    name:"module"+i+".py",mimeType:"text/plain",buffer:Buffer.from("value = "+i)
+  const batch = Array.from({ length: 40 }, (_, i) => ({
+    name: "module" + i + ".py",
+    mimeType: "text/plain",
+    buffer: Buffer.from("value = " + i),
   }));
-  const multi=p.locator("#Files input[type=file]").first();
+  const multi = p.locator("#Files input[type=file]").first();
   await multi.setInputFiles(batch);
-  await p.getByText("module39.py",{exact:true}).waitFor();
-  assert.equal(await p.locator('#Files [data-path^="module"]').count(),40);
+  await p.getByText("module39.py", { exact: true }).waitFor();
+  assert.equal(await p.locator('#Files [data-path^="module"]').count(), 40);
   await multi.setInputFiles(batch);
   await p.getByText(/Already exists in selection/).waitFor();
   console.log("40 modules imported, duplicate batch blocked");

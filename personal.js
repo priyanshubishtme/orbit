@@ -51,21 +51,25 @@ export function personal({
     ].includes(name)
       ? "Study"
       : "Other");
+  const studyTools = [
+    "Academy",
+    "Notes",
+    "Editor",
+    "Files",
+    "Calculator",
+    "Keys",
+    "Board",
+    "Focus",
+    "Soundscape",
+    "Player",
+    ...(!live.network ? ["Terminal"] : []),
+  ];
+  const focusApps = (profile.focusApps ??= {});
+  const included = (name) =>
+    studyTools.includes(name) && (focusApps[name] ?? name !== "Player");
   const allowed = (name) =>
     ["Me", "Settings"].includes(name) ||
-    ((!focused() ||
-      [
-        "Academy",
-        "Notes",
-        "Editor",
-        "Files",
-        "Calculator",
-        "Keys",
-        "Board",
-        "Focus",
-        "Soundscape",
-        ...(!live.network ? ["Terminal"] : []),
-      ].includes(name)) &&
+    ((!focused() || included(name)) &&
       (!profile.tracking ||
         !profile.limits[name] ||
         (today().usage[name] || 0) < profile.limits[name] * 60));
@@ -197,8 +201,23 @@ export function personal({
     el(
       p,
       "p",
-      "Focus keeps lessons, files, editor, notes and study tools available. Free browsing, video and networked Terminal pause. External tabs are outside Orbit.",
+      "Choose study tools before starting. Focus blocks free browsing, external links and networked Terminal. External tabs are outside Orbit.",
     );
+    const choices = el(p, "details");
+    el(choices, "summary", "Study tools during focus");
+    const tools = el(choices, "div", null, "row");
+    for (const name of studyTools.filter((n) => apps.names().includes(n))) {
+      const label = el(tools, "label", null, "row");
+      const box = el(label, "input");
+      box.type = "checkbox";
+      box.checked = included(name);
+      box.disabled = focused();
+      box.onchange = () => {
+        focusApps[name] = box.checked;
+        persist();
+      };
+      el(label, "span", name);
+    }
     el(p, "h2", "Today’s tasks");
     const n = next();
     if (n) btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
