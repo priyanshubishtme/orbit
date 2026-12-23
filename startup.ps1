@@ -1,17 +1,29 @@
 # Per-user startup for the local Orbit server. Run from a normal PowerShell session.
-param([switch]$Remove)
+param([switch]$Remove, [switch]$Update)
 $ErrorActionPreference = 'Stop'
 $name = 'Orbit study server'
 if ($Remove) {
     Unregister-ScheduledTask -TaskName $name -Confirm:$false
     return
 }
-if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) {
+$old = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+if ($old -and !$Update) {
     throw 'An Orbit task already exists. Check Task Scheduler before changing it.'
 }
-$node = (Get-Command node.exe).Source
+$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -Command "node.exe server.mjs; exit $LASTEXITCODE"'
+$action = New-ScheduledTaskAction -Execute $shell -Argument $arguments -WorkingDirectory $PSScriptRoot
+if ($Update) {
+    if (!$old -or $old.Actions.Count -ne 1 -or $old.Actions[0].WorkingDirectory -ne $PSScriptRoot -or
+        $old.Principal.RunLevel -ne 'Limited' -or
+        !(($old.Actions[0].Execute -eq (Get-Command node.exe).Source -and $old.Actions[0].Arguments -eq 'server.mjs') -or
+        ($old.Actions[0].Execute -eq $shell -and $old.Actions[0].Arguments -eq $arguments))) {
+        throw 'Expected the existing limited Orbit task for this workspace.'
+    }
+    Set-ScheduledTask -TaskName $name -Action $action
+    return
+}
 $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-$action = New-ScheduledTaskAction -Execute $node -Argument 'server.mjs' -WorkingDirectory $PSScriptRoot
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $identity
 $options = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 5 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $options -User $identity -RunLevel Limited
