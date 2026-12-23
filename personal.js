@@ -221,6 +221,45 @@ export function personal({
     if (w) me(w.panel);
     windows.get("Board")?.panel.refresh?.();
   }
+  const byTime = (entries) =>
+    Object.entries(entries || {}).sort((a, b) => b[1] - a[1]);
+  function brief() {
+    const d = today(),
+      session = tasks(),
+      pending = session.filter((t) => !t.done),
+      dayNumber = next();
+    const result = [
+      session.length
+        ? `${session.length - pending.length} of ${session.length} tasks done.`
+        : "No tasks planned for today.",
+    ];
+    if (pending.length) result.push("Up next · " + pending[0].text);
+    if (dayNumber)
+      result.push(
+        "Next lesson · Day " + dayNumber + " · " + apps.lesson(dayNumber),
+      );
+    else result.push("All 90 lessons complete.");
+    if (!profile.tracking) result.push("Activity tracking is paused.");
+    else {
+      const ranked = byTime(d.usage),
+        sites = byTime(d.siteSeconds);
+      result.push(time(total(d)) + " active · " + time(d.focus) + " focused.");
+      if (ranked.length)
+        result.push(
+          "Top apps · " +
+            ranked
+              .slice(0, 3)
+              .map(([name, s]) => name + " " + time(s))
+              .join(" / "),
+        );
+      if (sites.length)
+        result.push(
+          "Top site in Orbit · " + sites[0][0] + " " + time(sites[0][1]),
+        );
+    }
+    if (focused()) result.push(countdown() + " left in focus.");
+    return result.join("\n");
+  }
   function me(p) {
     p.replaceChildren();
     const d = today(),
@@ -400,14 +439,43 @@ export function personal({
         block();
       };
     }
-    el(p, "h2", "Website launches");
+    el(p, "h2", "Website activity");
     el(
       p,
       "p",
-      "Only domains opened from Orbit are counted. No URLs, external browser history or other desktop apps are monitored.",
+      "Time counts the foreground Browser tab or YouTube player in Orbit. It uses the domain you opened, even after redirects. External tabs count as launches only.",
     );
-    for (const [host, n] of Object.entries(d.sites))
-      el(p, "div", host + " · " + n);
+    const sites = new Set([
+      ...byTime(d.siteSeconds).map(([name]) => name),
+      ...Object.keys(d.sites),
+    ]);
+    const seconds = Object.values(d.siteSeconds || {}).reduce(
+      (a, b) => a + b,
+      0,
+    );
+    for (const host of sites) {
+      const row = el(p, "div", null, "site-time");
+      const count = d.sites[host] || 0;
+      const length = d.siteSeconds?.[host] || 0;
+      el(row, "strong", host);
+      el(
+        row,
+        "span",
+        time(length) + " · " + count + (count === 1 ? " launch" : " launches"),
+      );
+      const meter = el(row, "progress");
+      meter.setAttribute("aria-label", host + " share of website time");
+      meter.max = seconds || 1;
+      meter.value = length;
+    }
+    if (!sites.size)
+      el(
+        p,
+        "small",
+        profile.tracking
+          ? "No website activity yet today."
+          : "Activity tracking is paused.",
+      );
     el(
       p,
       "p",
@@ -466,7 +534,7 @@ export function personal({
   setInterval(() => {
     tick();
     const now = Date.now(),
-      delta = Math.min(2, (now - last) / 1000);
+      delta = Math.max(0, Math.min(2, (now - last) / 1000));
     last = now;
     if (day() !== date) {
       date = day();
@@ -493,6 +561,12 @@ export function personal({
     const d = today(),
       name = current.id;
     d.usage[name] = (d.usage[name] || 0) + delta;
+    const host = current.panel.site?.();
+    if (host) {
+      const counters = (d.siteSeconds ??= {});
+      counters[host] =
+        (Object.hasOwn(counters, host) ? counters[host] : 0) + delta;
+    }
     if (focused()) d.focus += delta;
     if (!allowed(name)) {
       block();
@@ -507,7 +581,8 @@ export function personal({
       throw Error("Enter a secure HTTPS address");
     if (profile.tracking) {
       const d = today();
-      d.sites[u.hostname] = (d.sites[u.hostname] || 0) + 1;
+      d.sites[u.hostname] =
+        (Object.hasOwn(d.sites, u.hostname) ? d.sites[u.hostname] : 0) + 1;
       persist();
     }
     return u.href;
@@ -529,5 +604,7 @@ export function personal({
     session,
     tasks,
     changed,
+    brief,
+    next,
   };
 }

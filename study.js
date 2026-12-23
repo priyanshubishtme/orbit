@@ -172,6 +172,7 @@ export function study(
     answer.role = "status";
     const shortcuts = el(p, "div", null, "row assistant-ideas");
     for (const example of [
+      "Daily brief",
       "My tasks",
       "Add task ",
       "Open browser",

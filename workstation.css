@@ -229,3 +229,6 @@ main{top:42px}
 .guest-keys button{padding:7px 10px;font-size:.88rem}
 #Display .panel canvas:focus-visible{outline:3px solid var(--green)}
 .terminalNotice button{margin:5px;color:var(--fg);padding:6px 10px}
+.site-time{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.9rem}
+.site-time strong{overflow-wrap:anywhere}
+.site-time progress{grid-column:1/-1;width:100%;margin:0 0 10px;height:10px}

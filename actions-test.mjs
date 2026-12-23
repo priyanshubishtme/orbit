@@ -44,6 +44,9 @@ try {
   await close("Board");
   await run("complete task 1", "Completed");
   await run("my tasks", "✓ Practice pipes");
+  await run("Daily brief", "Up next · Earlier task");
+  await run("next lesson");
+  await close("Academy");
   await run("note Read the Linux manual");
   assert.equal(await p.inputValue("#Notes textarea"), "Read the Linux manual");
   await close("Notes");

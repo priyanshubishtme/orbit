@@ -135,6 +135,8 @@ export function browser(
     visit(page);
   }
   p.navigate = navigate;
+  // Only record the address opened through Orbit. Frame contents stay private.
+  p.site = () => (entry().url ? new URL(entry().url).hostname : null);
   function newTab() {
     tab = { stack: [{}], pos: 0, surface: el(p, "div", null, "web-surface") };
     list.push(tab);

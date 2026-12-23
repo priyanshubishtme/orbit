@@ -146,6 +146,7 @@ export function player(
     p.scrollTop = 0;
   }
   p.playYoutube = playYoutube;
+  p.site = () => (active ? "www.youtube.com" : null);
   p.suspend = () => {
     if (active) stopYoutube();
     video.pause();

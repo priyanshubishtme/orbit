@@ -31,6 +31,18 @@ export function command(value, { me, go, apps, launch, note, play, live }) {
     .replace(/^(?:please |can you |could you )/i, "")
     .trim();
   const match = (re) => text.match(re)?.[1]?.trim();
+  if (
+    /^(?:my (?:brief|screen time)|daily (?:plan|brief)|plan my day|screen time|where (?:did|does) my time go\??)$/i.test(
+      text,
+    )
+  )
+    return () => me.brief();
+  if (/^(?:continue (?:learning|studying)|next lesson)$/i.test(text))
+    return () => {
+      const day = me.next();
+      if (day) go(day);
+      else return "All 90 lessons complete.";
+    };
   const task = match(
     /^(?:add (?:a )?(?:task|to-?do)|to-?do|task|remind me to)\s*:?\s+(.+)$/i,
   );
