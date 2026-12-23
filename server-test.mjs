@@ -86,6 +86,29 @@ try {
   await click("Editor", "Lesson tests");
   await p.getByText("Passed · Day 1").waitFor();
   console.log("Move, editor and Academy passed on Linux server");
+  await p.click("#Academy [title=Close]");
+  await p.click("#Editor [title=Close]");
+  await app("Files");
+  if (!(await p.locator("#Files").isVisible())) await app("Files");
+  const body = "orbit".repeat(11000);
+  await p
+    .locator("#Files input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "large.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(body),
+    });
+  await click("Files", "large.txt");
+  assert.equal(await p.inputValue("#Editor textarea"), body);
+  await p.reload();
+  await p
+    .getByText("Linux online", { exact: true })
+    .waitFor({ timeout: 150000 });
+  await app("Files");
+  await click("Files", "large.txt");
+  assert.equal(await p.inputValue("#Editor textarea"), body);
+  console.log("Multi-chunk transfer and reboot passed");
   assert.deepEqual(errors, []);
 } catch (e) {
   console.error(errors);

@@ -1,3 +1,4 @@
+import { lessons } from "./courses.js";
 import {
   existsSync,
   readFileSync,
@@ -15,9 +16,59 @@ async function load() {
   const engine = await getLlama({ gpu: false, build: "never" });
   return engine.loadModel({ modelPath: file });
 }
+function source(prompt) {
+  const words = new Set(
+    prompt
+      .toLowerCase()
+      .match(/[a-z0-9]+/g)
+      ?.filter(
+        (w) =>
+          w.length >= 3 &&
+          ![
+            "you",
+            "what",
+            "the",
+            "how",
+            "with",
+            "from",
+            "for",
+            "explain",
+            "summarize",
+            "one",
+            "this",
+            "that",
+            "and",
+            "about",
+            "short",
+            "test",
+            "sentence",
+          ].includes(w),
+      ),
+  );
+  const explicit = /\bday\s*(\d+)\b/i.exec(prompt);
+  if (explicit && lessons[+explicit[1] - 1]) return lessons[+explicit[1] - 1];
+  const rank = lessons
+    .map((l) => {
+      const title = new Set(l.title.toLowerCase().match(/[a-z0-9]+/g));
+      const body = new Set(l.explanation.toLowerCase().match(/[a-z0-9]+/g));
+      let score = 0;
+      for (const w of words) score += title.has(w) ? 4 : body.has(w) ? 1 : 0;
+      return { score, l };
+    })
+    .sort((a, b) => b.score - a.score);
+  return rank[0].score >= 2 ? rank[0].l : null;
+}
 async function generate(prompt) {
+  const lesson = source(prompt);
+  const reference = lesson
+    ? "Day " + lesson.day + " · " + lesson.title + "\n" + lesson.explanation
+    : "";
+
   const { LlamaChatSession } = await import("node-llama-cpp");
-  model ??= load();
+  model ??= load().catch((e) => {
+    model = undefined;
+    throw e;
+  });
   const context = await (
     await model
   ).createContext({ contextSize: 2048, threads: 4 });
@@ -27,11 +78,20 @@ async function generate(prompt) {
       systemPrompt:
         "You are Orbit, a concise study tutor. Give one clear explanation and a short worked example. If uncertain say so.",
     });
-    return await session.prompt(prompt, {
-      maxTokens: 220,
-      temperature: 0.25,
-      signal: AbortSignal.timeout(120000),
-    });
+    const answer = await session.prompt(
+      reference
+        ? "Use this course passage as the factual basis for your answer.\n" +
+            reference +
+            "\nQuestion: " +
+            prompt
+        : prompt,
+      {
+        maxTokens: 220,
+        temperature: 0.1,
+        signal: AbortSignal.timeout(120000),
+      },
+    );
+    return answer + (reference ? "\n\nAcademy source · " + reference : "");
   } finally {
     await context.dispose();
   }
