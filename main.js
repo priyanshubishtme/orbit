@@ -1,3 +1,4 @@
+import { store } from "./store.js";
 import { memoryReport } from "./commands.js";
 import { contents, guide, preview } from "./guide.js";
 import { linuxApps } from "./linux-apps.js";
@@ -31,6 +32,8 @@ import {
   LayoutGrid,
   Minus,
   Maximize2,
+  PanelLeft,
+  PanelRight,
   X,
   Calculator,
   Timer,
@@ -204,6 +207,7 @@ const tools = {
   persist,
   windows,
   hide,
+  studySplit,
   notice,
   hostServer,
   apps: { names, lesson: (n) => lessons[n - 1]?.title },
@@ -233,6 +237,23 @@ function hide(w, close) {
   }
   dock();
 }
+function snap(w, side) {
+  w.classList.remove("full");
+  if (side) w.dataset.snap = side;
+  else delete w.dataset.snap;
+  for (const control of w.querySelectorAll(".bar [data-side]"))
+    control.setAttribute("aria-pressed", String(control.dataset.side === side));
+}
+function studySplit(source) {
+  const w = windows.get(source);
+  const notes = launch("Notes");
+  if (!notes) return;
+  if (innerWidth >= 820) {
+    snap(w, "left");
+    snap(windows.get("Notes"), "right");
+  }
+  notes.querySelector("textarea")?.focus();
+}
 function launch(name) {
   $("aside").hidden = true;
   if (name === "Assistant" && !hostServer) return;
@@ -255,7 +276,24 @@ function launch(name) {
   bar.append(appIcon(name));
   el(bar, "b", name);
   function toggle() {
+    if (w.dataset.snap) snap(w);
     w.classList.toggle("full");
+  }
+  for (const [side, icon] of [
+    ["left", PanelLeft],
+    ["right", PanelRight],
+  ]) {
+    const button = btn(
+      bar,
+      "",
+      () => snap(w, w.dataset.snap === side ? null : side),
+      icon,
+      "snap-button",
+    );
+    button.title = "Snap " + side;
+    button.setAttribute("aria-label", button.title);
+    button.dataset.side = side;
+    button.setAttribute("aria-pressed", "false");
   }
   for (const [label, icon, fn] of [
     ["Minimize", Minus, () => hide(w)],
@@ -270,6 +308,16 @@ function launch(name) {
   };
   bar.onpointerdown = (e) => {
     if (e.target.closest("button") || w.classList.contains("full")) return;
+    if (w.dataset.snap) {
+      const fraction = (e.clientX - w.offsetLeft) / w.offsetWidth;
+      snap(w);
+      w.style.left =
+        Math.min(
+          innerWidth - w.offsetWidth,
+          Math.max(0, e.clientX - fraction * w.offsetWidth),
+        ) + "px";
+      w.style.top = "0px";
+    }
     const dx = e.clientX - w.offsetLeft,
       dy = e.clientY - w.offsetTop;
     bar.setPointerCapture(e.pointerId);
@@ -299,7 +347,7 @@ function launch(name) {
     Files: files,
     Editor: editor,
     Settings: settings,
-    Store: store,
+    Store: (panel) => store(panel, tools, { me, linux, packs, dock }),
   };
   if (actions[name])
     Promise.resolve(actions[name](p)).catch((e) => notice(e.message));
@@ -359,7 +407,22 @@ function results() {
     list = $("aside section");
   list.replaceChildren();
   for (const name of names())
-    if (name.toLowerCase().includes(q))
+    if (
+      (
+        name +
+        " " +
+        ({
+          Display: "linux apps x11 alpine",
+          Player: "youtube videos music",
+          Me: "my day tasks to-do focus",
+          Browser: "internet web",
+          Store: "app store install download packages",
+          Assistant: "personal ai local",
+        }[name] || "")
+      )
+        .toLowerCase()
+        .includes(q)
+    )
       btn(list, name, () => launch(name)).prepend(appIcon(name));
   for (const l of lessons)
     if (q && (l.day + " " + l.course + " " + l.title).toLowerCase().includes(q))
@@ -392,7 +455,7 @@ document.onkeydown = (e) => {
       e.preventDefault();
       const w = active[(active.indexOf(current) + 1) % active.length];
       focus(w);
-      w.querySelector(".bar button").focus();
+      w.querySelector(".bar [title=Minimize]").focus();
     }
   }
   if (e.ctrlKey && e.key.toLowerCase() === state.key.at(-1).toLowerCase()) {
@@ -921,54 +984,6 @@ async function files(p) {
   if (!Object.keys(home).length)
     el(p, "p", "Home is empty. Create a file or save a lesson here.");
 }
-function store(p) {
-  p.replaceChildren();
-  el(p, "h1", "App Store");
-  el(
-    p,
-    "p",
-    "Install tools in this workspace. Linux apps run in the guest. Windows installers are unsupported.",
-  );
-  el(p, "h2", "Linux packages");
-  linux.store(p);
-  el(p, "h2", "Desktop apps");
-  btn(p, "CodeCrafters · open catalog ↗", () =>
-    me.open("https://app.codecrafters.io/catalog"),
-  );
-  for (const [name, desc] of Object.entries({
-    Sketch: "Pen and paper · export a PNG",
-    Keys: "Practice typing code",
-    Soundscape: "Mix rain, breeze and a soft drone",
-    Calculator: "Basic arithmetic and percentages",
-    Focus: "Work sessions and break timer",
-    Board: "A personal checklist",
-  })) {
-    const row = el(p, "div", null, "row entry");
-    row.append(appIcon(name));
-    el(row, "strong", name);
-    el(row, "span", desc);
-    const installed = state.apps.includes(name);
-    if (installed) btn(row, "Open", () => launch(name));
-    btn(
-      row,
-      installed ? "Remove" : "Install",
-      async () => {
-        if (installed) {
-          if (windows.has(name)) hide(windows.get(name), true);
-          state.apps = state.apps.filter((a) => a !== name);
-        } else {
-          await packs["./apps/" + name + ".js"]();
-          state.apps.push(name);
-        }
-        persist();
-        dock();
-        store(p);
-      },
-      null,
-      "primary",
-    );
-  }
-}
 function settings(panel) {
   const shell = el(panel, "div", null, "preferences");
   const menu = el(shell, "div", null, "pref-menu");
@@ -988,7 +1003,7 @@ function settings(panel) {
       "Local AI": Sparkles,
       Storage: Database,
     };
-    btn(
+    const jump = btn(
       menu,
       title,
       () => {
@@ -997,6 +1012,7 @@ function settings(panel) {
       },
       sectionIcon[title],
     );
+    if (title === "System") panel.system = () => jump.click();
   }
   section("Personalization");
   for (const [label, key, values] of [
@@ -1067,6 +1083,7 @@ function settings(panel) {
         state.ram = state.engine === "Server" ? 1024 : 256;
         panel.replaceChildren();
         settings(panel);
+        panel.system();
       }
       paint();
     };
@@ -1276,6 +1293,7 @@ window.onbeforeunload = (e) => {
 window.onresize = () => {
   background(state.wall);
   for (const w of windows.values()) {
+    if (w.dataset.snap && innerWidth < 820) snap(w);
     if (w.offsetLeft + w.offsetWidth > innerWidth) w.style.left = "0";
     if (w.offsetTop > innerHeight - 150) w.style.top = "0";
   }

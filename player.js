@@ -13,7 +13,7 @@ export const videos = [
 
 export function player(
   p,
-  { el, btn, windows, state, me, note, notice, persist },
+  { el, btn, windows, state, me, note, notice, persist, studySplit },
 ) {
   const w = windows.get("Player");
   const stage = el(p, "div", null, "watch");
@@ -25,6 +25,13 @@ export function player(
   choose.type = "file";
   choose.accept = "video/*,audio/*";
   choose.multiple = true;
+  btn(
+    head,
+    "Split with Notes",
+    () => studySplit("Player"),
+    NotebookPen,
+    "study-split",
+  );
   const bar = el(stage, "form", null, "row video-search");
   const input = el(bar, "input");
   input.type = "search";

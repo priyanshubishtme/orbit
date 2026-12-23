@@ -16,6 +16,7 @@ export function study(
     launch,
     notice,
     windows,
+    studySplit,
     hostServer,
     apps,
     live,
@@ -135,7 +136,17 @@ export function study(
     browser(p, { el, btn, launch, me, persist, notice, saved, go, play, note });
   }
   function Player(p) {
-    player(p, { el, btn, windows, state, me, note, notice, persist });
+    player(p, {
+      el,
+      btn,
+      windows,
+      state,
+      me,
+      note,
+      notice,
+      persist,
+      studySplit,
+    });
   }
   function Assistant(p) {
     el(p, "small", "ORBIT ASSISTANT  /  LOCAL");
@@ -306,6 +317,13 @@ export function study(
     const row = el(page, "div", null, "row resources");
     btn(row, "Lesson note", () =>
       note("Day " + l.day + " · " + l.title, l.task + "\n\n"),
+    );
+    btn(
+      row,
+      "Split with Notes",
+      () => studySplit("Academy"),
+      null,
+      "study-split",
     );
     const v =
       videos[

@@ -8,7 +8,7 @@ export default function keys(root,{initial,store}){
  box.onpaste=e=>e.preventDefault()
  box.oninput=()=>{
    if(!start)start=performance.now()
-   line.style.color=samples[index].startsWith(box.value)?'var(--brand)':'#ef645d'
+   line.style.color=samples[index].startsWith(box.value)?'var(--green)':'#ef645d'
    if(box.value===samples[index]){
      const wpm=Math.round((box.value.length-1)*12000/Math.max(1,performance.now()-start))
      best=Math.max(best,wpm);store(best)

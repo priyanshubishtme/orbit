@@ -163,7 +163,8 @@ export function linuxApps({
           : "Built-in windows work offline. Enable Internet access in Settings and reboot for more packages.";
       form.hidden = !online || !live.network;
       list.replaceChildren();
-      if (!live.network) btn(list, "Open Settings", () => launch("Settings"));
+      if (!live.network)
+        btn(list, "Open Settings", () => launch("Settings")?.system?.());
       const names = new Set([
         ...wanted,
         ...jobs,
