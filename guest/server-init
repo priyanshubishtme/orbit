@@ -11,7 +11,8 @@ if grep -qw network /proc/cmdline; then
   ip addr add 10.0.2.15/24 dev eth0
   ip route add default via 10.0.2.2
   echo nameserver 10.0.2.3 > /etc/resolv.conf
-  mkdir -p /run
+  mkdir -p /run /tmp/.X11-unix
+  chmod 1777 /tmp /tmp/.X11-unix
   mkfifo /run/packages
   chown student /run/packages
   mkdir /run/results
@@ -19,8 +20,12 @@ if grep -qw network /proc/cmdline; then
     while true; do
       read -r action app < /run/packages || continue
       case "$action" in add|del) ;; *) continue ;; esac
-      case "$app" in nano|jq|tree|lynx|htop|git|lua5.4|sqlite|curl|links) ;; *) continue ;; esac
-      apk "$action" "$app" > /run/package-log 2>&1
+      case "$app" in nano|jq|tree|lynx|htop|git|lua5.4|sqlite|curl|links|xcalc|xterm|xclock) ;; *) continue ;; esac
+      set -- "$app"
+      case "$action/$app" in
+        add/xcalc|add/xclock|add/xterm) set -- "$app" xvfb xdotool font-dejavu ;;
+      esac
+      apk "$action" "$@" > /run/package-log 2>&1
       echo $? > /run/results/next
       mv /run/results/next /run/results/status
     done

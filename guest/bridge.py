@@ -15,15 +15,18 @@ def dispatch(action, data):
     if action=='limit':
         if data not in (1,4,8,16): raise ValueError('Unknown home limit')
         limit=data*1048576
+    if action=='display':
+        import display
+        return display.handle(data)
     if action=='package':
         import time
         op,app=data
-        if op not in ('add','del') or app not in ('nano','jq','tree','lynx','htop','git','lua5.4','sqlite','curl','links'): raise ValueError('Unknown package')
+        if op not in ('add','del') or app not in ('nano','jq','tree','lynx','htop','git','lua5.4','sqlite','curl','links','xterm','xclock','xcalc'): raise ValueError('Unknown package')
         if not Path('/run/packages').is_fifo(): raise ValueError('Enable server networking and reboot first')
         result=Path('/run/results/status')
         before=result.stat().st_ino if result.exists() else None
         with open('/run/packages','w') as f: print(op,app,file=f)
-        for _ in range(500):
+        for _ in range(2100):
             if result.exists() and result.stat().st_ino!=before:
                 return [int(result.read_text()),Path('/run/package-log').read_text()[-900:]]
             time.sleep(.1)

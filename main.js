@@ -1,8 +1,10 @@
+import { linuxApps } from "./linux-apps.js";
 import "./style.css";
 import "./desktop.css";
 import { study } from "./study.js";
 import {
   Globe,
+  Monitor,
   NotebookPen,
   AudioLines,
   Sparkles,
@@ -119,6 +121,7 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 const icons = {
+  Display: Monitor,
   Academy: BookOpen,
   Terminal: SquareTerminal,
   Files: Folder,
@@ -141,7 +144,11 @@ const packs = import.meta.glob(
   "./apps/{Calculator,Focus,Board,Sketch,Soundscape,Keys}.js",
 );
 const windows = new Map();
-const names = () => [...Object.keys(icons).slice(0, 11), ...state.apps];
+const names = () => [
+  ...Object.keys(icons).slice(1, 12),
+  ...(linux.enabled ? ["Display"] : []),
+  ...state.apps,
+];
 const tools = {
   state,
   el,
@@ -156,6 +163,7 @@ const tools = {
   apps: { names, lesson: (n) => lessons[n - 1]?.title },
   live,
 };
+const linux = linuxApps(tools);
 const me = personal(tools);
 const studyApps = study(tools, me);
 let z = 1,
@@ -234,6 +242,7 @@ function launch(name) {
       hiddenTerminal.className = "mounted";
       term.focus();
     },
+    Display: linux.display,
     Academy: academy,
     Me: me.me,
     ...studyApps,
@@ -763,51 +772,7 @@ function store(p) {
     "Desktop tools stay installed in this browser profile. Native graphical installers and Windows apps are unsupported.",
   );
   el(p, "h2", "Linux packages");
-  if (live.engine !== "Server" || !live.network) {
-    el(
-      p,
-      "p",
-      "Use the local Linux server with Internet access enabled in Settings to download terminal programs.",
-    );
-  } else {
-    el(
-      p,
-      "p",
-      "Alpine downloads run in Terminal for this boot. Reinstall after reboot. Files in home are saved.",
-    );
-    if (!online) el(p, "p", "Reopen Store once Linux is online.");
-    else
-      for (const [name, label] of Object.entries({
-        links: "Text browser",
-        nano: "Terminal editor",
-        tree: "Directory viewer",
-        jq: "JSON processor",
-      })) {
-        const row = el(p, "div", null, "row entry");
-        el(row, "strong", name + " · " + label);
-        const action = btn(row, "Download", async () => {
-          const op = action.textContent === "Uninstall" ? "del" : "add";
-          action.disabled = true;
-          const log = el(row, "output", "Contacting Alpine…");
-          try {
-            const [code, msg] = await request("package", [op, name]);
-            if (code) log.textContent = msg;
-            else {
-              log.textContent =
-                op === "add" ? "Run " + name + " in Terminal" : "Removed";
-              action.textContent = op === "add" ? "Uninstall" : "Download";
-            }
-          } finally {
-            action.disabled = false;
-          }
-        });
-        request("test", "command -v " + name)
-          .then(([code]) => {
-            if (!code) action.textContent = "Uninstall";
-          })
-          .catch(() => {});
-      }
-  }
+  linux.store(p);
   el(p, "h2", "Desktop apps");
   btn(p, "CodeCrafters · open catalog ↗", () =>
     me.open("https://app.codecrafters.io/catalog"),
@@ -1005,6 +970,15 @@ btn(
   LayoutGrid,
   "session",
 );
-boot(state.ram, (s) => ($("#status").textContent = s), live).catch((e) =>
-  notice(e.message),
-);
+let resumed = false;
+boot(
+  state.ram,
+  (s) => {
+    $("#status").textContent = s;
+    if (online && !resumed) {
+      resumed = true;
+      linux.resume();
+    }
+  },
+  live,
+).catch((e) => notice(e.message));

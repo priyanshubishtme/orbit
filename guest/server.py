@@ -51,7 +51,7 @@ for line in (src / "server.sha256").read_text().splitlines():
                 files[key] = (stat.S_IFREG | entry.mode, tar.extractfile(entry).read())
 
 files["lesson"] = (0o40755, b"")
-for path in [src / "init", src / "bridge.py"]:
+for path in [src / "init", src / "bridge.py",src/"display.py"]:
     files[path.relative_to(src).as_posix()] = (0o100755, path.read_bytes().replace(b"\r\n", b"\n"))
 files["init"]=(0o100755,files["init"][1].replace(b'cd /home/student', (src/'server-init').read_text().encode()+b'\ncd /home/student'))
 files["TRAILER!!!"] = (0, b"")

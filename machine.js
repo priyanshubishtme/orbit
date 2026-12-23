@@ -43,10 +43,13 @@ export function request(action, data = null) {
     () =>
       new Promise((ok, no) => {
         const id = ++seq;
-        const timer = setTimeout(() => {
-          pending = null;
-          no(Error("Linux timed out. Reload to recover the last save."));
-        }, 60000);
+        const timer = setTimeout(
+          () => {
+            pending = null;
+            no(Error("Linux timed out. Reload to recover the last save."));
+          },
+          action === "package" ? 225000 : 60000,
+        );
         pending = {
           id,
           done: (err, result) => {
