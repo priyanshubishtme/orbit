@@ -1,7 +1,19 @@
-# Orbit follow-up work
+# Orbit delivery checklist
 
-- Improve large home transfers with incremental sync, resumable restore, multi-tab locking and a storage meter. Back up server drives separately. Add disk recovery tools and test interrupted first boots.
-- Add more verified Alpine tools, persistence for package selections and a graphical Linux display if needed. The current Store supports four terminal packages and six desktop apps. External web pages open in host tabs.
-- Add an optional local language model and scheduled background service if resources permit. Current Assistant supports retrieval, search and message drafts. Device-wide controls, background messaging and external site duration tracking are outside the current desktop.
-- Expand the teaching Redis and RPC subsets with protocol compatibility. Extend shell pipelines and quoting, add live web preview, expand editor labs and vary grading inputs. External videos need connectivity.
-- Extend keyboard, accessibility, real video codec, browser compatibility and low-memory tests. Measure boot times under host load. Check all license notices and corresponding-source obligations before distributing generated guests.
+## Implemented
+
+- [x] Send changed files and deletions, restore large files through resumable chunks, guard concurrent tabs and show home storage usage.
+- [x] Add independent disk check, backup and restore commands and test interrupted first allocation with disposable images.
+- [x] Install and remove XCalc, XClock and XTerm inside Alpine. Add curl and SQLite, and remember Linux package selections across networked boots.
+- [x] Provide CPU-only local model inference and recurring prompts with a Windows sign-in task. Keep credentials and model weights outside Git.
+- [x] Expand shell quoting and pipelines, RESP2 command parsing, framed TCP calls, editor undo and HTML previews. Add project experiments, stages and grading inputs.
+- [x] Exercise keyboard navigation, secondary-tab protection, multiple browser engines, VP8 playback, low-RAM reboot and boot timing. Generate a pinned base guest license inventory.
+
+## Scope and release gates
+
+- A server with power, an active login and a running process is required for continuous local work. A personal laptop cannot compute during sleep or shutdown.
+- Desktop restrictions apply inside Orbit. External tracking, OS-wide blocking and automatic Gmail or WhatsApp delivery have no implementation. Drafts require manual sending.
+- X11 offers a single active app, basic input and a fixed framebuffer. Terminal and graphical packages come from a tested list. Internet access is needed to reinstall selections.
+- Interrupted transfers can resume within the running VM. New VMs start at the last committed browser snapshot. Disk checks cover headers and allocation, without filesystem repair.
+- Orbit lessons are original. The Redis and RPC labs cover teaching subsets. Full Redis compatibility, HTTP/2 and protobuf are outside these lessons. Private CodeCrafters course text, assets and solutions were unavailable.
+- Before distributing VM images, collect corresponding source and remaining firmware notices. See [NOTICES.md](NOTICES.md). The source release contains no generated images or model weights.

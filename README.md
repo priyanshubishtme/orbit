@@ -9,6 +9,8 @@ A personal study desktop with two Linux runtimes, 90 original programming lesson
 
 The host needs additional memory for the browser, emulator and operating system. Start with defaults and use one Orbit tab. A browser tab cannot reserve physical SSD space.
 
+**For graphical Linux apps and local AI** use the local server. See [Windows startup, GUI installation, assistant and recovery](RUNBOOK.md) for step-by-step instructions.
+
 ## Browser setup
 
 Use Node.js 24 or newer, npm and Python 3.11 or newer available as python. Run in the orbit repository root.
@@ -30,7 +32,7 @@ cat hello.txt
 
 Open Files and select hello.txt. After editing, use Save or Ctrl+S. Files lists regular paths under home. Move accepts a new relative path. Use Terminal for empty directories and binary tools. Ctrl+K searches apps and lessons. Use the title bar to drag a window, double-click it to maximize, and drag its lower right corner to resize.
 
-In Academy, expand the course reading, choose **Edit**, save the answer, then return to Academy and run the tests. The first 30 days take shell scripts. Python days use one function per module, with examples expressed as checks. Work through projects in order. Run python3 day40.py to try your shell after implementing its loop. Files from earlier steps are imported directly.
+In Academy, expand the course reading, choose **Edit**, save the answer, then return to Academy and run the tests. Project stages show their data flow, test attempts, dependencies and a review solution after passing. The first 30 days take shell scripts. Python days use one function per module, with examples expressed as checks. Work through projects in order. Run python3 day40.py to try your shell after implementing its loop. Files from earlier steps are imported directly. The shell includes streaming pipelines and quoted pipes. Later stages cover RESP2 arrays, loopback TCP framing, editor undo, web responses and log processing. Use the Editor live preview to inspect HTML and inline CSS with scripts disabled. Alt+F6 cycles visible Orbit windows.
 
 ## Local Linux server
 
@@ -38,12 +40,13 @@ After the browser build, install QEMU with qemu-system-x86_64 on PATH or set QEM
 
 ```sh
 npm run build:server
+npm run model
 npm run server
 ```
 
-Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profile starts at 1 GiB. Settings lets you switch runtime, RAM, home quota and drive. Choose **Save and reboot** to apply. One client at a time can use the VM. Closing the tab stops it. Keep this loopback service private and use only trusted workspaces.
+The model step is optional for Linux. It downloads approximately 491 MB. If the Windows startup task is running, skip the manual server command. Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profile starts at 1 GiB. Settings lets you switch runtime, RAM, home quota and drive. Choose **Save and reboot** to apply. One client at a time can use the VM. Closing the tab stops it. Keep this loopback service private and use only trusted workspaces.
 
-- To use the Linux Store, enable Internet access and reboot. This lets guest programs reach the internet and local network. Store downloads Alpine packages for this boot. Run `links https://example.org`, `tree`, `nano` or `jq --version` after installation. Desktop apps persist independently.
+- To use the Linux Store, enable Internet access and reboot. This lets guest programs reach the internet and local network. Store remembers package selections and reinstalls them on networked boots. Choose Open for XCalc, XClock or XTerm with 1 GiB RAM or more. Terminal programs include curl and sqlite3. Run `links https://example.org`, `tree`, `nano` or `jq --version` after installation. Desktop apps persist independently.
 - Each nonzero drive size (256, 1024 or 2048 MiB) selects a different disk mounted at /mnt/drive. Zero disconnects it. Drive files live in cache/drives/home-SIZE.raw and are shared by profiles connecting to this server. Keep a private copy with the VM stopped before clearing cache. Reset and export exclude drives.
 - A static preview and the server use different browser storage. Transfer a workspace with Settings export and restore. Restore disconnects the drive and disables guest internet.
 
@@ -53,11 +56,11 @@ Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profi
 - **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Tests and saved-file runs time out after 20 seconds and output is capped.
 - **Me** shows local foreground time, study categories, daily limits, tasks, seven days of activity and a text portfolio export. Choose study tools before starting a focus session. Player can be enabled for local lectures. Focus blocks Orbit link launches and the networked terminal. It cannot enforce restrictions in other tabs or stop previously started Linux processes.
 - **Browser** saves bookmarks and opens HTTPS pages in your usual browser. Me counts domain launches from Orbit only. Pause tracking to suspend time limits, or clear activity in Me. **Player** keeps playback positions. Reselect local media after closing. Timestamp notes go to Notes.
-- **Assistant** searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
+- **Assistant** can run local AI questions and scheduled study prompts on the server while your tab is closed. It also searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
 
 ## Saving and recovery
 
-Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds. Use **Settings → Save now** before closing. Regular files share a 4 MiB default limit, configurable to 1, 4, 8 or 16 MiB. Keep exercises small because serial transfers can time out. If over quota, remove large files in Terminal and save again. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Stick to one tab and the same host and port.
+Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds while the guest connection is free. The bridge transfers changed files in chunks. A storage meter appears in Settings. Use **Settings → Save now** before closing. Regular files share a 4 MiB default limit, configurable to 1, 4, 8 or 16 MiB. Keep exercises small because serial transfers can time out. If over quota, remove large files in Terminal and save again. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Use one tab and the same host and port. A second tab on the same origin is blocked in browsers with Web Locks. Virtual drive backups and scheduled prompts are independent of browser Export.
 
 Export makes a plaintext JSON backup including notes, activity records, tasks, preferences and home files. Treat it as private. Restore and Reset replace the current workspace and reboot. Only restore your own trusted backups. Run code you understand, since lesson tests run as the same Linux user as your files.
 
@@ -68,12 +71,15 @@ The first build downloads pinned Alpine packages, kernel and firmware. Checksums
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
 - Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
 - Run node server-test.mjs against the local server with the VM free and internet available for the Wikipedia check. It uses a disposable browser profile with the drive disconnected.
+- With the server free, run node linux-test.mjs for all 90 server lessons and change-only sync. Run npm run gui for X11 install, interaction and removal. Run node packages-test.mjs for terminal installs and selection recovery. Networked checks download packages into disposable VMs.
+- After npm run model, use node assistant-test.mjs for standalone inference and node schedule-test.mjs for a closed-tab test against the running server. The latter creates and removes one temporary scheduled prompt. Run node drive-test.mjs for a synthetic disk test.
+- Run node browser-test.mjs against the preview with Playwright Chromium, Firefox and WebKit installed for cross-engine UI tests. Run python guest/inventory.py after both builds to regenerate the [base guest inventory](GUEST-PACKAGES.md).
 - Rebuild both images after editing shared guest files. No browser test uses your own browser profile.
 
 ## Limits and licenses
 
-Both guests are terminal environments. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
+Both guests have a real terminal. The server also supports three X11 applications. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
 
 [v86](https://github.com/copy/v86) uses the [BSD two-clause license](https://github.com/copy/v86/blob/master/LICENSE). Its notice is copied into dist/vm/v86-license.txt. The Alpine guest, Linux kernel, BusyBox, Python, SeaBIOS and VGA BIOS have their own licenses. Upstream sources include [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports), [Linux](https://kernel.org/) and [v86 firmware](https://github.com/copy/v86/tree/3d290f2/bios). Generated images are excluded from Git. Review corresponding source and notice obligations before redistributing builds.
 
-See DECISIONS.md, REPORT.md and TODO.md for project scope, testing and known limits.
+See [NOTICES.md](NOTICES.md), DECISIONS.md, REPORT.md and TODO.md for project scope, testing and known limits.
