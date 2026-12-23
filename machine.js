@@ -151,26 +151,40 @@ export async function boot(ram, status, options = {}) {
   const files = await disk();
   const file = (name) => ({ url: "/vm/" + name });
   if (options.engine === "Server") {
-    const socket = new WebSocket("ws://" + location.host + "/linux");
-    socket.binaryType = "arraybuffer";
+    // A reload can reach the listener while the previous QEMU is exiting.
+    // Retry only a rejected handshake. Never replay a running session.
+    let socket;
     const handlers = [];
-    socket.onopen = () =>
-      socket.send(
-        JSON.stringify({
-          ram,
-          drive: options.drive || 0,
-          network: options.network,
-        }),
-      );
-    socket.onmessage = (e) => {
-      const data = new Uint8Array(e.data);
-      for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
-    };
-    socket.onclose = (e) => {
-      clearTimeout(timer);
-      online = false;
-      status(e.reason || "Server unavailable · check Settings");
-    };
+    function connect(attempt = 0) {
+      let opened = false;
+      socket = new WebSocket("ws://" + location.host + "/linux");
+      socket.binaryType = "arraybuffer";
+      socket.onopen = () => {
+        opened = true;
+        socket.send(
+          JSON.stringify({
+            ram,
+            drive: options.drive || 0,
+            network: options.network,
+          }),
+        );
+      };
+      socket.onmessage = (e) => {
+        const data = new Uint8Array(e.data);
+        for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
+      };
+      socket.onclose = (e) => {
+        if (!opened && attempt < 4 && e.code === 1006) {
+          status("Connecting to Linux…");
+          setTimeout(() => connect(attempt + 1), 300 * (attempt + 1));
+          return;
+        }
+        clearTimeout(timer);
+        online = false;
+        status(e.reason || "Server unavailable · check Settings");
+      };
+    }
+    connect();
     vm = {
       serial_send_bytes(i, bytes) {
         socket.send(new Blob([new Uint8Array([i]), bytes]));

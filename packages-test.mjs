@@ -4,6 +4,10 @@ const b = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
 try {
   const p = await b.newPage();
   p.setDefaultTimeout(160000);
+  p.on("pageerror", (e) => console.log("Page error", e.message));
+  p.on("websocket", (ws) =>
+    ws.on("socketerror", (e) => console.log("Socket error", e)),
+  );
   await p.addInitScript(() => {
     if (!localStorage.vira)
       localStorage.vira = JSON.stringify({
@@ -13,7 +17,13 @@ try {
       });
   });
   const start = async () => {
-    await p.getByText("Linux online", { exact: true }).waitFor();
+    await p.waitForFunction(() =>
+      /Linux online|unavailable|Linux stopped/.test(
+        document.getElementById("status")?.textContent,
+      ),
+    );
+    assert.equal(await p.innerText("#status"), "Linux online");
+    console.log("Boot complete");
     await p.click("nav [title=Store]");
   };
   const row = (name) =>
