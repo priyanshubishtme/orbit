@@ -82,3 +82,15 @@ aside{width:min(450px,95vw)}
 .prerequisites button{font-size:.8rem;padding:5px 9px}
 .reference{max-height:40vh;overflow:auto}
 .reference:not(:empty){padding:16px;background:var(--shade);border-radius:14px;margin:14px 0}
+.project{background:var(--shade);padding:14px 16px;border-radius:16px;margin:14px 0}
+.project .row{justify-content:space-between}
+.project .steps{display:flex;gap:4px;margin:12px 0;flex-wrap:wrap}
+.project .steps button{flex:1;justify-content:center;padding:7px 4px;background:var(--bg);font-variant-numeric:tabular-nums}
+.project .steps button.done{background:#c1efda;color:#154737}
+.project .steps button[aria-current]{background:var(--green);color:var(--bg)}
+.project details{padding:6px 0 0}
+.preview{padding:5px 0;max-height:45%;overflow:auto;flex-shrink:0}
+.preview iframe{width:100%;background:white;border:0;height:220px}
+#Editor textarea{min-height:110px}
+:focus-visible{outline:3px solid #7e9bf1;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

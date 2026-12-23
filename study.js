@@ -392,7 +392,9 @@ export function study(
         me.open(
           l.day >= 31 && l.day <= 40
             ? "https://app.codecrafters.io/courses/shell/overview"
-            : catalog,
+            : l.day >= 41 && l.day <= 50
+              ? "https://app.codecrafters.io/courses/redis/overview"
+              : catalog,
         ),
       );
     }

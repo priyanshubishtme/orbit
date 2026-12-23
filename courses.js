@@ -1,3 +1,4 @@
+import {extend} from "./challenges.js";
 export const tracks = [
   "Command line",
   "Operating systems",
@@ -163,6 +164,7 @@ for (const row of (projects.trim() + "\n" + more).split("\n")) {
   );
 }
 
+extend(lessons);
 export const reading = [
   [
     "Streams and arguments",

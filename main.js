@@ -1,3 +1,4 @@
+import { guide, preview } from "./guide.js";
 import { linuxApps } from "./linux-apps.js";
 import "./style.css";
 import "./desktop.css";
@@ -234,6 +235,8 @@ function launch(name) {
   }
   const w = el($("main"), "section", null, "window");
   w.id = name;
+  w.setAttribute("aria-label", name);
+  w.setAttribute("role", "region");
   w.controller = new AbortController();
   windows.set(name, w);
   const bar = el(w, "div", null, "bar");
@@ -351,6 +354,15 @@ document.onpointerdown = (e) => {
 };
 document.onkeydown = (e) => {
   if (e.key === "Escape") $("aside").hidden = true;
+  if (e.altKey && e.key === "F6") {
+    const active = [...windows.values()].filter((w) => !w.hidden);
+    if (active.length) {
+      e.preventDefault();
+      const w = active[(active.indexOf(current) + 1) % active.length];
+      focus(w);
+      w.querySelector(".bar button").focus();
+    }
+  }
   if (e.ctrlKey && e.key.toLowerCase() === state.key.at(-1).toLowerCase()) {
     e.preventDefault();
     search();
@@ -403,6 +415,7 @@ function academy(p) {
   next.disabled = l.day === 90;
   next.title = "Next lesson";
   el(page, "h1", l.title);
+  guide(page, l, lessons, state, el, btn, go);
   const [heading, lecture, tip] = reading[tracks.indexOf(l.course)];
   const intro = el(page, "details", null, "reading");
   el(intro, "summary", "Read · " + heading);
@@ -480,6 +493,9 @@ function academy(p) {
       out.textContent = "Running in Linux…";
       try {
         const [code, msg] = await request("test", l.test);
+        state.attempts ??= {};
+        state.attempts[l.day] = (state.attempts[l.day] || 0) + 1;
+        persist();
         out.textContent = code
           ? "Check " + l.filename + " and save before running.\n" + msg
           : "Passed · Day " + l.day;
@@ -514,6 +530,12 @@ function academy(p) {
   );
   if (state.completed.includes(l.day) && l.day < 90)
     btn(page, "Next lesson →", () => go(l.day + 1), null, "primary");
+  out.setAttribute("aria-live", "polite");
+  if (state.completed.includes(l.day)) {
+    const review = el(page, "details");
+    el(review, "summary", "Review one working solution");
+    el(review, "pre", l.solution);
+  }
   studyApps.resources(page, l);
   side.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
 }
@@ -543,6 +565,8 @@ function editor(p) {
     "primary",
   );
   const box = el(p, "textarea");
+  box.setAttribute("aria-label", "Source code");
+  preview(p, box, el, btn);
   const foot = el(p, "div", null, "row");
   const position = el(foot, "small", "Line 1 · Col 1");
   const log = el(p, "output");
@@ -554,7 +578,7 @@ function editor(p) {
   box.addEventListener("keyup", cursor);
   box.addEventListener("click", cursor);
   box.onkeydown = (e) => {
-    if (e.key === "Tab" && !e.shiftKey) {
+    if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey) {
       e.preventDefault();
       box.setRangeText("    ", box.selectionStart, box.selectionEnd, "end");
       box.oninput();
@@ -606,6 +630,7 @@ async function edit(name, starter = "") {
     p = launch("Editor");
   if (!p) return;
   if (p.dirty && !confirm("Discard unsaved editor changes?")) return;
+  p.querySelector(".preview").open = false;
   const data = Object.hasOwn(home, name)
     ? new TextDecoder("utf8", { fatal: true }).decode(
         Uint8Array.from(atob(home[name][0]), (c) => c.charCodeAt(0)),

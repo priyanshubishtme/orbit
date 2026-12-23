@@ -73,6 +73,45 @@ try {
   await click("Player", "Timestamp note");
   assert.ok((await p.inputValue("#Notes textarea")).includes("0:"));
   await close("Notes");
+  const recording = await p.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = 96;
+    c.height = 64;
+    const g = c.getContext("2d");
+    const stream = c.captureStream(12);
+    const rec = new MediaRecorder(stream, {
+      mimeType: "video/webm;codecs=vp8",
+    });
+    const chunks = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    const stopped = new Promise((r) => (rec.onstop = r));
+    rec.start();
+    for (let frame = 0; frame < 12; frame++) {
+      g.fillStyle = frame % 2 ? "green" : "black";
+      g.fillRect(0, 0, 96, 64);
+      await new Promise((r) => setTimeout(r, 90));
+    }
+    rec.stop();
+    await stopped;
+    stream.getTracks().forEach((t) => t.stop());
+    return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
+  });
+  await p.setInputFiles("#Player input", {
+    name: "lecture.webm",
+    mimeType: "video/webm",
+    buffer: Buffer.from(recording),
+  });
+  await p.waitForFunction(
+    () => document.querySelector("video").videoWidth === 96,
+  );
+  await p.locator("video").evaluate((v) => {
+    v.muted = true;
+    return v.play();
+  });
+  await p.waitForFunction(
+    () => document.querySelector("video").currentTime > 0.2,
+  );
+  console.log("VP8 video played");
   await close("Player");
   console.log(
     "Me, focus restrictions, notes, bookmarks, assistant and media passed",
