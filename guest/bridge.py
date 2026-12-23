@@ -43,6 +43,18 @@ def dispatch(action, data):
         if action=="poll" and previous==result: return None
         previous=result
         return result
+    if action=='import':
+        created=[]
+        try:
+            for name,(content,_) in data.items():
+                p=path(name)
+                p.parent.mkdir(parents=True,exist_ok=True)
+                with p.open("xb") as f:
+                    created.append(p)
+                    f.write(base64.b64decode(content,validate=True))
+        except Exception:
+            for p in created: p.unlink(missing_ok=True)
+            raise
     if action=='restore':
         for name,(content,mode) in data.items():
             p=path(name)

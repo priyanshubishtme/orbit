@@ -31,7 +31,7 @@ import {
   ChevronRight,
   Check,
 } from "lucide";
-import { attach, term, boot, request, save, disk } from "./machine.js";
+import { attach, term, boot, request, save, disk, online } from "./machine.js";
 import { tracks, lessons, reading } from "./courses.js";
 import { sky } from "./sky.js";
 const $ = (s) => document.querySelector(s);
@@ -70,7 +70,7 @@ const memory = {
 if (!hostServer || state.engine !== "Server") state.engine = "Browser";
 if (!memory[state.engine].includes(state.ram))
   state.ram = state.engine === "Server" ? 1024 : 256;
-const live = { ...state };
+const live = { ...state, network: state.engine === "Server" && state.network };
 const persist = () => (localStorage.vira = JSON.stringify(state));
 function el(parent, tag, text, cls) {
   const x = document.createElement(tag);
@@ -576,21 +576,48 @@ async function edit(name, starter = "") {
   $("#Editor .bar b").textContent = "Editor";
   p.querySelector("textarea").focus();
 }
+function waitingForLinux(p, render) {
+  if (online) return false;
+  const hint = el(
+    p,
+    "p",
+    "Waiting for Linux. Check Terminal for boot progress.",
+  );
+  const timer = setInterval(() => {
+    if (!hint.isConnected) return clearInterval(timer);
+    if (online) {
+      clearInterval(timer);
+      render(p).catch((e) => notice(e.message));
+    }
+  }, 500);
+  return true;
+}
 async function files(p) {
   p.replaceChildren();
   const row = el(p, "div", null, "row");
   el(row, "strong", "/home/student");
   btn(row, "New file", () => edit("untitled.txt"));
   btn(row, "Refresh", () => files(p));
+  if (waitingForLinux(p, files)) return;
   const picker = el(p, "input");
   picker.type = "file";
-  picker.hidden = true;
-  btn(row, "Import", () => picker.click());
+  picker.hidden = picker.multiple = true;
+  const folder = el(p, "input");
+  folder.type = "file";
+  folder.hidden = folder.webkitdirectory = true;
+
   const filter = el(p, "input");
   filter.placeholder = "Filter names or folders";
   const status = el(p, "p", "Reading home…");
   const list = el(p, "div");
-  const home = await save();
+  let home;
+  try {
+    home = await save();
+  } catch (e) {
+    status.textContent = e.message;
+    return;
+  }
+  btn(row, "Import", () => picker.click());
   const size = Object.values(home).reduce((n, [s]) => n + atob(s).length, 0);
   status.textContent =
     Object.keys(home).length +
@@ -599,24 +626,93 @@ async function files(p) {
     " bytes / " +
     live.capacity +
     " MiB";
-  picker.onchange = async () => {
+  btn(row, "Import folder", () => folder.click());
+  picker.onchange = folder.onchange = async ({ target }) => {
+    const selected = Array.from(target.files);
+    target.value = "";
     try {
-      const f = picker.files[0];
-      if (!f) return;
-      if (size + f.size > live.capacity * 1048576)
-        throw Error("File exceeds remaining space");
-      if (Object.hasOwn(home, f.name))
-        throw Error("A file of that name exists");
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      let raw = "";
-      for (let i = 0; i < bytes.length; i += 8192)
-        raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      await request("restore", { [f.name]: [btoa(raw), 420] });
+      const entries = selected
+        .map((f) => [f.webkitRelativePath || f.name, f])
+        .filter(
+          ([name]) =>
+            !name
+              .split("/")
+              .some((part) =>
+                /^(\.|node_modules$|venv$|__pycache__$|id_rsa|id_ed25519)|\.(key|pem|p12|pfx|pyc)$/i.test(
+                  part,
+                ),
+              ),
+        );
+      if (!entries.length)
+        throw Error(
+          "No eligible files. Hidden files, common keys and dependencies are skipped.",
+        );
+      if (
+        entries.reduce((n, [, f]) => n + f.size, size) >
+        live.capacity * 1048576
+      )
+        throw Error("Selection exceeds remaining space");
+      const batch = Object.create(null);
+      for (const [name, f] of entries) {
+        if (Object.hasOwn(home, name) || Object.hasOwn(batch, name))
+          throw Error("Already exists in selection or home · " + name);
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        let raw = "";
+        for (let i = 0; i < bytes.length; i += 8192)
+          raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        batch[name] = [btoa(raw), 420];
+      }
+      status.textContent = "Importing " + entries.length + " files…";
+      await request("import", batch);
       await files(p);
+      notice(
+        "Imported " +
+          entries.length +
+          " · skipped " +
+          (selected.length - entries.length),
+      );
     } catch (e) {
-      notice(e.message);
+      status.textContent = e.message;
     }
   };
+  const roots = new Set(
+    Object.keys(home)
+      .filter((path) => /(^|\/)test[^/]*\.py$/.test(path))
+      .map((path) => path.slice(0, path.lastIndexOf("/") + 1) || "."),
+  );
+  if (roots.size) {
+    const tests = el(p, "div", null, "row");
+    const root = el(tests, "select");
+    root.setAttribute("aria-label", "Python test folder");
+    for (const name of roots)
+      el(root, "option", name === "." ? "Home" : name).value = name;
+    const result = el(p, "pre");
+    const run = btn(tests, "Test modules", async () => {
+      if (me.focused() && live.network)
+        throw Error("Networked programs pause during focus");
+      run.disabled = true;
+      result.textContent = "Running test*.py with unittest…";
+      try {
+        const dir = root.value.replaceAll("'", "'\\''");
+        const [code, msg] = await request(
+          "test",
+          "cd './" +
+            dir +
+            "' && PYTHONPATH=$PWD:$HOME python3 -B -m unittest discover",
+        );
+        result.textContent =
+          (/Ran 0 tests? in/.test(msg)
+            ? "No unittest cases discovered"
+            : "Exit " + code) +
+          "\n" +
+          msg;
+      } catch (e) {
+        result.textContent = e.message;
+      } finally {
+        run.disabled = false;
+      }
+    });
+  }
   filter.oninput = () => {
     for (const r of list.children)
       r.hidden = !r.dataset.path
@@ -679,36 +775,38 @@ function store(p) {
       "p",
       "Alpine downloads run in Terminal for this boot. Reinstall after reboot. Files in home are saved.",
     );
-    for (const [name, label] of Object.entries({
-      links: "Text browser",
-      nano: "Terminal editor",
-      tree: "Directory viewer",
-      jq: "JSON processor",
-    })) {
-      const row = el(p, "div", null, "row entry");
-      el(row, "strong", name + " · " + label);
-      const action = btn(row, "Download", async () => {
-        const op = action.textContent === "Uninstall" ? "del" : "add";
-        action.disabled = true;
-        const log = el(row, "output", "Contacting Alpine…");
-        try {
-          const [code, msg] = await request("package", [op, name]);
-          if (code) log.textContent = msg;
-          else {
-            log.textContent =
-              op === "add" ? "Run " + name + " in Terminal" : "Removed";
-            action.textContent = op === "add" ? "Uninstall" : "Download";
+    if (!online) el(p, "p", "Reopen Store once Linux is online.");
+    else
+      for (const [name, label] of Object.entries({
+        links: "Text browser",
+        nano: "Terminal editor",
+        tree: "Directory viewer",
+        jq: "JSON processor",
+      })) {
+        const row = el(p, "div", null, "row entry");
+        el(row, "strong", name + " · " + label);
+        const action = btn(row, "Download", async () => {
+          const op = action.textContent === "Uninstall" ? "del" : "add";
+          action.disabled = true;
+          const log = el(row, "output", "Contacting Alpine…");
+          try {
+            const [code, msg] = await request("package", [op, name]);
+            if (code) log.textContent = msg;
+            else {
+              log.textContent =
+                op === "add" ? "Run " + name + " in Terminal" : "Removed";
+              action.textContent = op === "add" ? "Uninstall" : "Download";
+            }
+          } finally {
+            action.disabled = false;
           }
-        } finally {
-          action.disabled = false;
-        }
-      });
-      request("test", "command -v " + name)
-        .then(([code]) => {
-          if (!code) action.textContent = "Uninstall";
-        })
-        .catch(() => {});
-    }
+        });
+        request("test", "command -v " + name)
+          .then(([code]) => {
+            if (!code) action.textContent = "Uninstall";
+          })
+          .catch(() => {});
+      }
   }
   el(p, "h2", "Desktop apps");
   btn(p, "CodeCrafters · open catalog ↗", () =>
@@ -791,7 +889,7 @@ function settings(p) {
       : "Start npm run server to use 64-bit Linux with 1–2 GiB RAM, a persistent disk and Alpine packages.",
   );
   btn(p, "Save and reboot", async () => {
-    if ($("#status").textContent === "Linux online") await save();
+    if (online) await save();
     location.reload();
   });
   el(p, "h2", "Storage");

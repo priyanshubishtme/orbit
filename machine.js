@@ -37,6 +37,7 @@ let vm,
   pending,
   queue = Promise.resolve(),
   online = false;
+export { online };
 export function request(action, data = null) {
   const task = queue.then(
     () =>
