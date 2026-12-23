@@ -100,14 +100,26 @@ try {
       buffer: Buffer.from(body),
     });
   await click("Files", "large.txt");
-  assert.equal(await p.inputValue("#Editor textarea"), body);
+  await p.waitForFunction(
+    () => document.querySelector("#Editor input")?.value === "large.txt",
+  );
+  assert.ok(
+    (await p.inputValue("#Editor textarea")) === body,
+    "Expected byte-for-byte large file match",
+  );
   await p.reload();
   await p
     .getByText("Linux online", { exact: true })
     .waitFor({ timeout: 150000 });
   await app("Files");
   await click("Files", "large.txt");
-  assert.equal(await p.inputValue("#Editor textarea"), body);
+  await p.waitForFunction(
+    () => document.querySelector("#Editor input")?.value === "large.txt",
+  );
+  assert.ok(
+    (await p.inputValue("#Editor textarea")) === body,
+    "Expected byte-for-byte large file match",
+  );
   console.log("Multi-chunk transfer and reboot passed");
   assert.deepEqual(errors, []);
 } catch (e) {
