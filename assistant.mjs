@@ -136,12 +136,12 @@ export function assistant(dir = "cache/personal", infer = generate) {
         const d = new Date(job.next);
         do {
           d.setDate(d.getDate() + 1);
-        } while (d.getTime() <= now);
+        } while (d.getTime() <= Math.max(now, job.finished));
         job.next = d.getTime();
       } else job.next = null;
     } catch {
       job.error = "Local generation failed. Retrying in five minutes.";
-      job.retry = now + 300000;
+      job.retry = Math.max(now, Date.now()) + 300000;
     } finally {
       running = false;
       save();

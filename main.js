@@ -286,7 +286,8 @@ function launch(name) {
   focus(w);
   const actions = {
     Terminal: () => {
-      p.append(hiddenTerminal);
+      p.classList.add("terminalPanel");
+      p.append(terminalNotice, hiddenTerminal);
       hiddenTerminal.className = "mounted";
       term.focus();
     },
@@ -1258,6 +1259,11 @@ window.onresize = () => {
     if (w.offsetTop > innerHeight - 150) w.style.top = "0";
   }
 };
+const terminalNotice = document.createElement("div");
+terminalNotice.className = "terminalNotice";
+terminalNotice.setAttribute("role", "status");
+terminalNotice.textContent =
+  "Starting Linux — terminal input is unavailable until Linux is online.";
 const hiddenTerminal = el(document.body, "div", null, "parked");
 attach(hiddenTerminal);
 dock();
@@ -1276,10 +1282,18 @@ boot(
   (s) => {
     $("#status").textContent = s;
     $("#status").classList.toggle("online", online);
+    terminalNotice.hidden = online;
+    terminalNotice.textContent = online
+      ? ""
+      : `${s} — terminal input is unavailable until Linux is online.`;
     if (online && !resumed) {
       resumed = true;
       linux.resume();
     }
   },
   live,
-).catch((e) => notice(e.message));
+).catch((e) => {
+  terminalNotice.hidden = false;
+  terminalNotice.textContent = `Linux failed: ${e.message} — terminal input is unavailable.`;
+  notice(e.message);
+});

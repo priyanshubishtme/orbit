@@ -11,9 +11,27 @@ const b = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
 try {
   await server.listen();
   const p = await b.newPage();
+
   p.on("pageerror", (e) => console.error(e));
   p.on("console", (m) => {
     if (m.type() === "error") console.error(m.text());
+  });
+  await p.addInitScript(() => {
+    if (window === top && !sessionStorage.getItem("seeded")) {
+      localStorage.vira = JSON.stringify({
+        personal: {
+          tracking: true,
+          until: 0,
+          tasks: {
+            "2020-1-1": [
+              { text: "Carry me", done: false },
+              { text: "Finished", done: true },
+            ],
+          },
+        },
+      });
+      sessionStorage.setItem("seeded", "1");
+    }
   });
   await p.goto(server.resolvedUrls.local[0]);
   await p.waitForFunction(
@@ -24,6 +42,40 @@ try {
     { timeout: 90000 },
   );
   console.log("Booted");
+  await p.click('nav [title="Me"]');
+  const me = p.locator("#Me");
+
+  await me.getByRole("button", { name: "Carry unfinished tasks" }).click();
+  assert.equal(
+    await me.getByRole("checkbox", { name: "Complete Carry me" }).count(),
+    1,
+  );
+  assert.equal(
+    await me.getByRole("checkbox", { name: "Complete Finished" }).count(),
+    0,
+  );
+  assert.equal(
+    await me.getByRole("button", { name: "Carry unfinished tasks" }).count(),
+    0,
+  );
+  assert.ok(
+    await p.evaluate(
+      () =>
+        JSON.parse(localStorage.vira).personal.tasks["2020-1-1"][0].carriedTo,
+    ),
+  );
+  await me.getByPlaceholder("Add a task").fill("Test task");
+  await me.getByPlaceholder("Add a task").press("Enter");
+  const taskBox = me.getByRole("checkbox", { name: "Complete Test task" });
+  await taskBox.check();
+  const taskLabel = me.getByText("Test task", { exact: true });
+  assert.equal(
+    await taskLabel.evaluate((el) => el.style.textDecoration),
+    "line-through",
+  );
+  await taskBox.uncheck();
+  assert.equal(await taskLabel.evaluate((el) => el.style.textDecoration), "");
+
   const rpc = (action, data) =>
     p.evaluate(
       async (a) => {

@@ -1,3 +1,4 @@
+import { earlierUnfinished, carryUnfinished } from "./personal-tasks.js";
 import { appIcon } from "./art.js";
 import {
   createElement,
@@ -36,6 +37,11 @@ export function personal({
     tasks: {},
     until: 0,
   });
+  profile.tasks ??= {};
+  profile.days ??= {};
+  profile.limits ??= {};
+  profile.categories ??= {};
+
   const today = () =>
     (profile.days[day()] ??= { usage: {}, sites: {}, focus: 0 });
   const tasks = () => (profile.tasks[day()] ??= []);
@@ -275,6 +281,13 @@ export function personal({
       el(label, "span", name);
     }
     el(p, "h2", "Today’s tasks");
+    if (earlierUnfinished(profile.tasks, day()).length)
+      btn(p, "Carry unfinished tasks", () => {
+        carryUnfinished(profile.tasks, day());
+        persist();
+        draw();
+        refresh();
+      });
     const n = next();
     if (n) btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
     const form = el(p, "form", null, "row");
@@ -292,12 +305,15 @@ export function personal({
       const box = el(r, "input");
       box.type = "checkbox";
       box.checked = task.done;
+      box.setAttribute("aria-label", "Complete " + task.text);
       box.onchange = () => {
         task.done = box.checked;
+        label.style.textDecoration = task.done ? "line-through" : "";
         persist();
         draw();
       };
-      el(r, task.done ? "s" : "span", task.text);
+      const label = el(r, "span", task.text);
+      label.style.textDecoration = task.done ? "line-through" : "";
       btn(r, "Remove", () => {
         tasks().splice(i, 1);
         persist();

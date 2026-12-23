@@ -56,12 +56,43 @@ export function linuxApps({
         add ? set.add(name) : set.delete(name);
       state.packages = [...wanted];
       persist();
-      if (add && !Object.hasOwn(programs, name))
-        commands.set(name, await request("commands", name));
+      if (add && !Object.hasOwn(programs, name)) {
+        try {
+          commands.set(name, await request("commands", name));
+        } catch (e) {
+          failures.set(
+            name,
+            "Installed, but command discovery failed: " + e.message,
+          );
+          notice(name + " installed, but its commands could not be listed.");
+        }
+      }
       if (!add) commands.delete(name);
     } catch (e) {
       failures.set(name, e.message);
       notice("Alpine could not complete the request for " + name);
+    } finally {
+      jobs.delete(name);
+      refresh();
+    }
+  }
+  async function retryDiscovery(name) {
+    if (!online || jobs.has(name) || !installed.has(name)) return;
+    jobs.add(name);
+    refresh();
+    try {
+      commands.set(name, await request("commands", name));
+      if (
+        failures
+          .get(name)
+          ?.startsWith("Installed, but command discovery failed: ")
+      )
+        failures.delete(name);
+    } catch (e) {
+      failures.set(
+        name,
+        "Installed, but command discovery failed: " + e.message,
+      );
     } finally {
       jobs.delete(name);
       refresh();
@@ -154,6 +185,8 @@ export function linuxApps({
           continue;
         }
         if (installed.has(name)) {
+          if (online && !commands.has(name) && !Object.hasOwn(programs, name))
+            btn(r, "Retry command discovery", () => retryDiscovery(name));
           if (commands.get(name)?.length) {
             const pick = el(r, "select");
             pick.setAttribute("aria-label", name + " command");
@@ -165,7 +198,11 @@ export function linuxApps({
             el(
               r,
               "small",
-              "Terminal · " + (name === "sqlite" ? "sqlite3" : name),
+              Object.hasOwn(programs, name)
+                ? "Terminal · " + (name === "sqlite" ? "sqlite3" : name)
+                : !commands.has(name)
+                  ? "Commands unavailable"
+                  : "No commands found",
             );
         }
         if (online && live.network)
