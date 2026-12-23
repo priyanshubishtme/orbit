@@ -1,5 +1,15 @@
 import "./style.css";
 import "./desktop.css";
+import { study } from "./study.js";
+import {
+  Globe,
+  NotebookPen,
+  AudioLines,
+  Sparkles,
+  Film,
+  PencilRuler,
+  Keyboard,
+} from "lucide";
 import { personal } from "./personal.js";
 import {
   BookOpen,
@@ -116,13 +126,22 @@ const icons = {
   Store,
   Settings,
   Me: UserRound,
+  Notes: NotebookPen,
+  Browser: Globe,
+  Player: Film,
+  Assistant: Sparkles,
+  Soundscape: AudioLines,
+  Sketch: PencilRuler,
+  Keys: Keyboard,
   Calculator,
   Focus: Timer,
   Board: ListChecks,
 };
-const packs = import.meta.glob("./apps/{Calculator,Focus,Board}.js");
+const packs = import.meta.glob(
+  "./apps/{Calculator,Focus,Board,Sketch,Soundscape,Keys}.js",
+);
 const windows = new Map();
-const names = () => [...Object.keys(icons).slice(0, 7), ...state.apps];
+const names = () => [...Object.keys(icons).slice(0, 11), ...state.apps];
 const tools = {
   state,
   el,
@@ -137,6 +156,7 @@ const tools = {
   live,
 };
 const me = personal(tools);
+const studyApps = study(tools, me);
 let z = 1,
   current;
 function focus(w) {
@@ -150,6 +170,7 @@ function focus(w) {
 }
 function hide(w, close) {
   w.hidden = true;
+  w.querySelector("video")?.pause();
   if (close && w.id !== "Terminal" && w.id !== "Editor") {
     w.controller.abort();
     windows.delete(w.id);
@@ -214,6 +235,7 @@ function launch(name) {
     },
     Academy: academy,
     Me: me.me,
+    ...studyApps,
     Files: files,
     Editor: editor,
     Settings: settings,
@@ -295,6 +317,7 @@ document.onkeydown = (e) => {
   }
 };
 function go(day) {
+  if (!me.allowed("Academy")) return notice("Academy daily limit reached");
   state.day = day;
   persist();
   const panel = launch("Academy");
@@ -415,6 +438,7 @@ function academy(p) {
     "output",
     state.completed.includes(l.day) ? "Passed · Day " + l.day : "",
   );
+  studyApps.resources(page, l);
   side.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
 }
 function editor(p) {
@@ -540,7 +564,13 @@ function store(p) {
     }
   }
   el(p, "h2", "Desktop apps");
+  btn(p, "CodeCrafters · open catalog ↗", () =>
+    me.open("https://app.codecrafters.io/catalog"),
+  );
   for (const [name, desc] of Object.entries({
+    Sketch: "Pen and paper · export a PNG",
+    Keys: "Practice typing code",
+    Soundscape: "Mix rain, breeze and a soft drone",
     Calculator: "Basic arithmetic and percentages",
     Focus: "Work sessions and break timer",
     Board: "A personal checklist",
@@ -654,7 +684,14 @@ function settings(p) {
         !b.files ||
         !Array.isArray(b.state.apps) ||
         !b.state.apps.every((a) =>
-          ["Focus", "Calculator", "Board"].includes(a),
+          [
+            "Focus",
+            "Calculator",
+            "Board",
+            "Sketch",
+            "Keys",
+            "Soundscape",
+          ].includes(a),
         ) ||
         !lessons[b.state.day - 1] ||
         ![192, 256, 384, 512, 1024, 1536, 2048].includes(b.state.ram)
