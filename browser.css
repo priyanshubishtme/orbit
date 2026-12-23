@@ -1,0 +1,28 @@
+#Browser:not(.full),#Player:not(.full){left:max(3%,calc(50% - 510px));width:min(94%,1020px);top:3%;height:94%}
+#Browser .panel{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.web-tabs,.web-tabs>div,.web-actions,.web-address{display:flex;gap:4px;align-items:center}
+.web-tabs,.web-actions,.web-address{flex:none;padding:5px 12px;overflow:auto}
+.web-tabs{background:var(--shade);padding-bottom:0}
+.web-tabs>div{flex:none;background:transparent;border-radius:12px 12px 0 0}
+.web-tabs .chosen{background:var(--bg)}
+.web-tabs>div button:first-child{max-width:170px;overflow:hidden;white-space:nowrap}
+#Browser :is(.web-tabs,.web-actions) button,#Browser .web-address button:not(.primary){background:transparent;font-size:.82rem;white-space:nowrap;padding:8px}
+#Browser :is(.web-tabs,.web-actions,.web-address) button:hover{background:var(--high)}
+#Browser :is(.web-tabs,.web-actions) svg{width:15px}
+#Browser .web-address{padding:10px 12px 5px}
+.web-address input{border-radius:22px;padding:9px 15px;flex:1}
+.web-address .primary{border-radius:20px;padding:9px 18px}
+.web-actions button:last-child{margin-left:auto}
+.web-surface{display:flex;flex-direction:column;overflow:auto;flex:1;border-top:1px solid var(--line)}
+.web-surface iframe{width:100%;flex:1;border:none;background:white;color-scheme:light}
+.web-hint{font-size:.8rem;letter-spacing:0;font-weight:500;padding:6px 19px;background:var(--high)}
+.web-home{width:min(100%,820px);margin-inline:auto;padding:clamp(16px,4cqw,40px)}
+.web-home h1{font-size:clamp(1.8rem,4.6cqw,3.3rem);overflow-wrap:anywhere}
+.web-home>button{background:transparent;color:var(--green);margin:3px 0;text-align:left}
+.web-home>button:hover{background:var(--high)}
+.web-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:20px 0 28px}
+.web-quick button{padding:17px 15px;text-align:left;gap:10px}
+.web-quick svg{width:30px;height:30px;padding:6px;background:var(--bg);border-radius:9px;color:var(--green)}
+.web-quick button:first-child svg{color:#cf3049}
+.web-saved .entry button:first-child{overflow-wrap:anywhere}
+@container(max-width:560px){.web-address{flex-wrap:wrap}.web-address input{flex-basis:calc(100% - 80px);order:1}.web-address button.primary{order:2}.web-actions{flex-wrap:wrap}.web-quick{grid-template-columns:1fr 1fr}.web-quick button{padding:10px;flex-direction:column;justify-content:center}}

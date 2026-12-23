@@ -487,17 +487,22 @@ export function personal({
     }
     persist();
   }, 1000);
-  function open(url) {
-    if (focused()) return notice("External links pause during focus");
+  function visit(url) {
+    if (focused()) throw Error("External links pause during focus");
     const u = new URL(url);
-    if (u.protocol !== "https:") throw Error("Enter a secure HTTPS address");
+    if (u.protocol !== "https:" || u.username || u.password)
+      throw Error("Enter a secure HTTPS address");
     if (profile.tracking) {
       const d = today();
       d.sites[u.hostname] = (d.sites[u.hostname] || 0) + 1;
       persist();
     }
-    window.open(u.href, "_blank", "noopener,noreferrer");
+    return u.href;
+  }
+  function open(url) {
+    if (focused()) return notice("External links pause during focus");
+    window.open(visit(url), "_blank", "noopener,noreferrer");
   }
   draw();
-  return { me, allowed, focused, draw, addTask, open, today, session };
+  return { me, allowed, focused, draw, addTask, open, visit, today, session };
 }

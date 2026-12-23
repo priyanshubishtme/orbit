@@ -1,3 +1,5 @@
+import { browser } from "./browser.js";
+import { youtubeId } from "./youtube.js";
 import { tutor } from "./tutor.js";
 import { lessons } from "./courses.js";
 const videos = [
@@ -119,69 +121,13 @@ export function study(
       }
     });
   }
+  function play(value) {
+    if (me.focused()) return notice("YouTube pauses during focus");
+    const panel = launch("Player");
+    panel?.playYoutube(value);
+  }
   function Browser(p) {
-    el(p, "small", "BROWSER   /   STUDY LINKS");
-    el(p, "h1", "Where next?");
-    const form = el(p, "form", null, "row");
-    const addr = el(form, "input");
-    addr.placeholder = "Search the web or enter an HTTPS address";
-    addr.required = true;
-    const url = () => {
-      const s = addr.value.trim();
-      if (!s) throw Error("Enter a search or website");
-      if (!/^[^\s/]+\.[^\s]+$/.test(s) && !s.startsWith("https://"))
-        return search(s);
-      return new URL(s.startsWith("https://") ? s : "https://" + s).href;
-    };
-    el(form, "button", "Open ↗", "primary");
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      try {
-        me.open(url());
-      } catch (e) {
-        notice(e.message);
-      }
-    };
-    const bar = el(p, "div", null, "row");
-    btn(bar, "Bookmark", () => {
-      const u = new URL(url());
-      if (u.protocol !== "https:" || u.username || u.password)
-        throw Error("Use an HTTPS address without credentials");
-      if (!saved.includes(u.href)) saved.unshift(u.href);
-      persist();
-      draw();
-    });
-    btn(bar, "Take notes", () => launch("Notes"));
-    el(
-      p,
-      "p",
-      "Links open in a separate tab. For browsing in the Linux terminal, install Links in the server Store and run links https://example.org.",
-    );
-    reader(p, bar, addr);
-    const list = el(p, "div");
-    function draw() {
-      list.replaceChildren();
-      for (const [title, url] of [
-        ["CodeCrafters", catalog],
-        ["Python documentation", "https://docs.python.org/3/"],
-        [
-          "MDN web guides",
-          "https://developer.mozilla.org/en-US/docs/Learn_web_development",
-        ],
-        ["Alpine packages", "https://pkgs.alpinelinux.org/"],
-        ...saved.map((s) => [s, s]),
-      ]) {
-        const r = el(list, "div", null, "row entry");
-        btn(r, title + " ↗", () => me.open(url));
-        if (title === url)
-          btn(r, "Forget", () => {
-            saved.splice(saved.indexOf(url), 1);
-            persist();
-            draw();
-          });
-      }
-    }
-    draw();
+    browser(p, { el, btn, launch, me, persist, notice, saved, go, play, note });
   }
   function Player(p) {
     const head = el(p, "div", null, "row");
@@ -246,6 +192,59 @@ export function study(
       );
     });
     el(p, "h2", "On YouTube");
+    const youtubeInput = el(p, "input");
+    youtubeInput.placeholder = "YouTube video URL or ID";
+    youtubeInput.setAttribute("aria-label", "YouTube video URL or ID");
+    const frame = el(p, "iframe");
+    frame.hidden = true;
+    frame.title = "YouTube video";
+    frame.allow =
+      "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    frame.style.cssText = "width:100%;aspect-ratio:16/9;border:0";
+    function playYoutube(value) {
+      const id = youtubeId(value);
+      if (!id) return notice("Paste a valid YouTube video URL or ID.");
+      if (me.focused())
+        return notice("External links are paused during focus.");
+      youtubeInput.value = id;
+      frame.src = "https://www.youtube-nocookie.com/embed/" + id;
+      frame.hidden = false;
+    }
+    p.playYoutube = playYoutube;
+    btn(p, "Play here", () => playYoutube(youtubeInput.value));
+    btn(p, "Stop YouTube", () => {
+      frame.src = "about:blank";
+      frame.hidden = true;
+    });
+    windows.get("Player").controller.signal.addEventListener("abort", () => {
+      frame.src = "about:blank";
+    });
+    const watchYoutube = setInterval(() => {
+      if (!frame.hidden && (me.focused() || windows.get("Player").hidden)) {
+        frame.src = "about:blank";
+        frame.hidden = true;
+      }
+    }, 1000);
+    windows
+      .get("Player")
+      .controller.signal.addEventListener("abort", () =>
+        clearInterval(watchYoutube),
+      );
+
+    btn(p, "Open on YouTube", () => {
+      const id = youtubeId(youtubeInput.value);
+      if (!id) return notice("Paste a valid YouTube video URL or ID.");
+      me.open("https://www.youtube.com/watch?v=" + id);
+    });
+    el(
+      p,
+      "p",
+      "Some videos cannot be embedded. Use Open on YouTube if playback fails.",
+    );
+    for (const [title, id] of videos)
+      btn(p, "Play " + title + " here", () => playYoutube(id));
+
     for (const [title, id] of videos)
       btn(p, title + " ↗", () =>
         me.open("https://www.youtube.com/watch?v=" + id),
@@ -391,9 +390,7 @@ export function study(
                     : 5
       ];
     if (!me.focused()) {
-      btn(row, "YouTube · " + v[0] + " ↗", () =>
-        me.open("https://www.youtube.com/watch?v=" + v[1]),
-      );
+      btn(row, "YouTube · " + v[0], () => play(v[1]));
       btn(row, "CodeCrafters ↗", () =>
         me.open(
           l.day >= 31 && l.day <= 40
