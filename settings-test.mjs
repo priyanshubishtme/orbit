@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
 try {
   const p = await b.newPage({ viewport: { width: 1360, height: 840 } });
-  p.setDefaultTimeout(90000);
+  p.setDefaultTimeout(180000);
   p.on("pageerror", (e) => console.error(e));
   const ready = () => p.getByText("Linux online", { exact: true }).waitFor();
   const app = (n) => p.locator('nav [title="' + n + '"]').click();

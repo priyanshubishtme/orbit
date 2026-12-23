@@ -1,7 +1,7 @@
 # Orbit follow-up work
 
-- Extend the current 1 MiB regular-file storage model with incremental sync, multi-tab coordination, links, empty directories and recovery from interrupted restores.
-- Expand the educational Redis and RPC subsets with live networking and protocol compatibility. The present labs teach core operations and framing locally.
-- Extend the shell with streaming pipes and quoted delimiters. Add live web preview and a full-screen editor project.
-- Add more varied grading inputs, accessibility coverage, cross-browser and low-memory testing.
-- Before distributing any generated VM images, review applicable notices and corresponding source for the guest packages and firmware. The source repository excludes these binaries.
+- Improve large home transfers with incremental sync, resumable restore, multi-tab locking and a storage meter. Back up server drives separately. Add disk recovery tools and test interrupted first boots.
+- Add more verified Alpine tools, persistence for package selections and a graphical Linux display if needed. The current Store supports four terminal packages and six desktop apps. External web pages open in host tabs.
+- Add an optional local language model and scheduled background service if resources permit. Current Assistant supports retrieval, search and message drafts. Device-wide controls, background messaging and external site duration tracking are outside the current desktop.
+- Expand the teaching Redis and RPC subsets with protocol compatibility. Extend shell pipelines and quoting, add live web preview, expand editor labs and vary grading inputs. External videos need connectivity.
+- Extend keyboard, accessibility, real video codec, browser compatibility and low-memory tests. Measure boot times under host load. Check all license notices and corresponding-source obligations before distributing generated guests.

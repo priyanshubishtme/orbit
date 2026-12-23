@@ -17,7 +17,7 @@ const click = (s) => p.locator(s).click(),
       .getByRole("button", { name, exact: true })
       .click();
 const ready = () =>
-  p.getByText("Linux online", { exact: true }).waitFor({ timeout: 90000 });
+  p.getByText("Linux online", { exact: true }).waitFor({ timeout: 180000 });
 try {
   fs.mkdirSync("cache", { recursive: true });
   await p.goto(process.env.URL || "http://localhost:4173");

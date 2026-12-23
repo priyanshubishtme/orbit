@@ -1,8 +1,15 @@
 # Orbit
 
-A browser desktop with an emulated Linux computer, a 90-day programming course and a local workspace. Start with Academy and Terminal. No login, container daemon or server-side VM is needed.
+A personal study desktop with two Linux runtimes, 90 original programming lessons and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 
-## Run locally
+| Runtime | Guest RAM | Storage | Networking |
+| --- | --- | --- | --- |
+| Browser (v86, x86) | 192, 256 (default), 384 or 512 MiB | IndexedDB home | Loopback |
+| Local server (QEMU, x86-64) | 512, 1024 (default), 1536 or 2048 MiB | IndexedDB home plus optional disk | Loopback, optional outbound access |
+
+The host needs additional memory for the browser, emulator and operating system. Start with defaults and use one Orbit tab. A browser tab cannot reserve physical SSD space.
+
+## Browser setup
 
 Use Node.js 24 or newer, npm and Python 3.11 or newer available as python. Run in the orbit repository root.
 
@@ -21,27 +28,51 @@ printf 'first file\n' > hello.txt
 cat hello.txt
 ```
 
-Open Files and select hello.txt. After editing, use Save or Ctrl+S. Files lists regular paths under home. Use the terminal for folders, renames and binary tools. Ctrl+K searches apps and lessons. Use the title bar to drag a window, double-click it to maximize, and drag its lower right corner to resize.
+Open Files and select hello.txt. After editing, use Save or Ctrl+S. Files lists regular paths under home. Move accepts a new relative path. Use Terminal for empty directories and binary tools. Ctrl+K searches apps and lessons. Use the title bar to drag a window, double-click it to maximize, and drag its lower right corner to resize.
 
 In Academy, expand the course reading, choose **Edit**, save the answer, then return to Academy and run the tests. The first 30 days take shell scripts. Python days use one function per module, with examples expressed as checks. Work through projects in order. Run python3 day40.py to try your shell after implementing its loop. Files from earlier steps are imported directly.
 
+## Local Linux server
+
+After the browser build, install QEMU with qemu-system-x86_64 on PATH or set QEMU to the executable path. On Windows the server also recognizes a local cache/qemu/qemu-system-x86_64.exe with matching firmware under cache/qemu/share. Run from the project root.
+
+```sh
+npm run build:server
+npm run server
+```
+
+Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profile starts at 1 GiB. Settings lets you switch runtime, RAM, home quota and drive. Choose **Save and reboot** to apply. One client at a time can use the VM. Closing the tab stops it. Keep this loopback service private and use only trusted workspaces.
+
+- To use the Linux Store, enable Internet access and reboot. This lets guest programs reach the internet and local network. Store downloads Alpine packages for this boot. Run `links https://example.org`, `tree`, `nano` or `jq --version` after installation. Desktop apps persist independently.
+- Each nonzero drive size (256, 1024 or 2048 MiB) selects a different disk mounted at /mnt/drive. Zero disconnects it. Drive files live in cache/drives/home-SIZE.raw and are shared by profiles connecting to this server. Keep a private copy with the VM stopped before clearing cache. Reset and export exclude drives.
+- A static preview and the server use different browser storage. Transfer a workspace with Settings export and restore. Restore disconnects the drive and disables guest internet.
+
+## Study workflow
+
+- Open **Files** and use Import for multiple files or Import folder for a project. Review files first. Hidden paths, common key files and dependency folders are skipped, and existing files are protected. Only import trusted code. Open a .py or .sh file in Editor, save and run. Use Terminal for interactive programs.
+- **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Tests and saved-file runs time out after 20 seconds and output is capped.
+- **Me** shows local foreground time, study categories, daily limits, tasks, seven days of activity and a text portfolio export. Choose study tools before starting a focus session. Player can be enabled for local lectures. Focus blocks Orbit link launches and the networked terminal. It cannot enforce restrictions in other tabs or stop previously started Linux processes.
+- **Browser** saves bookmarks and opens HTTPS pages in your usual browser. Me counts domain launches from Orbit only. Pause tracking to suspend time limits, or clear activity in Me. **Player** keeps playback positions. Reselect local media after closing. Timestamp notes go to Notes.
+- **Assistant** searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
+
 ## Saving and recovery
 
-Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds. Use **Settings → Save now** before closing. The limit is 1 MiB total of regular files. Keep exercises small. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Stick to one tab and the same host and port.
+Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds. Use **Settings → Save now** before closing. Regular files share a 4 MiB default limit, configurable to 1, 4, 8 or 16 MiB. Keep exercises small because serial transfers can time out. If over quota, remove large files in Terminal and save again. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Stick to one tab and the same host and port.
 
-Export makes a plaintext JSON backup. Treat it as private. Restore and Reset replace the current workspace and reboot. Only restore your own trusted backups. Run code you understand, since lesson tests run as the same Linux user as your files.
+Export makes a plaintext JSON backup including notes, activity records, tasks, preferences and home files. Treat it as private. Restore and Reset replace the current workspace and reboot. Only restore your own trusted backups. Run code you understand, since lesson tests run as the same Linux user as your files.
 
 ## Development and testing
 
-The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
+The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256 and guest/server.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
 
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
-- Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free.
-- Run npm run build again after editing guest files. No browser test uses your own browser profile.
+- Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
+- Run node server-test.mjs against the local server with the VM free and internet available for the Wikipedia check. It uses a disposable browser profile with the drive disconnected.
+- Rebuild both images after editing shared guest files. No browser test uses your own browser profile.
 
 ## Limits and licenses
 
-The guest defaults to 256 MiB. The browser needs additional memory for the emulator, display, generated code and boot images. Only local loopback networking is configured. The store provides browser tools. Native Windows apps, 64-bit kernels or binaries, GPU workloads and desktop Linux packages with graphical display requirements are outside this build.
+Both guests are terminal environments. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
 
 [v86](https://github.com/copy/v86) uses the [BSD two-clause license](https://github.com/copy/v86/blob/master/LICENSE). Its notice is copied into dist/vm/v86-license.txt. The Alpine guest, Linux kernel, BusyBox, Python, SeaBIOS and VGA BIOS have their own licenses. Upstream sources include [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports), [Linux](https://kernel.org/) and [v86 firmware](https://github.com/copy/v86/tree/3d290f2/bios). Generated images are excluded from Git. Review corresponding source and notice obligations before redistributing builds.
 
