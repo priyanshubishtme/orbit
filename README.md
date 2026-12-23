@@ -1,15 +1,15 @@
 # Orbit
 
-A personal study desktop with two Linux runtimes, 90 original programming lessons and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
+A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 
 | Runtime | Guest RAM | Storage | Networking |
 | --- | --- | --- | --- |
 | Browser (v86, x86) | 192, 256 (default), 384 or 512 MiB | IndexedDB home | Loopback |
-| Local server (QEMU, x86-64) | 512, 1024 (default), 1536 or 2048 MiB | IndexedDB home plus optional disk | Loopback, optional outbound access |
+| Local server (QEMU, x86-64) | 1024 (default), 1536 or 2048 MiB | IndexedDB home plus optional disk | Loopback, optional outbound access |
 
 The host needs additional memory for the browser, emulator and operating system. Start with defaults and use one Orbit tab. A browser tab cannot reserve physical SSD space.
 
-**For graphical Linux apps and local AI** use the local server. See [Windows startup, GUI installation, assistant and recovery](RUNBOOK.md) for step-by-step instructions.
+**For graphical Linux apps and local AI** use the local server. See [Windows startup, Linux apps, assistant and recovery](RUNBOOK.md) for step-by-step instructions.
 
 ## Browser setup
 
@@ -46,17 +46,21 @@ npm run server
 
 The model step is optional for Linux. It downloads approximately 491 MB. If the Windows startup task is running, skip the manual server command. Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profile starts at 1 GiB. Settings lets you switch runtime, RAM, home quota and drive. Choose **Save and reboot** to apply. One client at a time can use the VM. Closing the tab stops it. Keep this loopback service private and use only trusted workspaces.
 
-- To use the Linux Store, enable Internet access and reboot. This lets guest programs reach the internet and local network. Store remembers package selections and reinstalls them on networked boots. Choose Open for XCalc, XClock or XTerm with 1 GiB RAM or more. Terminal programs include curl and sqlite3. Run `links https://example.org`, `tree`, `nano` or `jq --version` after installation. Desktop apps persist independently.
+- Open **Display** to use XTerm, XClock and XCalc offline. For additional Alpine packages enable Internet access under System and reboot. This lets guest programs reach the internet and local network. Store remembers package selections and reinstalls them on networked boots. Use **Install by name** or choose a search result. The Linux Update section checks and applies changes to the current session.
 - Each nonzero drive size (256, 1024 or 2048 MiB) selects a different disk mounted at /mnt/drive. Zero disconnects it. Drive files live in cache/drives/home-SIZE.raw and are shared by profiles connecting to this server. Keep a private copy with the VM stopped before clearing cache. Reset and export exclude drives.
 - A static preview and the server use different browser storage. Transfer a workspace with Settings export and restore. Restore disconnects the drive and disables guest internet.
 
 ## Study workflow
 
+- **Academy → CodeCrafters · 12 projects** opens a gallery of 418 public stages with Python starters. Choose Shell, Redis, HTTP Server, Git, SQLite, Grep, DNS, Kafka, Interpreter, BitTorrent, Tokenizer or Inference Engine. Switch projects with Browse all projects. On small screens use Lessons and projects or Project stages to open navigation. Edit the starter and save under projects/COURSE/main.py. The first stage has an Orbit Linux check. Follow later instructions in Terminal and track your own review progress. The original 90-day tested path remains independent. See [sources and licenses](NOTICES.md). Rebuild the catalog with Git and `npm run import:courses`.
+- **Editor → Live HTML preview** shows unsaved changes. Start a page, try the width presets, then save as index.html. Use inline styles and data images. Scripts stay disabled. Use Replace all, Go to line, Tab, indentation and Wrap lines while editing.
+- **Settings** groups appearance, keyboard, machine resources and storage. Click a preview to change the theme or wallpaper. Try Tide with Aurora, Rose with Sunrise, or the original Bloom, Lagoon and Ember artwork. On the private server, Local AI shows model availability, schedules and queued work.
+
 - Open **Files** and use Import for multiple files or Import folder for a project. Review files first. Hidden paths, common key files and dependency folders are skipped, and existing files are protected. Only import trusted code. Open a .py or .sh file in Editor, save and run. Use Terminal for interactive programs.
-- **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Tests and saved-file runs time out after 20 seconds and output is capped.
+- **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Saved-file runs and server tests time out after 20 seconds. The slower 32-bit guest allows 45 seconds for tests. Output is capped.
 - **Me** shows local foreground time, study categories, daily limits, tasks, seven days of activity and a text portfolio export. Choose study tools before starting a focus session. Player can be enabled for local lectures. Focus blocks Orbit link launches and the networked terminal. It cannot enforce restrictions in other tabs or stop previously started Linux processes.
 - **Browser** saves bookmarks and opens HTTPS pages in your usual browser. Me counts domain launches from Orbit only. Pause tracking to suspend time limits, or clear activity in Me. **Player** keeps playback positions. Reselect local media after closing. Timestamp notes go to Notes.
-- **Assistant** can run local AI questions and scheduled study prompts on the server while your tab is closed. It also searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
+- **Assistant** is exclusive to the loopback server. Once Generate locally appears, press Enter to ask a question. Choose Save answer in Notes to keep the reply. It can run local AI questions and scheduled study prompts on the server while your tab is closed. It also searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
 
 ## Saving and recovery
 
@@ -66,19 +70,19 @@ Export makes a plaintext JSON backup including notes, activity records, tasks, p
 
 ## Development and testing
 
-The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256 and guest/server.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
+The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256, guest/server.sha256 and guest/graphics.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
 
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
 - Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
 - Run node server-test.mjs against the local server with the VM free and internet available for the Wikipedia check. It uses a disposable browser profile with the drive disconnected.
-- With the server free, run node linux-test.mjs for all 90 server lessons and change-only sync. Run npm run gui for X11 install, interaction and removal. Run node packages-test.mjs for terminal installs and selection recovery. Networked checks download packages into disposable VMs.
-- After npm run model, use node assistant-test.mjs for standalone inference and node schedule-test.mjs for a closed-tab test against the running server. The latter creates and removes one temporary scheduled prompt. Run node drive-test.mjs for a synthetic disk test.
-- Run node browser-test.mjs against the preview with Playwright Chromium, Firefox and WebKit installed for cross-engine UI tests. Run python guest/inventory.py after both builds to regenerate the [base guest inventory](GUEST-PACKAGES.md).
+- With the server free, run node linux-test.mjs for all 90 server lessons and change-only sync. Run npm run gui for offline X11 and input. Run node library-test.mjs for all twelve imported projects and node workbench-test.mjs for the update, custom package and preview workflows. Run node packages-test.mjs for terminal installs and selection recovery. Networked checks download packages into disposable VMs.
+- After npm run model, use node assistant-test.mjs for standalone inference, node local-test.mjs for the private desktop and node schedule-test.mjs for a closed-tab test against the running server. The latter creates and removes one temporary scheduled prompt. Run node drive-test.mjs for a synthetic disk test.
+- Run node catalog-test.mjs and node appearance-test.mjs against preview to check every imported page, desktop shortcuts, the project gallery, all eight wallpapers and all four themes. Run node browser-test.mjs against the preview with Playwright Chromium, Firefox and WebKit installed for cross-engine UI tests. Run python guest/inventory.py after both builds to regenerate the [base guest inventory](GUEST-PACKAGES.md).
 - Rebuild both images after editing shared guest files. No browser test uses your own browser profile.
 
 ## Limits and licenses
 
-Both guests have a real terminal. The server also supports three X11 applications. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
+Both guests have a real terminal. The server includes three offline X11 apps and can launch compatible Alpine programs. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
 
 [v86](https://github.com/copy/v86) uses the [BSD two-clause license](https://github.com/copy/v86/blob/master/LICENSE). Its notice is copied into dist/vm/v86-license.txt. The Alpine guest, Linux kernel, BusyBox, Python, SeaBIOS and VGA BIOS have their own licenses. Upstream sources include [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports), [Linux](https://kernel.org/) and [v86 firmware](https://github.com/copy/v86/tree/3d290f2/bios). Generated images are excluded from Git. Review corresponding source and notice obligations before redistributing builds.
 
