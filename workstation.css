@@ -225,3 +225,6 @@ main{top:42px}
 .bar .snap-button{padding-inline:5px}
 @media(max-width:819px){.bar .snap-button,button.study-split{display:none}}
 @media(min-width:820px){.bar .snap-button:not(:hover):not([aria-pressed=true]){opacity:.67}}
+.guest-keys{margin-top:10px}
+.guest-keys button{padding:7px 10px;font-size:.88rem}
+#Display .panel canvas:focus-visible{outline:3px solid var(--green)}

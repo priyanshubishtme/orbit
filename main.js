@@ -424,6 +424,7 @@ function results() {
         .includes(q)
     )
       btn(list, name, () => launch(name)).prepend(appIcon(name));
+  linux.shortcuts(list, q);
   for (const l of lessons)
     if (q && (l.day + " " + l.course + " " + l.title).toLowerCase().includes(q))
       btn(list, l.day + " · " + l.title, () => go(l.day), BookOpen);

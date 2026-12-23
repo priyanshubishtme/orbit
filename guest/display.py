@@ -47,17 +47,22 @@ def handle(event):
                     break
                 if client.poll() is not None: break
                 time.sleep(.1)
-        return
+        return {'typing': True}
     if not client or client.poll() is not None:
         raise ValueError('Window exited. '+(screen/'log').read_text()[-400:])
     if kind == 'click':
         x,y,button=args
         if 0<=x<680 and 0<=y<420 and button in (1,2,3,4,5):
             tool('mousemove',str(int(x)),str(int(y)),'click',str(button))
+    elif kind == 'type':
+        text, = args
+        if not re.fullmatch(r'[ -~]{1,256}',text):
+            raise ValueError('Use up to 256 printable ASCII characters')
+        tool('type','--delay','1','--',text)
     elif kind == 'key':
         key,=args
         if len(key)==1: tool('type','--',key)
-        elif key in ('Return','BackSpace','Escape','Tab','Left','Right','Up','Down','ctrl+c','ctrl+d','ctrl+l','Delete'):
+        elif key in ('Return','BackSpace','Escape','Tab','Left','Right','Up','Down','Home','End','Prior','Next','Delete') or re.fullmatch(r'ctrl\+[a-z]|F(?:[1-9]|1[0-2])',key):
             tool('key',key)
     elif kind == 'frame':
         # Xvfb's XWD ends with tightly packed BGRX rows on x86-64.

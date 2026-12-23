@@ -30,6 +30,23 @@ export function linuxApps({
   );
   const enabled = live.engine === "Server";
   const jobs = new Set();
+  const cli = (name) => (name === "sqlite" ? "sqlite3" : name);
+  function shortcuts(parent, q) {
+    if (!enabled || !online || !q) return;
+    for (const name of installed) {
+      const builtIn = builtins.includes(name);
+      const terminal = !builtIn && Object.hasOwn(programs, name);
+      const options = commands.get(name) || [cli(name)];
+      if (!builtIn && !terminal && !commands.has(name)) continue;
+      for (const cmd of options) {
+        const label = cmd + " · " + (programs[name] || name);
+        if (!label.toLowerCase().includes(q)) continue;
+        if (!terminal) btn(parent, label + " · X11", () => open(cmd));
+        if (!builtIn)
+          btn(parent, label + " · XTerm", () => open("xterm:" + cmd));
+      }
+    }
+  }
   const commands = new Map();
   const failures = new Map();
   const refresh = () => {
@@ -195,15 +212,14 @@ export function linuxApps({
               pick.add(new Option(command, command));
             btn(r, "Open in X11", () => open(pick.value));
             btn(r, "Run in XTerm", () => open("xterm:" + pick.value));
+          } else if (Object.hasOwn(programs, name)) {
+            el(r, "small", "Terminal · " + cli(name));
+            btn(r, "Run in XTerm", () => open("xterm:" + cli(name)));
           } else
             el(
               r,
               "small",
-              Object.hasOwn(programs, name)
-                ? "Terminal · " + (name === "sqlite" ? "sqlite3" : name)
-                : !commands.has(name)
-                  ? "Commands unavailable"
-                  : "No commands found",
+              commands.has(name) ? "No commands found" : "Commands unavailable",
             );
         }
         if (online && live.network)
@@ -272,9 +288,27 @@ export function linuxApps({
     );
     const ctx = c.getContext("2d");
     const send = (...args) => request("display", args);
+    let typing = false;
     const events = [];
     const input = (...args) => {
-      if (events.length < 80) events.push(args);
+      if (events.length >= 80)
+        return notice("Wait for Linux to finish typing.");
+      const last = events.at(-1);
+      if (typing && args[0] === "key" && /^[ -~]$/.test(args[1])) {
+        if (last?.[0] === "type" && last[1].length < 256) last[1] += args[1];
+        else events.push(["type", args[1]]);
+      } else events.push(args);
+    };
+    c.onwheel = (e) => {
+      if (document.activeElement !== c || !e.deltaY || e.ctrlKey) return;
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      input(
+        "click",
+        Math.floor((e.offsetX * 680) / r.width),
+        Math.floor((e.offsetY * 420) / r.height),
+        e.deltaY < 0 ? 4 : 5,
+      );
     };
     c.onmousedown = (e) => {
       c.focus();
@@ -288,22 +322,57 @@ export function linuxApps({
     };
     c.oncontextmenu = (e) => e.preventDefault();
     c.onkeydown = (e) => {
-      if (e.key === "Tab" && e.shiftKey) return;
+      if (
+        (e.key === "Tab" && e.shiftKey) ||
+        e.altKey ||
+        e.metaKey ||
+        ["Control", "Shift"].includes(e.key)
+      )
+        return;
       e.preventDefault();
       e.stopPropagation();
       const key =
         {
           Enter: "Return",
           Backspace: "BackSpace",
+          PageUp: "Prior",
+          PageDown: "Next",
           ArrowUp: "Up",
           ArrowDown: "Down",
           ArrowLeft: "Left",
           ArrowRight: "Right",
         }[e.key] || e.key;
-      input("key", e.ctrlKey ? "ctrl+" + key : key);
+      input("key", e.ctrlKey ? "ctrl+" + key.toLowerCase() : key);
     };
     try {
-      await send("open", name);
+      const features = await send("open", name);
+      typing = features?.typing;
+      if (!c.isConnected) return;
+      if (typing) {
+        const actions = el(p, "div", null, "row guest-keys");
+        for (const key of ["C", "D", "O", "X", "S", "Q"]) {
+          btn(actions, "Ctrl+" + key, () => {
+            input("key", "ctrl+" + key.toLowerCase());
+            c.focus();
+          });
+        }
+        const form = el(p, "form", null, "row guest-keys");
+        const value = el(form, "input");
+        value.placeholder = "Send text to the active window";
+        value.setAttribute("aria-label", "Text for Linux");
+        value.maxLength = 256;
+        el(form, "button", "Type text");
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          if (!/^[ -~]{1,256}$/.test(value.value))
+            return notice("Enter printable ASCII text.");
+          if (events.length >= 80)
+            return notice("Wait for Linux to finish typing.");
+          input("type", value.value);
+          value.value = "";
+          c.focus();
+        };
+      }
       status.textContent = "Connected";
       c.focus();
       while (c.isConnected) {
@@ -335,5 +404,5 @@ export function linuxApps({
       status.textContent = e.message;
     }
   }
-  return { display, store, resume, enabled };
+  return { display, store, resume, enabled, shortcuts };
 }
