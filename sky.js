@@ -1,8 +1,12 @@
 // Layered ridges sampled at screen resolution.
-export function sky(style) {
-  const c = document.querySelector("#sky"),
-    w = (c.width = innerWidth),
-    h = (c.height = innerHeight),
+export function sky(
+  style,
+  c = document.querySelector("#sky"),
+  width = innerWidth,
+  height = innerHeight,
+) {
+  const w = (c.width = width),
+    h = (c.height = height),
     g = c.getContext("2d");
   const colors =
     style === "Aurora"

@@ -44,7 +44,9 @@ import {
   online,
 } from "./machine.js";
 import { tracks, lessons, reading } from "./courses.js";
-import { sky } from "./sky.js";
+import { background, looks } from "./appearance.js";
+import { appIcon } from "./art.js";
+import "./workstation.css";
 const $ = (s) => document.querySelector(s);
 const hostServer =
   location.hostname === "127.0.0.1" &&
@@ -139,8 +141,9 @@ function paint() {
   document.body.className = state.theme;
   document.documentElement.style.fontSize = state.size + "px";
   $("#user").textContent = state.name;
-  $("#sky").hidden = state.wall === "Night";
-  if (state.wall !== "Night") sky(state.wall);
+  document.body.dataset.wall = state.wall;
+  $("aside input").placeholder = "Find apps or lessons    ·    " + state.key;
+  background(state.wall);
   persist();
 }
 paint();
@@ -243,7 +246,7 @@ function launch(name) {
   w.controller = new AbortController();
   windows.set(name, w);
   const bar = el(w, "div", null, "bar");
-  bar.append(createElement(icons[name]));
+  bar.append(appIcon(name));
   el(bar, "b", name);
   function toggle() {
     w.classList.toggle("full");
@@ -323,9 +326,11 @@ function dock() {
           : w && w === current && !w.hidden
             ? hide(w)
             : launch(name),
-      icons[name] || LayoutGrid,
+      null,
       w && !w.hidden ? "running" : "",
     );
+    b.append(appIcon(name));
+    b.setAttribute("aria-label", name);
     b.title = name;
     b.dataset.name = name;
   }
@@ -336,7 +341,7 @@ function results() {
   list.replaceChildren();
   for (const name of names())
     if (name.toLowerCase().includes(q))
-      btn(list, name, () => launch(name), icons[name]);
+      btn(list, name, () => launch(name)).prepend(appIcon(name));
   for (const l of lessons)
     if (q && (l.day + " " + l.course + " " + l.title).toLowerCase().includes(q))
       btn(list, l.day + " · " + l.title, () => go(l.day), BookOpen);
@@ -915,7 +920,7 @@ function store(p) {
     Board: "A personal checklist",
   })) {
     const row = el(p, "div", null, "row entry");
-    row.append(createElement(icons[name]));
+    row.append(appIcon(name));
     el(row, "strong", name);
     el(row, "span", desc);
     const installed = state.apps.includes(name);
@@ -943,7 +948,10 @@ function store(p) {
 function settings(panel) {
   const shell = el(panel, "div", null, "preferences");
   const menu = el(shell, "div", null, "pref-menu");
-  el(menu, "strong", "Settings");
+  const avatar = el(menu, "div", null, "identity");
+  el(avatar, "span", state.name.slice(0, 1).toUpperCase());
+  el(avatar, "strong", state.name || "Orbit");
+  el(avatar, "small", live.engine + " · " + live.ram + " MiB");
   const p = el(shell, "div", null, "pref-page");
   function section(title) {
     const heading = el(p, "h2", title);
@@ -957,7 +965,20 @@ function settings(panel) {
   for (const [label, key, values] of [
     ["Profile", "name"],
     ["Theme", "theme", ["Light", "Dark", "Tide", "Rose"]],
-    ["Wallpaper", "wall", ["Night", "Fjord", "Dusk", "Aurora", "Sunrise"]],
+    [
+      "Wallpaper",
+      "wall",
+      [
+        "Night",
+        "Fjord",
+        "Dusk",
+        "Aurora",
+        "Sunrise",
+        "Bloom",
+        "Lagoon",
+        "Ember",
+      ],
+    ],
     ["Display · px", "size", [14, 15, 16, 18]],
     ["Success sound", "sound", [true, false]],
     ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
@@ -977,10 +998,15 @@ function settings(panel) {
       input = el(r, values ? "select" : "input");
     if (values) for (const v of values) input.add(new Option(String(v), v));
     input.value = state[key];
+    if (key === "theme" || key === "wall") looks(p, input, el, btn, key);
     input.onchange = () => {
       state[key] = values
         ? values[input.selectedIndex]
         : input.value.slice(0, 32);
+      if (key === "name") {
+        avatar.firstChild.textContent = state.name.slice(0, 1).toUpperCase();
+        avatar.querySelector("strong").textContent = state.name || "Orbit";
+      }
       if (key === "engine") {
         state.ram = state.engine === "Server" ? 1024 : 256;
         panel.replaceChildren();
@@ -1192,8 +1218,7 @@ window.onbeforeunload = (e) => {
   }
 };
 window.onresize = () => {
-  $("#sky").hidden = state.wall === "Night";
-  if (state.wall !== "Night") sky(state.wall);
+  background(state.wall);
   for (const w of windows.values()) {
     if (w.offsetLeft + w.offsetWidth > innerWidth) w.style.left = "0";
     if (w.offsetTop > innerHeight - 150) w.style.top = "0";
@@ -1216,6 +1241,7 @@ boot(
   state.ram,
   (s) => {
     $("#status").textContent = s;
+    $("#status").classList.toggle("online", online);
     if (online && !resumed) {
       resumed = true;
       linux.resume();
