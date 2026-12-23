@@ -383,6 +383,16 @@ function academy(p) {
   p.replaceChildren();
   const l = lessons[state.day - 1];
   const side = el(p, "div", null, "side");
+  btn(
+    side,
+    "CodeCrafters · 6 projects",
+    async () => {
+      const { library } = await import("./library.js");
+      library(p, tools, edit, () => academy(p), me);
+    },
+    null,
+    "primary",
+  );
   el(side, "strong", "90-day path");
   el(side, "small", state.completed.length + " of 90 complete");
   const progress = el(side, "progress");

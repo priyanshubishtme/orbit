@@ -94,3 +94,11 @@ aside{width:min(450px,95vw)}
 #Editor textarea{min-height:110px}
 :focus-visible{outline:3px solid #7e9bf1;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+#Academy .side :is(input,select){width:100%;margin:6px 0 12px}
+#Academy .cc a{cursor:pointer;text-decoration:underline;color:var(--green)}
+#Academy .cc pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#Academy .cc :not(pre)>code{background:var(--high);color:var(--fg);padding:2px 4px;border-radius:4px}
+#Academy .cc .row{margin:10px 0}
+#Academy .cc .project p{font-size:.86rem}
+#Academy .cc .project pre{margin:6px 0}
+#Academy .cc h2{margin-top:24px}
