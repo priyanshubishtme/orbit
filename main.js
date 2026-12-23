@@ -388,7 +388,7 @@ function academy(p) {
   const side = el(p, "div", null, "side");
   btn(
     side,
-    "CodeCrafters · 6 projects",
+    "CodeCrafters · 12 projects",
     async () => {
       const { library } = await import("./library.js");
       library(p, tools, edit, () => academy(p), me);

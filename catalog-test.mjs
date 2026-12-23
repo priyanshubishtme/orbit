@@ -8,7 +8,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("http://localhost:4173/");
   await p.click("nav [title=Academy]");
-  await p.getByText("CodeCrafters · 6 projects").click();
+  await p.getByText("CodeCrafters · 12 projects").click();
   for (const course of JSON.parse(readFileSync("library.json"))) {
     await p.getByLabel("CodeCrafters course").selectOption(course.course);
     const titles = await p.evaluate(() => {
@@ -18,7 +18,7 @@ try {
         const md = panel.querySelector(":scope > div:last-of-type");
         if (
           !md?.textContent.trim() ||
-          /\{\{|your_program\.sh/.test(md.textContent) ||
+          /\{\{[#^a-z=/]|your_program\.sh/.test(md.textContent) ||
           md.querySelector("script,iframe,img")
         )
           throw Error("Unexpected stage output");
@@ -41,7 +41,7 @@ try {
   await p.getByText("Mark reviewed", { exact: true }).click();
   await p.reload();
   await p.click("nav [title=Academy]");
-  await p.getByText("CodeCrafters · 6 projects").click();
+  await p.getByText("CodeCrafters · 12 projects").click();
   await p.getByText("Reviewed ✓", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log("Review progress restored");

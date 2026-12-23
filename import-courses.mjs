@@ -3,11 +3,16 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { parse } from "yaml";
 import assert from "node:assert/strict";
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const git = (...args) =>
+  execFileSync("git", args, {
+    encoding: "utf8",
+    env: { ...process.env, GIT_LFS_SKIP_SMUDGE: "1" },
+  }).trim();
 const pins = JSON.parse(readFileSync("course-pins.json", "utf8"));
 const data = [];
 // Resolve the public templates for a human working in Orbit's Python editor.
 function description(text, course) {
+  text = text.replaceAll("{{=<~ ~>=}}", "");
   const active = [{ enabled: true }];
   let result = "";
   for (const part of text.split(/(\{\{[^{}]+\}\})/g)) {

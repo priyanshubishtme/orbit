@@ -4,5 +4,11 @@
   "http-server": "058db61117a978b52de170b0bb4a803f511325e3",
   "git": "c02c29b1214200af396347c112f1c3d4256c0bbb",
   "sqlite": "8dbff44032c8a0c6e756bd834062b3ac46c6d249",
-  "grep": "9eb39c0bb3e444c4a65a165bd89d2b7877067523"
+  "grep": "9eb39c0bb3e444c4a65a165bd89d2b7877067523",
+  "dns-server": "799ff6f0890c15b83a47cd0817ac67f5d70a602c",
+  "kafka": "d759358f0f880994ae6ba86871523310b39fc0c9",
+  "interpreter": "21ce4cd13437a50f6bc33b34f736c0b0dcd4ec83",
+  "bittorrent": "7d8c43fcc257cd9b5a41e63fc68ae97f13a84777",
+  "tokenizer": "c5e1cd373e1a230a9088b1a54caa37d0933eccc7",
+  "inference-engine": "2949f0d4794f21c53b705061dece76e41087bc77"
 }

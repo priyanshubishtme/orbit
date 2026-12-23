@@ -115,11 +115,32 @@ export function library(
     "python3 " +
       root +
       "/main.py" +
-      ({ grep: " -E a", git: " init", sqlite: " sample.db .dbinfo" }[
-        course.course
-      ] || ""),
+      ({
+        grep: " -E a",
+        git: " init",
+        sqlite: " sample.db .dbinfo",
+        interpreter: " tokenize empty.lox",
+        bittorrent: " decode 5:orbit",
+        tokenizer: " bytes text.txt",
+        "inference-engine": " inspect model.safetensors",
+      }[course.course] || ""),
   );
   if (index === 0) {
+    const experiment = {
+      interpreter:
+        "Create a blank input with touch empty.lox. Check that the scanner emits EOF, two spaces and null.",
+      bittorrent:
+        "Decode 5:orbit as a JSON string. The number before the colon counts payload bytes. Try another five-byte word.",
+      tokenizer:
+        "Use printf 'café' > text.txt. Compare the length of your JSON array with wc -c text.txt. Which character needs two bytes?",
+      "inference-engine":
+        "The check creates a tiny tensor file in a temporary folder. Print a JSON list of names, types, shapes and the first four values. Full weights for later exercises need separate storage.",
+      kafka:
+        "Listen on localhost port 9092. Leave the program running and use another client to connect. The automatic check starts its own server, so stop yours with Ctrl+C first.",
+      "dns-server":
+        "Bind a UDP socket on 127.0.0.1 port 2053. Read a datagram and reply to its sender. Even a zero-byte reply is a valid datagram. Stop manual runs before testing.",
+    }[course.course];
+    if (experiment) el(card, "p", experiment);
     const out = el(card, "output");
     btn(actions, "Check first stage", async () => {
       if (!me.allowed("Terminal")) throw Error("Linux programs are paused");
@@ -200,6 +221,30 @@ export function library(
 }
 export function firstCheck(course) {
   const checks = {
+    interpreter: `Path("empty.lox").touch()
+assert run('tokenize','empty.lox',check=True).stdout.rstrip()==b'EOF  null', 'Expected EOF, two spaces and null'`,
+    bittorrent: `assert json.loads(run("decode","6:planet",check=True).stdout)=="planet"`,
+    tokenizer: `Path("text.txt").write_text("sun ☀")
+assert json.loads(run("bytes","text.txt",check=True).stdout)==list("sun ☀".encode())`,
+    "inference-engine": `import struct
+header=json.dumps({"orbit":{"dtype":"I32","shape":[5],"data_offsets":[0,20]}}).encode()
+header+=b" "*(-len(header)%8)
+Path("tiny.safetensors").write_bytes(struct.pack("<Q",len(header))+header+struct.pack("<5i",2,3,5,7,11))
+assert json.loads(run("inspect","tiny.safetensors",check=True).stdout)==[{"name":"orbit","shape":[5],"dtype":"I32","first":[2,3,5,7]}]`,
+    "dns-server": `import socket
+server=subprocess.Popen(["python3",path])
+try:
+    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
+        s.settimeout(.25)
+        for _ in range(35):
+            s.sendto(b'orb',('127.0.0.1',2053))
+            try:
+                if s.recvfrom(512)[1][1]==2053: break
+            except socket.timeout: pass
+        else: raise AssertionError("No reply from UDP port 2053")
+finally:
+    server.kill()
+    server.wait()`,
     shell: `assert run().stdout.startswith(b'$ '), 'Expected a dollar prompt and a space'`,
     git: `run('init',check=True)
 assert Path('.git/objects').is_dir() and Path('.git/refs').is_dir()
@@ -209,7 +254,7 @@ assert run('-E','a',input=b'dog').returncode==1`,
     sqlite: `Path('sample.db').write_bytes(b'SQLite format 3\\0'+bytes([16,0])+bytes(4078))
 assert b'4096' in run('sample.db','.dbinfo').stdout`,
   };
-  const port = course === "redis" ? 6379 : 4221;
+  const port = { redis: 6379, kafka: 9092, "http-server": 4221 }[course];
   const network =
     `import socket,time
 server=subprocess.Popen(['python3',path])
@@ -229,7 +274,7 @@ finally:
   return (
     `python3 - <<'PY'
 from pathlib import Path
-import subprocess,os,tempfile
+import subprocess,os,tempfile,json
 path=Path("projects/` +
     course +
     `/main.py").absolute()
