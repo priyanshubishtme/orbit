@@ -152,6 +152,7 @@ const tools = {
   windows,
   hide,
   notice,
+  hostServer,
   apps: { names, lesson: (n) => lessons[n - 1]?.title },
   live,
 };
@@ -270,7 +271,7 @@ function dock() {
       () =>
         name === "Launcher"
           ? search()
-          : w === current && !w.hidden
+          : w && w === current && !w.hidden
             ? hide(w)
             : launch(name),
       icons[name] || LayoutGrid,
@@ -384,6 +385,21 @@ function academy(p) {
           ". Complete earlier imports first.",
   );
   el(hint, "p", tip);
+  const deps = [
+    ...new Set(
+      Array.from(l.solution.matchAll(/from day(\d+) import/g), (m) =>
+        Number(m[1]),
+      ),
+    ),
+  ];
+  if (deps.length) {
+    const req = el(page, "div", null, "row prerequisites");
+    el(req, "small", "USES");
+    for (const n of deps)
+      btn(req, (state.completed.includes(n) ? "✓ " : "") + "Day " + n, () =>
+        go(n),
+      );
+  }
   const row = el(page, "div", null, "row");
   btn(
     row,
@@ -401,7 +417,22 @@ function academy(p) {
         $("#Editor input").value === l.filename
       )
         throw Error("Save your changes in Editor first");
-      await save();
+      const home = await save();
+      if (!Object.hasOwn(home, l.filename)) {
+        out.textContent =
+          "Choose Edit, write your solution and save " +
+          l.filename +
+          " before testing.";
+        return;
+      }
+      const missing = deps.filter(
+        (n) => !Object.hasOwn(home, lessons[n - 1].filename),
+      );
+      if (missing.length) {
+        out.textContent =
+          "Complete and save days " + missing.join(", ") + " first.";
+        return;
+      }
       run.disabled = true;
       out.textContent = "Running in Linux…";
       try {
@@ -425,7 +456,7 @@ function academy(p) {
             tone.stop(ac.currentTime + 0.15);
             tone.onended = () => ac.close();
           }
-          academy(p);
+          if (state.day === l.day) academy(p);
         }
       } finally {
         run.disabled = false;
@@ -438,6 +469,8 @@ function academy(p) {
     "output",
     state.completed.includes(l.day) ? "Passed · Day " + l.day : "",
   );
+  if (state.completed.includes(l.day) && l.day < 90)
+    btn(page, "Next lesson →", () => go(l.day + 1), null, "primary");
   studyApps.resources(page, l);
   side.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
 }
@@ -467,6 +500,57 @@ function editor(p) {
     "primary",
   );
   const box = el(p, "textarea");
+  const foot = el(p, "div", null, "row");
+  const position = el(foot, "small", "Line 1 · Col 1");
+  const log = el(p, "output");
+  function cursor() {
+    const lines = box.value.slice(0, box.selectionStart).split("\n");
+    position.textContent =
+      "Line " + lines.length + " · Col " + (lines.at(-1).length + 1);
+  }
+  box.addEventListener("keyup", cursor);
+  box.addEventListener("click", cursor);
+  box.onkeydown = (e) => {
+    if (e.key === "Tab" && !e.shiftKey) {
+      e.preventDefault();
+      box.setRangeText("    ", box.selectionStart, box.selectionEnd, "end");
+      box.oninput();
+    }
+  };
+  btn(foot, "Run saved file", async () => {
+    if (p.dirty) throw Error("Save your changes first");
+    if (me.focused() && live.network)
+      throw Error("Networked programs pause during focus");
+    await save();
+    log.textContent = "Running in Linux…";
+    try {
+      const [code, text] = await request("run", path.value);
+      log.textContent =
+        text + "\nExit " + code + " · For interactive input use Terminal";
+    } catch (e) {
+      log.textContent = e.message;
+    }
+  });
+  btn(foot, "Find", () => {
+    const q = prompt("Find in this file");
+    if (!q) return;
+    let i = box.value.indexOf(q, box.selectionEnd);
+    if (i < 0) i = box.value.indexOf(q);
+    if (i < 0) return notice("No match");
+    box.focus();
+    box.setSelectionRange(i, i + q.length);
+    cursor();
+  });
+  btn(foot, "Lesson tests", () => {
+    const l = lessons.find((l) => l.filename === path.value);
+    if (!l) throw Error("Open a day file to run lesson tests");
+    if (p.dirty) throw Error("Save your changes first");
+    if (!me.allowed("Academy")) throw Error("Academy limit reached");
+    go(l.day);
+    Array.from(document.querySelectorAll("#Academy button"))
+      .find((b) => b.textContent === "Run tests")
+      ?.click();
+  });
   box.spellcheck = false;
   box.setAttribute("aria-label", "Code");
   box.oninput = path.oninput = () => {
@@ -487,6 +571,7 @@ async function edit(name, starter = "") {
   if (data.includes("\0")) throw Error("Only UTF-8 text can be edited");
   p.querySelector("input").value = name;
   p.querySelector("textarea").value = data;
+  p.querySelector("output").textContent = "";
   p.dirty = false;
   $("#Editor .bar b").textContent = "Editor";
   p.querySelector("textarea").focus();
@@ -497,10 +582,72 @@ async function files(p) {
   el(row, "strong", "/home/student");
   btn(row, "New file", () => edit("untitled.txt"));
   btn(row, "Refresh", () => files(p));
+  const picker = el(p, "input");
+  picker.type = "file";
+  picker.hidden = true;
+  btn(row, "Import", () => picker.click());
+  const filter = el(p, "input");
+  filter.placeholder = "Filter names or folders";
+  const status = el(p, "p", "Reading home…");
+  const list = el(p, "div");
   const home = await save();
+  const size = Object.values(home).reduce((n, [s]) => n + atob(s).length, 0);
+  status.textContent =
+    Object.keys(home).length +
+    " files · " +
+    size.toLocaleString() +
+    " bytes / " +
+    live.capacity +
+    " MiB";
+  picker.onchange = async () => {
+    try {
+      const f = picker.files[0];
+      if (!f) return;
+      if (size + f.size > live.capacity * 1048576)
+        throw Error("File exceeds remaining space");
+      if (Object.hasOwn(home, f.name))
+        throw Error("A file of that name exists");
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let raw = "";
+      for (let i = 0; i < bytes.length; i += 8192)
+        raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      await request("restore", { [f.name]: [btoa(raw), 420] });
+      await files(p);
+    } catch (e) {
+      notice(e.message);
+    }
+  };
+  filter.oninput = () => {
+    for (const r of list.children)
+      r.hidden = !r.dataset.path
+        .toLowerCase()
+        .includes(filter.value.toLowerCase());
+  };
   for (const name of Object.keys(home).sort()) {
-    const r = el(p, "div", null, "row entry");
+    const r = el(list, "div", null, "row entry");
+    r.dataset.path = name;
     btn(r, name, () => edit(name), CodeXml);
+    el(r, "small", atob(home[name][0]).length + " B");
+    btn(r, "Download", () => {
+      const a = document.createElement("a");
+      a.download = name.split("/").at(-1);
+      a.href = URL.createObjectURL(
+        new Blob(
+          [Uint8Array.from(atob(home[name][0]), (c) => c.charCodeAt(0))],
+          { type: "application/octet-stream" },
+        ),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    });
+    btn(r, "Move", async () => {
+      const dest = prompt("New relative path, including any folders", name);
+      if (!dest || dest === name) return;
+      if (dest.split("/").some((n) => !n || n === "." || n === ".."))
+        throw Error("Use a path under home");
+      await request("rename", [name, dest]);
+      await files(p);
+    });
     btn(r, "Delete", async () => {
       if (confirm("Delete " + name + "?")) {
         await request("delete", name);

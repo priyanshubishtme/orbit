@@ -1,3 +1,4 @@
+import { reference } from "./reader.mjs";
 // Optional local Linux runtime. No host shell, host mounts or remote listeners.
 import { createServer } from "node:http";
 import { createServer as serial } from "node:net";
@@ -26,7 +27,35 @@ const types = {
   ".png": "image/png",
 };
 const app = createServer((req, res) => {
+  if (
+    !req.url.startsWith("/") ||
+    req.url.startsWith("//") ||
+    req.headers.host !== new URL(origin).host
+  )
+    return res.writeHead(400).end();
   const path = new URL(req.url, origin).pathname;
+  if (
+    path === "/reference" &&
+    req.method === "POST" &&
+    req.headers.origin === origin &&
+    req.headers["content-type"] === "application/json"
+  ) {
+    let input = "";
+    req.setEncoding("utf8");
+    req.on("data", (s) => {
+      input += s;
+      if (input.length > 1024) req.destroy();
+    });
+    req.on("end", async () => {
+      res.setHeader("Content-Type", "application/json");
+      try {
+        res.end(JSON.stringify(await reference(JSON.parse(input))));
+      } catch {
+        res.writeHead(404).end("{}");
+      }
+    });
+    return;
+  }
   if (
     req.headers.host !== new URL(origin).host ||
     !/^\/(?:|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(path)

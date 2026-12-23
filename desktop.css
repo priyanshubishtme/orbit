@@ -72,3 +72,13 @@ aside{width:min(450px,95vw)}
 #Store .panel>h1,#Assistant h1,#Browser h1{font-size:2.35rem;letter-spacing:-.05em}
 #Store .entry svg{width:32px;height:32px;background:var(--high);padding:6px;border-radius:9px}
 @media(max-width:900px){#Academy{height:95%}}
+[hidden]{display:none!important}
+#Editor output{max-height:30%;overflow:auto}
+#Editor textarea{min-height:120px}
+#Editor .row small{font-weight:500}
+#Files .panel>input:not([hidden]){margin:14px 0;width:100%}
+#Files .entry button:first-child{max-width:100%;overflow-wrap:anywhere;text-align:left}
+.prerequisites{margin:8px 0 16px}
+.prerequisites button{font-size:.8rem;padding:5px 9px}
+.reference{max-height:40vh;overflow:auto}
+.reference:not(:empty){padding:16px;background:var(--shade);border-radius:14px;margin:14px 0}

@@ -49,6 +49,16 @@ def dispatch(action, data):
             p.parent.mkdir(parents=True,exist_ok=True)
             p.write_bytes(base64.b64decode(content))
             p.chmod(mode&511)
+    if action=='rename':
+        source,dest=map(path,data)
+        if dest.exists(): raise ValueError("That destination exists")
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        source.rename(dest)
+    if action=='run':
+        p=path(data)
+        if p.suffix not in ('.sh','.py'): raise ValueError('Save a .py or .sh program first')
+        proc=subprocess.run(['python3' if p.suffix=='.py' else 'sh',str(p)],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=20)
+        return [proc.returncode,proc.stdout[:4000].decode(errors='replace')]
     if action=='write':
         p=path(data[0])
         p.parent.mkdir(parents=True,exist_ok=True)

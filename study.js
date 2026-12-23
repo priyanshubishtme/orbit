@@ -11,7 +11,7 @@ const catalog = "https://app.codecrafters.io/catalog";
 const search = (q) =>
   "https://www.google.com/search?q=" + encodeURIComponent(q);
 export function study(
-  { state, el, btn, persist, go, launch, notice, windows, apps },
+  { state, el, btn, persist, go, launch, notice, windows, hostServer },
   me,
 ) {
   const notes = (state.notes ??= []);
@@ -78,6 +78,46 @@ export function study(
       }
     });
   }
+  function reader(p, row, input) {
+    if (!hostServer) return;
+    const area = el(p, "div", null, "reference");
+    const read = btn(row, "Read Wikipedia", async () => {
+      if (me.focused()) return;
+      if (!input.value.trim()) throw Error("Enter an article topic first");
+      area.textContent = "Looking up article…";
+      read.disabled = true;
+      try {
+        const response = await fetch("/reference", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input.value),
+        });
+        if (!response.ok) {
+          area.textContent =
+            "No exact match. Try an article title or use web search.";
+          return;
+        }
+        const { title, url, lines } = await response.json();
+        area.replaceChildren();
+        el(area, "h2", title);
+        for (const line of lines) el(area, "p", line);
+        btn(area, "Wikipedia contributors · source ↗", () => me.open(url));
+        btn(area, "CC BY-SA 4.0 · excerpt, formatting removed ↗", () =>
+          me.open("https://creativecommons.org/licenses/by-sa/4.0/"),
+        );
+        btn(area, "Note this source", () => note(title, url + "\n"));
+        if (state.personal.tracking) {
+          const sites = me.today().sites;
+          sites["en.wikipedia.org"] = (sites["en.wikipedia.org"] || 0) + 1;
+          persist();
+        }
+      } catch {
+        area.textContent = "Reader unavailable. Check your local server.";
+      } finally {
+        read.disabled = false;
+      }
+    });
+  }
   function Browser(p) {
     el(p, "small", "BROWSER   /   STUDY LINKS");
     el(p, "h1", "Where next?");
@@ -116,6 +156,7 @@ export function study(
       "p",
       "Links open in a separate tab. For browsing in the Linux terminal, install Links in the server Store and run links https://example.org.",
     );
+    reader(p, bar, addr);
     const list = el(p, "div");
     function draw() {
       list.replaceChildren();
@@ -215,7 +256,7 @@ export function study(
     el(
       p,
       "p",
-      "Search your notes and lessons, add a task, or open a web search. Only the web and draft buttons send text to another site.",
+      "Search your notes and lessons, add a task, or open a web search. Online lookup and draft buttons send the entered text to the selected site.",
     );
     const form = el(p, "form", null, "row");
     const q = el(form, "input");
@@ -233,6 +274,7 @@ export function study(
       notice("Added to My day");
     });
     btn(controls, "Save note", () => note(value(), ""));
+    reader(p, controls, q);
     const result = el(p, "div");
     form.onsubmit = (e) => {
       e.preventDefault();
