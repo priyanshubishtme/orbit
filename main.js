@@ -224,7 +224,7 @@ function focus(w) {
 }
 function hide(w, close) {
   w.hidden = true;
-  w.querySelector("video")?.pause();
+  w.panel?.suspend?.();
   if (close && w.id !== "Terminal" && w.id !== "Editor") {
     w.controller.abort();
     windows.delete(w.id);

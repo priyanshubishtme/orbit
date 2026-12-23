@@ -132,6 +132,7 @@ export function personal({
         throw Error("Choose 1–180 minutes");
       profile.until = Date.now() + minutes * 60000;
       block();
+      windows.get("Player")?.panel.suspend?.();
     }
     persist();
     draw();

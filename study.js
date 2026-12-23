@@ -1,15 +1,7 @@
 import { browser } from "./browser.js";
-import { youtubeId } from "./youtube.js";
+import { player, videos } from "./player.js";
 import { tutor } from "./tutor.js";
 import { lessons } from "./courses.js";
-const videos = [
-  ["Linux for beginners", "sWbUDq4S6Y8"],
-  ["Operating systems", "26QPDBe-NB8"],
-  ["Registers and RAM", "fpnE6UAfbtU"],
-  ["Networking fundamentals", "fQbBPa0ADvs"],
-  ["HTML from scratch", "kUMe1FH4CHE"],
-  ["CS50 Python · functions and variables", "JP7ITIXGpHk"],
-];
 const catalog = "https://app.codecrafters.io/catalog";
 const search = (q) =>
   "https://www.google.com/search?q=" + encodeURIComponent(q);
@@ -130,125 +122,7 @@ export function study(
     browser(p, { el, btn, launch, me, persist, notice, saved, go, play, note });
   }
   function Player(p) {
-    const head = el(p, "div", null, "row");
-    el(head, "strong", "Study player");
-    const choose = el(head, "input");
-    choose.type = "file";
-    choose.accept = "video/*,audio/*";
-    choose.multiple = true;
-    const video = el(p, "video");
-    video.controls = true;
-    video.playsInline = true;
-    video.poster = "/night.png";
-    const tools = el(p, "div", null, "row");
-    const history = (state.media ??= {});
-    let url, key;
-    const queue = el(p, "div");
-    function load(file) {
-      if (url) URL.revokeObjectURL(url);
-      key = file.name + " / " + file.size;
-      url = URL.createObjectURL(file);
-      video.src = url;
-      video.onloadedmetadata = () => {
-        video.currentTime = history[key] || 0;
-        video.play().catch(() => {});
-      };
-    }
-    video.ontimeupdate = () => {
-      if (key && video.readyState) {
-        history[key] = video.ended ? 0 : Math.floor(video.currentTime);
-        persist();
-      }
-    };
-    video.onerror = () => notice("This format cannot play in your browser");
-    choose.onchange = () => {
-      queue.replaceChildren();
-      for (const f of choose.files) btn(queue, f.name, () => load(f));
-      if (choose.files.length) load(choose.files[0]);
-    };
-    windows.get("Player").controller.signal.addEventListener("abort", () => {
-      video.pause();
-      if (url) URL.revokeObjectURL(url);
-    });
-    for (const s of [-10, 10])
-      btn(tools, (s > 0 ? "+" : "") + s + " s", () => {
-        if (!url) throw Error("Choose a local file first");
-        video.currentTime = Math.max(0, video.currentTime + s);
-      });
-    const speed = el(tools, "select");
-    speed.setAttribute("aria-label", "Playback rate");
-    for (const v of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2])
-      speed.add(new Option(v + "×", v, false, v === 1));
-    speed.onchange = () =>
-      (video.defaultPlaybackRate = video.playbackRate = +speed.value);
-    btn(tools, "Timestamp note", () => {
-      if (!key) throw Error("Choose a local file first");
-      note(
-        key.split(" / ")[0],
-        Math.floor(video.currentTime / 60) +
-          ":" +
-          String(Math.floor(video.currentTime % 60)).padStart(2, "0") +
-          " · ",
-      );
-    });
-    el(p, "h2", "On YouTube");
-    const youtubeInput = el(p, "input");
-    youtubeInput.placeholder = "YouTube video URL or ID";
-    youtubeInput.setAttribute("aria-label", "YouTube video URL or ID");
-    const frame = el(p, "iframe");
-    frame.hidden = true;
-    frame.title = "YouTube video";
-    frame.allow =
-      "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share";
-    frame.allowFullscreen = true;
-    frame.style.cssText = "width:100%;aspect-ratio:16/9;border:0";
-    function playYoutube(value) {
-      const id = youtubeId(value);
-      if (!id) return notice("Paste a valid YouTube video URL or ID.");
-      if (me.focused())
-        return notice("External links are paused during focus.");
-      youtubeInput.value = id;
-      frame.src = "https://www.youtube-nocookie.com/embed/" + id;
-      frame.hidden = false;
-    }
-    p.playYoutube = playYoutube;
-    btn(p, "Play here", () => playYoutube(youtubeInput.value));
-    btn(p, "Stop YouTube", () => {
-      frame.src = "about:blank";
-      frame.hidden = true;
-    });
-    windows.get("Player").controller.signal.addEventListener("abort", () => {
-      frame.src = "about:blank";
-    });
-    const watchYoutube = setInterval(() => {
-      if (!frame.hidden && (me.focused() || windows.get("Player").hidden)) {
-        frame.src = "about:blank";
-        frame.hidden = true;
-      }
-    }, 1000);
-    windows
-      .get("Player")
-      .controller.signal.addEventListener("abort", () =>
-        clearInterval(watchYoutube),
-      );
-
-    btn(p, "Open on YouTube", () => {
-      const id = youtubeId(youtubeInput.value);
-      if (!id) return notice("Paste a valid YouTube video URL or ID.");
-      me.open("https://www.youtube.com/watch?v=" + id);
-    });
-    el(
-      p,
-      "p",
-      "Some videos cannot be embedded. Use Open on YouTube if playback fails.",
-    );
-    for (const [title, id] of videos)
-      btn(p, "Play " + title + " here", () => playYoutube(id));
-
-    for (const [title, id] of videos)
-      btn(p, title + " ↗", () =>
-        me.open("https://www.youtube.com/watch?v=" + id),
-      );
+    player(p, { el, btn, windows, state, me, note, notice, persist });
   }
   function Assistant(p) {
     el(p, "small", "ORBIT ASSISTANT  /  LOCAL");

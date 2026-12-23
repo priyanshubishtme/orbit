@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node youtube-test.mjs && node youtube-ui-test.mjs && node personal-tasks-test.mjs && node assistant-schedule-test.mjs && node linux-apps-ui-test.mjs && node terminal-boot-test.mjs && node test.mjs",
     "build": "python guest/image.py public/vm && vite build",
     "dev": "vite",
     "preview": "vite preview",

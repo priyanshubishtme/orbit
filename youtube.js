@@ -27,3 +27,18 @@ export function youtubeId(input) {
         : /^\/(?:embed|shorts|live)\/([^/]+)\/?$/.exec(url.pathname)?.[1];
   return /^[A-Za-z0-9_-]{11}$/.test(id || "") ? id : null;
 }
+
+export function youtubeStart(input) {
+  if (!youtubeId(input)) return 0;
+  try {
+    const u = new URL(input);
+    const raw = u.searchParams.get("t") || u.searchParams.get("start") || "";
+    const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(raw);
+    if (!match) return 0;
+    const [, h = 0, m = 0, s = 0] = match;
+    const seconds = 3600 * h + 60 * m + Number(s);
+    return Number.isSafeInteger(seconds) ? seconds : 0;
+  } catch {
+    return 0;
+  }
+}
