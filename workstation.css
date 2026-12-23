@@ -178,3 +178,15 @@ main{top:42px}
 #Assistant .reading{border:1px solid var(--line);border-radius:15px;padding:12px 15px}
 #Assistant .reading small{display:block;margin:7px 0 10px}
 #Assistant .reading input[type=datetime-local]{max-width:100%}
+#Assistant form.command button[type=button]{display:none}
+.assistant-ideas{gap:6px;margin-block:12px}
+.assistant-ideas button{font-size:.8rem;border-radius:20px;border:1px solid var(--line);padding:6px 11px;background:var(--bg)}
+.assistant-ideas button:hover{background:var(--high)}
+.action-result:not(:empty){white-space:pre-wrap;background:var(--high);padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.ram-report{justify-content:space-between;margin-bottom:14px;padding:12px 16px;border-left:3px solid var(--green);background:var(--bg);border-radius:7px}
+.ram-report span{flex:1;min-width:min(160px,100%)}
+#Board form input,#Me form input{flex:1;min-width:min(160px,100%)}
+#Board .entry :is(span,s),#Me .entry input[type=checkbox]+span{flex:1;overflow-wrap:anywhere;font-size:1rem}
+#Board p {margin:16px 0 5px}
+#Board progress{width:100%;margin-inline:0}
+#Board input[type=checkbox],#Me input[type=checkbox]{accent-color:var(--green);width:17px;height:17px}

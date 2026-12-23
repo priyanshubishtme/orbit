@@ -1,3 +1,4 @@
+import { memoryReport } from "./commands.js";
 import { contents, guide, preview } from "./guide.js";
 import { linuxApps } from "./linux-apps.js";
 import "./style.css";
@@ -307,6 +308,7 @@ function launch(name) {
       .then((m) =>
         m.default(p, {
           initial: state.data[name],
+          daily: me,
           store: (v) => {
             state.data[name] = v;
             persist();
@@ -1028,7 +1030,26 @@ function settings(panel) {
       : []),
   ]) {
     if (key === "sound") section("Sound & keys");
-    if (key === "ram") section("System");
+    if (key === "ram") {
+      section("System");
+      const machine = el(p, "div", null, "row ram-report");
+      const message = el(
+        machine,
+        "span",
+        live.engine + " · " + live.ram + " MiB assigned",
+      );
+      message.role = "status";
+      const check = btn(machine, "Check RAM", async () => {
+        check.disabled = true;
+        try {
+          message.textContent = await memoryReport(live);
+        } catch (e) {
+          message.textContent = e.message;
+        } finally {
+          check.disabled = false;
+        }
+      });
+    }
     const r = el(p, "label", label, "row entry"),
       input = el(r, values ? "select" : "input");
     if (values) for (const v of values) input.add(new Option(String(v), v));

@@ -62,7 +62,7 @@ export function player(
   const files = el(side, "div");
   el(side, "small", "STUDY PLAYLIST");
   const rows = [];
-  let url, key, active, timer;
+  let url, key, active, activeLink, timer;
   const selected = () =>
     rows.forEach(([id, button]) =>
       button.setAttribute("aria-pressed", String(id === active)),
@@ -111,6 +111,7 @@ export function player(
     }
     video.pause();
     active = item.id;
+    activeLink = item.link;
     selected();
     input.value = item.link;
     title.textContent =
@@ -153,11 +154,7 @@ export function player(
   btn(
     actions,
     "Video note",
-    () =>
-      note(
-        title.textContent,
-        "https://www.youtube.com/watch?v=" + active + "\n",
-      ),
+    () => note(title.textContent, activeLink + "\n"),
     NotebookPen,
   );
   btn(
@@ -165,7 +162,7 @@ export function player(
     "Save video",
     () => {
       const saved = (state.bookmarks ??= []);
-      const link = "https://www.youtube.com/watch?v=" + active;
+      const link = activeLink;
       if (!saved.includes(link)) saved.unshift(link);
       persist();
       notice("Saved in Browser favorites");

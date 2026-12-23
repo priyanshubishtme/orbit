@@ -200,6 +200,7 @@ export function browser(
   }
   function showSaved() {
     if (entry().url || entry().query) visit({});
+    else paint();
     surface.querySelector(".web-saved")?.scrollIntoView({ block: "nearest" });
   }
   function paint(resume = false) {
@@ -224,7 +225,8 @@ export function browser(
       );
       const f = el(surface, "iframe");
       f.title = "Website";
-      f.sandbox = "allow-forms allow-scripts allow-presentation allow-same-origin";
+      f.sandbox =
+        "allow-forms allow-scripts allow-presentation allow-same-origin";
       f.referrerPolicy = "strict-origin-when-cross-origin";
       f.src = url;
       return;

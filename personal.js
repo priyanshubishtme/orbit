@@ -209,12 +209,17 @@ export function personal({
   function addTask(text) {
     if (text.trim())
       tasks().push({ text: text.trim().slice(0, 240), done: false });
+    changed();
+  }
+  function changed() {
     persist();
     draw();
+    refresh();
   }
   function refresh() {
     const w = windows.get("Me");
     if (w) me(w.panel);
+    windows.get("Board")?.panel.refresh?.();
   }
   function me(p) {
     p.replaceChildren();
@@ -299,7 +304,7 @@ export function personal({
     form.onsubmit = (e) => {
       e.preventDefault();
       addTask(input.value);
-      refresh();
+      p.querySelector("form input").focus();
     };
     tasks().forEach((task, i) => {
       const r = el(p, "div", null, "row entry");
@@ -310,11 +315,18 @@ export function personal({
       box.onchange = () => {
         task.done = box.checked;
         label.style.textDecoration = task.done ? "line-through" : "";
+        windows.get("Board")?.panel.refresh?.();
         persist();
         draw();
       };
       const label = el(r, "span", task.text);
       label.style.textDecoration = task.done ? "line-through" : "";
+      btn(r, "Edit", () => {
+        const text = prompt("Edit task", task.text)?.trim();
+        if (!text) return;
+        task.text = text.slice(0, 240);
+        changed();
+      });
       btn(r, "Remove", () => {
         tasks().splice(i, 1);
         persist();
@@ -505,5 +517,17 @@ export function personal({
     window.open(visit(url), "_blank", "noopener,noreferrer");
   }
   draw();
-  return { me, allowed, focused, draw, addTask, open, visit, today, session };
+  return {
+    me,
+    allowed,
+    focused,
+    draw,
+    addTask,
+    open,
+    visit,
+    today,
+    session,
+    tasks,
+    changed,
+  };
 }

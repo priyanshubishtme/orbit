@@ -1,3 +1,4 @@
+import { command } from "./commands.js";
 import { browser } from "./browser.js";
 import { player, videos } from "./player.js";
 import { tutor } from "./tutor.js";
@@ -6,7 +7,19 @@ const catalog = "https://app.codecrafters.io/catalog";
 const search = (q) =>
   "https://www.google.com/search?q=" + encodeURIComponent(q);
 export function study(
-  { state, el, btn, persist, go, launch, notice, windows, hostServer },
+  {
+    state,
+    el,
+    btn,
+    persist,
+    go,
+    launch,
+    notice,
+    windows,
+    hostServer,
+    apps,
+    live,
+  },
   me,
 ) {
   const notes = (state.notes ??= []);
@@ -134,10 +147,41 @@ export function study(
     );
     const form = el(p, "form", null, "row");
     const q = el(form, "input");
-    q.placeholder = "Ask about processes, memory, Python…";
+    q.placeholder = "Ask a question or type an action…";
     q.required = true;
     q.setAttribute("aria-label", "Question");
     const response = el(p, "div", null, "local-response");
+    const action = document.createElement("button");
+    action.type = "submit";
+    action.textContent = "Run action";
+    action.className = "primary";
+    action.hidden = true;
+    form.append(action);
+    const answer = el(p, "div", null, "action-result");
+    answer.role = "status";
+    const shortcuts = el(p, "div", null, "row assistant-ideas");
+    for (const example of [
+      "My tasks",
+      "Add task ",
+      "Open browser",
+      "Play Linux",
+      "Check RAM",
+      "Day ",
+      "Focus 25 min",
+      "Note ",
+    ])
+      btn(shortcuts, example.trim(), () => {
+        q.value = example;
+        q.dispatchEvent(new Event("input"));
+        q.focus();
+      });
+    const parse = () =>
+      command(q.value, { me, go, apps, launch, note, play, live });
+    q.oninput = () => {
+      action.hidden = !parse();
+      form.classList.toggle("command", !action.hidden);
+      answer.textContent = "";
+    };
     const result = el(p, "div");
     const controls = el(p, "div", null, "row");
     const value = () => {
@@ -153,9 +197,25 @@ export function study(
     btn(controls, "Save note", () => note(value(), ""));
     reader(p, controls, q);
     if (hostServer) tutor(p, { el, btn, notice, form, response }, value, note);
-    form.onsubmit = (e) => {
+    form.onsubmit = async (e) => {
       e.preventDefault();
-      (form.querySelector("button") || lookup).click();
+      try {
+        const run = parse();
+        answer.textContent = "";
+        result.replaceChildren();
+        if (!run) {
+          (form.querySelector("button[type=button]") || lookup).click();
+          return;
+        }
+        response.hidden = true;
+        action.disabled = true;
+        const reply = await run();
+        if (typeof reply === "string") answer.textContent = reply;
+      } catch (error) {
+        answer.textContent = error.message;
+      } finally {
+        action.disabled = false;
+      }
     };
     function find() {
       value();
