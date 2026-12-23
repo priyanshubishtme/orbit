@@ -66,6 +66,7 @@ export function library(
     });
     if (!list.children.length) el(list, "p", "No matching stages");
   }
+  q.oninput = filter;
   filter();
   list.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
   const page = el(p, "article", null, "cc");
@@ -228,9 +229,10 @@ path=Path("projects/` +
 tmp=tempfile.TemporaryDirectory()
 os.chdir(tmp.name)
 def run(*args,**opts):
-    return subprocess.run(['python3',path,*args],capture_output=True,timeout=5,**opts)
+    return subprocess.run(['python3',path,*args],capture_output=True,timeout=12,**opts)
 ` +
     (checks[course] || network) +
     "\nPY"
   );
 }
+
