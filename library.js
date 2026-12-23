@@ -107,7 +107,7 @@ export function library(
   el(
     card,
     "p",
-    "Save in Editor, then use this command in Linux. Review marks are personal. Grading on CodeCrafters stays separate.",
+    "Save in Editor, then try this command in Terminal. Examples use your Orbit Python path. Mark stages reviewed as you work. CodeCrafters grading stays separate.",
   );
   el(
     card,
@@ -126,7 +126,14 @@ export function library(
       if (!Object.hasOwn(await save(), root + "/main.py"))
         throw Error("Save the starter first");
       out.textContent = "Testing in Linux…";
-      const [code, msg] = await request("test", firstCheck(course.course));
+      let result;
+      try {
+        result = await request("test", firstCheck(course.course));
+      } catch (e) {
+        out.textContent = e.message;
+        return;
+      }
+      const [code, msg] = result;
       out.textContent = code
         ? "Check the saved program.\n" + msg
         : "First stage passed locally";
@@ -235,4 +242,3 @@ def run(*args,**opts):
     "\nPY"
   );
 }
-

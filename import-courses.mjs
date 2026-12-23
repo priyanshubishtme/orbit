@@ -6,6 +6,37 @@ import assert from "node:assert/strict";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const pins = JSON.parse(readFileSync("course-pins.json", "utf8"));
 const data = [];
+// Resolve the public templates for a human working in Orbit's Python editor.
+function description(text, course) {
+  const active = [{ enabled: true }];
+  let result = "";
+  for (const part of text.split(/(\{\{[^{}]+\}\})/g)) {
+    if (!part.startsWith("{{")) {
+      if (active.at(-1).enabled) result += part;
+      continue;
+    }
+    const key = part.slice(2, -2);
+    if (key === "language_name") {
+      if (active.at(-1).enabled) result += "Python";
+      continue;
+    }
+    assert.match(key, /^[#^/](lang_is_\w+|reader_is_bot)$/);
+    const name = key.slice(1);
+    if (key[0] === "/") {
+      assert.equal(active.pop()?.name, name);
+    } else {
+      const matches = name === "lang_is_python";
+      const enabled =
+        active.at(-1).enabled && (key[0] === "#" ? matches : !matches);
+      active.push({ name, enabled });
+    }
+  }
+  assert.equal(active.length, 1);
+  return result.replace(
+    /(?:\.|\/path\/to)\/your_program\.sh/g,
+    "python3 ~/projects/" + course + "/main.py",
+  );
+}
 for (const [course, commit] of Object.entries(pins)) {
   const source = "https://github.com/codecrafters-io/build-your-own-" + course;
   const dir = "cache/cc-" + course;
@@ -33,7 +64,7 @@ for (const [course, commit] of Object.entries(pins)) {
       title: s.name,
       group: group?.name || "Core",
       difficulty: s.difficulty,
-      body: read("stage_descriptions/" + file),
+      body: description(read("stage_descriptions/" + file), course),
       file,
     };
   });

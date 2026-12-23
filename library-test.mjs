@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const courses = JSON.parse(readFileSync("library.json"));
 assert.equal(courses.flatMap((c) => c.stages).length, 263);
+for (const course of courses) {
+  for (const stage of course.stages) {
+    assert.doesNotMatch(stage.body, /\{\{|your_program\.sh/);
+    assert.ok(stage.body.trim().length && stage.title);
+  }
+}
 const solutions = {
   shell: "print('$ ',end='')",
   grep: "import sys\nsys.exit(0 if sys.argv[2] in sys.stdin.read() else 1)",
