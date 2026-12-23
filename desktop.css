@@ -1,0 +1,50 @@
+body{background:#111a36 url('/night.png') center/cover fixed;--bg:#fffdf7;--shade:#f1efe9;--fg:#24283b;--green:#414e91;--high:#e5e9fa;--muted:#505668;--line:#dddcd9}
+body.Dark{--bg:#1b2033;--shade:#12182b;--fg:#f5f2ea;--green:#adcaff;--high:#384268;--muted:#ccd1dd;--line:#373f59}
+header{height:46px;background:#0d14288c;backdrop-filter:blur(24px);color:#fff9ef}
+header b{font-size:1.1rem}
+header b svg{width:24px;height:24px}
+header button.session{background:#ffffff13;color:#fff;padding:5px 13px;border:1px solid #ffffff2b;border-radius:20px}
+header button.session:hover{background:#ffffff30}
+main{top:46px}
+.parked{position:fixed;left:-200vw;width:640px;height:380px;visibility:hidden}
+.mounted{height:100%}
+.desktop{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:start;padding:0 7vw 4vh;color:#fff9ef;overflow:auto;background:linear-gradient(90deg,#090f275e,transparent 75%)}
+.greeting{font-size:clamp(20px,2.4vw,44px);font-family:Georgia,serif;letter-spacing:-.03em}
+.clock{font:clamp(85px,10vw,180px)/1 Georgia,serif;letter-spacing:-.075em;margin:0 0 4vh -.038em}
+.cards{display:flex;gap:14px;flex-wrap:wrap}
+.cards section{display:flex;flex-direction:column;align-items:start;justify-content:space-between;min-width:210px;max-width:330px;background:#1219339c;border:1px solid #ffffff38;border-radius:22px;padding:20px 22px;backdrop-filter:blur(24px);box-shadow:0 14px 34px #070f292b}
+.cards small{color:#ffd7af;font-size:.68rem;letter-spacing:.16em}
+.cards h2{font:1.36rem Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+.cards progress{margin:2px 0 14px;width:100%;accent-color:#fec383}
+.cards button{background:#fff4e2;color:#262c46;border-radius:30px;font-size:.83rem;padding:8px 15px}
+.cards button:hover{background:#ffce9b}
+.cards .row button+button{background:transparent;color:white}
+nav{border:1px solid #ffffff40;background:#11183285;box-shadow:0 10px 32px #0004;gap:9px}
+nav button{border-radius:15px;background:#e2ddfd;color:#343750}
+nav button:hover{transform:translateY(-6px) scale(1.08)}
+nav [data-name=Me]{background:#ffbb9f}
+nav [data-name=Notes]{background:#ffdd86}
+nav [data-name=Browser]{background:#97ceff}
+nav [data-name=Player]{background:#ffc0d4}
+nav [data-name=Assistant]{background:#acd7ce}
+.window{border-radius:19px;box-shadow:0 20px 58px #02082244}
+.window.active{box-shadow:0 26px 80px #05092570}
+.bar{height:44px;background:var(--shade)}
+.bar button:last-child:hover{background:#e76160;color:white}
+h1{font:2.1rem/1.12 Georgia,serif;letter-spacing:-.04em}
+button.primary{background:#445295;color:white}
+button.primary:hover{background:#34417e}
+#Me{height:90%;top:5%;width:min(660px,96vw)}
+.metrics{margin:18px 0}
+.metrics>div{flex:1;padding:14px;background:var(--shade);border-radius:15px}
+.metrics strong{display:block;font-size:1.18rem}
+#Me input[type=number]{width:78px}
+#Me textarea{width:100%;height:110px}
+.week{display:flex;align-items:end;justify-content:space-between;gap:6px;margin:18px 0}
+.week>div{text-align:center;flex:1;font-size:.75rem}
+.week>div>div{background:var(--green);border-radius:7px;margin:6px auto;width:70%}
+aside section{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+aside section button{justify-content:start;text-align:left}
+aside{width:min(450px,95vw)}
+@media(max-width:760px){.desktop{padding:20px;justify-content:safe center}.cards section{width:100%;padding:15px}.clock{font-size:78px}header{gap:5px}header #user,header button:last-child{display:none}header #status{margin-left:auto}.window,#Me{width:96%;left:2%}nav button{width:39px;height:39px}nav{gap:6px}}
+

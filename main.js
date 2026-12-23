@@ -1,6 +1,9 @@
 import "./style.css";
+import "./desktop.css";
+import { personal } from "./personal.js";
 import {
   BookOpen,
+  UserRound,
   Folder,
   SquareTerminal,
   Settings,
@@ -37,7 +40,7 @@ const state = Object.assign(
     completed: [],
     apps: [],
     theme: "Light",
-    wall: "Fjord",
+    wall: "Night",
     size: 15,
     engine: hostServer ? "Server" : "Browser",
     ram: hostServer ? 1024 : 256,
@@ -89,7 +92,8 @@ function paint() {
   document.body.className = state.theme;
   document.documentElement.style.fontSize = state.size + "px";
   $("#user").textContent = state.name;
-  sky(state.wall);
+  $("#sky").hidden = state.wall === "Night";
+  if (state.wall !== "Night") sky(state.wall);
   persist();
 }
 paint();
@@ -111,12 +115,28 @@ const icons = {
   Editor: CodeXml,
   Store,
   Settings,
+  Me: UserRound,
   Calculator,
   Focus: Timer,
   Board: ListChecks,
 };
 const packs = import.meta.glob("./apps/{Calculator,Focus,Board}.js");
 const windows = new Map();
+const names = () => [...Object.keys(icons).slice(0, 7), ...state.apps];
+const tools = {
+  state,
+  el,
+  btn,
+  launch,
+  go,
+  persist,
+  windows,
+  hide,
+  notice,
+  apps: { names, lesson: (n) => lessons[n - 1]?.title },
+  live,
+};
+const me = personal(tools);
 let z = 1,
   current;
 function focus(w) {
@@ -139,6 +159,10 @@ function hide(w, close) {
 }
 function launch(name) {
   $("aside").hidden = true;
+  if (!me.allowed(name)) {
+    notice("Unavailable during focus or past your daily limit");
+    return;
+  }
   if (windows.has(name)) {
     const w = windows.get(name);
     focus(w);
@@ -183,8 +207,13 @@ function launch(name) {
   const p = (w.panel = el(w, "div", null, "panel"));
   focus(w);
   const actions = {
-    Terminal: () => attach(p),
+    Terminal: () => {
+      p.append(hiddenTerminal);
+      hiddenTerminal.className = "mounted";
+      term.focus();
+    },
     Academy: academy,
+    Me: me.me,
     Files: files,
     Editor: editor,
     Settings: settings,
@@ -211,11 +240,7 @@ function launch(name) {
 function dock() {
   const nav = $("nav");
   nav.replaceChildren();
-  for (const name of [
-    "Launcher",
-    ...Object.keys(icons).slice(0, 6),
-    ...state.apps,
-  ]) {
+  for (const name of ["Launcher", ...names()]) {
     const w = windows.get(name);
     const b = btn(
       nav,
@@ -237,7 +262,7 @@ function results() {
   const q = $("aside input").value.toLowerCase(),
     list = $("aside section");
   list.replaceChildren();
-  for (const name of [...Object.keys(icons).slice(0, 6), ...state.apps])
+  for (const name of names())
     if (name.toLowerCase().includes(q))
       btn(list, name, () => launch(name), icons[name]);
   for (const l of lessons)
@@ -272,7 +297,8 @@ document.onkeydown = (e) => {
 function go(day) {
   state.day = day;
   persist();
-  academy(launch("Academy"));
+  const panel = launch("Academy");
+  if (panel) academy(panel);
 }
 function academy(p) {
   p.replaceChildren();
@@ -363,6 +389,7 @@ function academy(p) {
         if (!code) {
           if (!state.completed.includes(l.day)) {
             state.completed.push(l.day);
+            me.draw();
             persist();
           }
           if (state.sound) {
@@ -426,6 +453,7 @@ function editor(p) {
 async function edit(name, starter = "") {
   const home = await save(),
     p = launch("Editor");
+  if (!p) return;
   if (p.dirty && !confirm("Discard unsaved editor changes?")) return;
   const data = Object.hasOwn(home, name)
     ? new TextDecoder("utf8", { fatal: true }).decode(
@@ -548,7 +576,7 @@ function settings(p) {
   for (const [label, key, values] of [
     ["Profile", "name"],
     ["Theme", "theme", ["Light", "Dark"]],
-    ["Wallpaper", "wall", ["Fjord", "Dusk"]],
+    ["Wallpaper", "wall", ["Night", "Fjord", "Dusk"]],
     ["Display · px", "size", [14, 15, 16, 18]],
     ["Success sound", "sound", [true, false]],
     ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
@@ -676,14 +704,25 @@ window.onbeforeunload = (e) => {
   }
 };
 window.onresize = () => {
-  sky(state.wall);
+  $("#sky").hidden = state.wall === "Night";
+  if (state.wall !== "Night") sky(state.wall);
   for (const w of windows.values()) {
     if (w.offsetLeft + w.offsetWidth > innerWidth) w.style.left = "0";
     if (w.offsetTop > innerHeight - 150) w.style.top = "0";
   }
 };
-launch("Academy");
-launch("Terminal");
+const hiddenTerminal = el(document.body, "div", null, "parked");
+attach(hiddenTerminal);
+dock();
+btn(
+  $("header"),
+  "Desktop",
+  () => {
+    for (const w of windows.values()) hide(w);
+  },
+  LayoutGrid,
+  "session",
+);
 boot(state.ram, (s) => ($("#status").textContent = s), live).catch((e) =>
   notice(e.message),
 );

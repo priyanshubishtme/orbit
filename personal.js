@@ -1,0 +1,412 @@
+export function personal({
+  state,
+  el,
+  btn,
+  launch,
+  go,
+  persist,
+  windows,
+  hide,
+  notice,
+  apps,
+  live,
+}) {
+  const $ = (s) => document.querySelector(s);
+  const day = (i = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
+  };
+  const profile = (state.personal ??= {
+    days: {},
+    limits: {},
+    categories: {},
+    tracking: true,
+    tasks: {},
+    until: 0,
+  });
+  const today = () =>
+    (profile.days[day()] ??= { usage: {}, sites: {}, focus: 0 });
+  const tasks = () => (profile.tasks[day()] ??= []);
+  const time = (n) =>
+    n >= 3600
+      ? Math.floor(n / 3600) + "h " + Math.floor((n % 3600) / 60) + "m"
+      : n >= 60
+        ? Math.floor(n / 60) + " min"
+        : Math.floor(n) + "s";
+  const total = (d) => Object.values(d?.usage || {}).reduce((a, b) => a + b, 0);
+  const focused = () => profile.until > Date.now();
+  const category = (name) =>
+    profile.categories[name] ||
+    ([
+      "Academy",
+      "Notes",
+      "Terminal",
+      "Editor",
+      "Files",
+      "Keys",
+      "Calculator",
+      "Board",
+      "Focus",
+    ].includes(name)
+      ? "Study"
+      : "Other");
+  const allowed = (name) =>
+    ["Me", "Settings"].includes(name) ||
+    ((!focused() ||
+      [
+        "Academy",
+        "Notes",
+        "Editor",
+        "Files",
+        "Calculator",
+        "Keys",
+        "Board",
+        "Focus",
+        "Soundscape",
+        ...(!live.network ? ["Terminal"] : []),
+      ].includes(name)) &&
+      (!profile.tracking ||
+        !profile.limits[name] ||
+        (today().usage[name] || 0) < profile.limits[name] * 60));
+  const countdown = () => {
+    const s = Math.max(0, Math.ceil((profile.until - Date.now()) / 1000));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  };
+  const nav = btn($("header"), "Me", () => launch("Me"), null, "session");
+  const desk = el($("main"), "div", null, "desktop");
+  const eyebrow = el(desk, "div", null, "greeting");
+  const clock = el(desk, "div", null, "clock");
+  const cards = el(desk, "div", null, "cards");
+  const next = () => {
+    const i = state.completed;
+    return Array.from({ length: 90 }, (_, n) => n + 1).find(
+      (n) => !i.includes(n),
+    );
+  };
+  function block() {
+    for (const w of windows.values())
+      if (!w.hidden && !allowed(w.id)) hide(w, true);
+  }
+  function session(minutes = 25) {
+    if (focused()) {
+      if (!confirm("End this focus session early?")) return;
+      profile.until = 0;
+    } else {
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180)
+        throw Error("Choose 1–180 minutes");
+      profile.until = Date.now() + minutes * 60000;
+      block();
+    }
+    persist();
+    draw();
+    refresh();
+  }
+  function draw() {
+    cards.replaceChildren();
+    const n = next();
+    const a = el(cards, "section");
+    el(a, "small", "ACADEMY    /    " + state.completed.length + " OF 90");
+    el(a, "h2", n ? "Day " + n + " · " + apps.lesson(n) : "Path complete");
+    const bar = el(a, "progress");
+    bar.max = 90;
+    bar.value = state.completed.length;
+    btn(a, n ? "Continue learning →" : "Review your work", () =>
+      go(n || state.day),
+    );
+    const f = el(cards, "section");
+    el(f, "small", "MY DAY");
+    el(f, "h2", tasks().filter((x) => !x.done).length + " tasks left");
+    const row = el(f, "div", null, "row");
+    btn(row, focused() ? "End focus" : "Focus · 25 min", () => session());
+    btn(row, "Me →", () => launch("Me"));
+    tick();
+  }
+  function tick() {
+    clock.textContent = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    eyebrow.textContent =
+      "Good " +
+      (new Date().getHours() < 12
+        ? "morning"
+        : new Date().getHours() < 18
+          ? "afternoon"
+          : "evening") +
+      ", " +
+      state.name;
+    nav.textContent = focused() ? "Focus  " + countdown() : "My day";
+  }
+  function addTask(text) {
+    if (text.trim())
+      tasks().push({ text: text.trim().slice(0, 240), done: false });
+    persist();
+    draw();
+  }
+  function refresh() {
+    const w = windows.get("Me");
+    if (w) me(w.panel);
+  }
+  function me(p) {
+    p.replaceChildren();
+    const d = today(),
+      used = total(d);
+    el(
+      p,
+      "small",
+      "ME   /   " +
+        new Date().toLocaleDateString([], {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        }),
+    );
+    el(p, "h1", state.name + "’s day");
+    const row = el(p, "div", null, "row metrics");
+    const study = Object.entries(d.usage)
+      .filter(([name]) => category(name) === "Study")
+      .reduce((n, [, sec]) => n + sec, 0);
+    for (const [label, value] of [
+      ["Active", used],
+      ["Study", study],
+      ["Other", used - study],
+      ["Focused", d.focus],
+    ]) {
+      const c = el(row, "div");
+      el(c, "small", label);
+      el(c, "strong", time(value));
+    }
+    const rec = el(p, "div", null, "row");
+    const minutes = el(rec, "input");
+    minutes.type = "number";
+    minutes.value = 25;
+    minutes.min = 1;
+    minutes.max = 180;
+    minutes.setAttribute("aria-label", "Focus minutes");
+    if (focused()) minutes.hidden = true;
+    btn(
+      rec,
+      focused() ? "End focus" : "Start focus · minutes",
+      () => session(+minutes.value),
+      null,
+      "primary",
+    );
+    btn(rec, "Refresh", refresh);
+    el(
+      p,
+      "p",
+      "Focus keeps lessons, files, editor, notes and study tools available. Free browsing, video and networked Terminal pause. External tabs are outside Orbit.",
+    );
+    el(p, "h2", "Today’s tasks");
+    const n = next();
+    if (n) btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
+    const form = el(p, "form", null, "row");
+    const input = el(form, "input");
+    input.placeholder = "Add a task";
+    input.required = true;
+    el(form, "button", "Add");
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      addTask(input.value);
+      refresh();
+    };
+    tasks().forEach((task, i) => {
+      const r = el(p, "div", null, "row entry");
+      const box = el(r, "input");
+      box.type = "checkbox";
+      box.checked = task.done;
+      box.onchange = () => {
+        task.done = box.checked;
+        persist();
+        draw();
+      };
+      el(r, task.done ? "s" : "span", task.text);
+      btn(r, "Remove", () => {
+        tasks().splice(i, 1);
+        persist();
+        draw();
+        refresh();
+      });
+    });
+    el(p, "h2", "Past seven days");
+    const chart = el(p, "div", null, "week");
+    const values = Array.from({ length: 7 }, (_, i) =>
+      total(profile.days[day(i - 6)]),
+    );
+    values.forEach((v, i) => {
+      const c = el(chart, "div");
+      el(c, "small", time(v));
+      el(c, "div").style.height = 3 + (70 * v) / Math.max(1, ...values) + "px";
+      const date = new Date();
+      date.setDate(date.getDate() + i - 6);
+      el(c, "span", date.toLocaleDateString([], { weekday: "short" }));
+    });
+    const ranking = Object.entries(d.usage).sort((a, b) => b[1] - a[1]);
+    el(
+      p,
+      "p",
+      ranking.length
+        ? "Most time today went to " +
+            ranking[0][0] +
+            " (" +
+            time(ranking[0][1]) +
+            "). " +
+            (study < used / 2
+              ? "Try a short focus session before opening more apps."
+              : "Keep your study streak going with the next lesson.")
+        : "Open an app to start your first activity chart.",
+    );
+    el(p, "h2", "App time & daily limits");
+    el(
+      p,
+      "p",
+      "Minutes per day, 0 for unlimited. Limits use active time and require tracking.",
+    );
+    for (const name of apps
+      .names()
+      .filter((a) => !["Settings", "Me"].includes(a))
+      .sort((a, b) => (d.usage[b] || 0) - (d.usage[a] || 0))) {
+      const r = el(p, "div", null, "row entry");
+      el(r, "strong", name);
+      el(r, "span", time(d.usage[name] || 0));
+      const type = el(r, "select");
+      type.setAttribute("aria-label", name + " category");
+      for (const t of ["Study", "Other"]) type.add(new Option(t, t));
+      type.value = category(name);
+      type.onchange = () => {
+        profile.categories[name] = type.value;
+        persist();
+        refresh();
+      };
+      const cap = el(r, "input");
+      cap.type = "number";
+      cap.min = 0;
+      cap.max = 1440;
+      cap.value = profile.limits[name] || 0;
+      cap.setAttribute("aria-label", name + " daily minutes");
+      cap.onchange = () => {
+        profile.limits[name] = Math.min(
+          1440,
+          Math.max(0, Math.round(+cap.value)),
+        );
+        cap.value = profile.limits[name];
+        persist();
+        block();
+      };
+    }
+    el(p, "h2", "Website launches");
+    el(
+      p,
+      "p",
+      "Only domains opened from Orbit are counted. No URLs, external browser history or other desktop apps are monitored.",
+    );
+    for (const [host, n] of Object.entries(d.sites))
+      el(p, "div", host + " · " + n);
+    el(
+      p,
+      "p",
+      "Local tracking counts the foreground Orbit window while active. Pauses after 2 minutes idle except during video playback. Refresh for current totals.",
+    );
+    btn(p, profile.tracking ? "Pause tracking" : "Resume tracking", () => {
+      profile.tracking = !profile.tracking;
+      persist();
+      refresh();
+    });
+    btn(p, "Clear activity history", () => {
+      if (confirm("Clear time and site counts?")) {
+        profile.days = {};
+        persist();
+        refresh();
+      }
+    });
+    const bio = el(p, "textarea");
+    bio.placeholder = "Portfolio · write a short bio and project links";
+    bio.value = profile.bio || "";
+    bio.oninput = () => {
+      profile.bio = bio.value;
+      persist();
+    };
+    btn(p, "Export profile", () => {
+      const a = el(p, "a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            state.name +
+              "\n" +
+              bio.value +
+              "\n\nLessons completed\n" +
+              state.completed.map((n) => apps.lesson(n)).join("\n"),
+          ],
+          { type: "text/plain" },
+        ),
+      );
+      a.download = "orbit-profile.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      a.remove();
+    });
+  }
+  let last = Date.now(),
+    active = last,
+    date = day();
+  for (const event of [
+    "pointerdown",
+    "pointermove",
+    "keydown",
+    "wheel",
+    "focus",
+  ])
+    window.addEventListener(event, () => (active = Date.now()));
+  setInterval(() => {
+    tick();
+    const now = Date.now(),
+      delta = Math.min(2, (now - last) / 1000);
+    last = now;
+    if (day() !== date) {
+      date = day();
+      draw();
+      refresh();
+    }
+    if (profile.until && !focused()) {
+      profile.until = 0;
+      notice("Focus complete");
+      persist();
+      draw();
+      refresh();
+    }
+    if (!profile.tracking || document.hidden || !document.hasFocus()) return;
+    const current = [...windows.values()]
+      .filter((w) => !w.hidden)
+      .sort((a, b) => +b.style.zIndex - +a.style.zIndex)[0];
+    if (
+      !current ||
+      (now - active > 120000 &&
+        current.querySelector("video")?.paused !== false)
+    )
+      return;
+    const d = today(),
+      name = current.id;
+    d.usage[name] = (d.usage[name] || 0) + delta;
+    if (focused()) d.focus += delta;
+    if (!allowed(name)) {
+      block();
+      notice("Daily limit reached for " + name);
+    }
+    persist();
+  }, 1000);
+  function open(url) {
+    if (focused()) return notice("External links pause during focus");
+    const u = new URL(url);
+    if (u.protocol !== "https:") throw Error("Enter a secure HTTPS address");
+    if (profile.tracking) {
+      const d = today();
+      d.sites[u.hostname] = (d.sites[u.hostname] || 0) + 1;
+      persist();
+    }
+    window.open(u.href, "_blank", "noopener,noreferrer");
+  }
+  draw();
+  return { me, allowed, focused, draw, addTask, open, today, session };
+}

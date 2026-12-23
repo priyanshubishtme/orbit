@@ -25,6 +25,7 @@ try {
   assert.equal(await p.title(), "Orbit");
   assert.equal(await p.innerText("header b"), "Orbit");
   console.log("online");
+  await app("Terminal");
   await click("#Terminal .xterm");
   await p.keyboard.type("echo linux-ok > proof.txt; uname -r; python3 -V");
   await p.keyboard.press("Enter");
@@ -36,6 +37,7 @@ try {
   console.log("terminal, files");
   await click("#Editor [title=Close]");
   await click("#Files [title=Close]");
+  await app("Academy");
   await button("Academy", "Edit day1.sh");
   await p.fill("#Editor textarea", 'echo "hello, orbit"');
   await button("Editor", "Save");

@@ -9,6 +9,7 @@ try {
   const app = (n) => p.locator('nav [title="' + n + '"]').click();
   await p.goto(process.env.URL || "http://localhost:4173");
   await ready();
+  await app("Terminal");
   await p.locator("#Terminal .xterm").click();
   await p.keyboard.type(
     "mkdir lab; head -c 8192 /dev/zero | tr '\\000' x > lab/data; grep MemTotal /proc/meminfo > ram",
