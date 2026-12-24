@@ -1,3 +1,4 @@
+import { notebook } from "./notebook.js";
 import { introduce } from "./companion.js";
 import { proposalUI } from "./control-actions.js";
 import { nativeBrowser } from "./native-browser.js";
@@ -38,60 +39,7 @@ export function study(
     if (p) Notes(p);
   }
   function Notes(p, index = 0) {
-    p.replaceChildren();
-    const tools = el(p, "div", null, "row");
-    btn(tools, "New note", () => note("Untitled", ""), null, "primary");
-    const q = el(tools, "input");
-    q.placeholder = "Find a note";
-    const list = el(p, "div", null, "notelist");
-    const show = () => {
-      list.replaceChildren();
-      notes.forEach((n, i) => {
-        if (
-          (n.title + " " + n.text).toLowerCase().includes(q.value.toLowerCase())
-        )
-          btn(
-            list,
-            n.title || "Untitled",
-            () => Notes(p, i),
-            null,
-            i === index ? "primary" : "",
-          );
-      });
-    };
-    q.oninput = show;
-    show();
-    const n = notes[index];
-    if (!n)
-      return el(p, "p", "Start a new note, or collect a prompt from Academy.");
-    const title = el(p, "input");
-    title.value = n.title;
-    title.setAttribute("aria-label", "Note title");
-    const box = el(p, "textarea");
-    box.value = n.text;
-    box.placeholder = "Write your thoughts…";
-    title.oninput = () => {
-      n.title = title.value;
-      persist();
-      show();
-    };
-    box.oninput = () => {
-      n.text = box.value;
-      persist();
-    };
-    const footer = el(p, "div", null, "row");
-    el(footer, "small", "Saved on this device");
-    btn(footer, "Make task", () => {
-      me.addTask(n.title);
-      notice("Added to My day");
-    });
-    btn(footer, "Delete note", () => {
-      if (confirm("Delete this note?")) {
-        notes.splice(index, 1);
-        persist();
-        Notes(p);
-      }
-    });
+    notebook(p, { el, btn, note, notes, persist, notice, me }, index);
   }
   function reader(p, row, input) {
     if (!hostServer) return;
