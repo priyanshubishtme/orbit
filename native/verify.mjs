@@ -35,7 +35,9 @@ try {
     throw Error("Could not start the isolated Orbit test server");
   const file = process.argv.includes("--library")
     ? "library-test.mjs"
-    : "native-test.mjs";
+    : process.argv.includes("--study")
+      ? "study-path-test.mjs"
+      : "native-test.mjs";
   const test = spawn(process.execPath, [file], {
     env,
     stdio: "inherit",

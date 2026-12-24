@@ -44,6 +44,8 @@ export function command(value, tools) {
     return () => launch("Store")?.addApp();
   const action = controlAction(text, tools);
   if (action) return action;
+  if (/^(?:study now|start studying|let.s study|start my lesson)$/i.test(text))
+    return () => me.studyNow();
   const match = (re) => text.match(re)?.[1]?.trim();
   if (
     /^(?:my (?:brief|screen time)|daily (?:plan|brief)|plan my day|screen time|where (?:did|does) my time go\??)$/i.test(

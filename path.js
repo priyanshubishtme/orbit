@@ -1,3 +1,4 @@
+import { portfolio } from "./portfolio.js";
 import { videos } from "./player.js";
 import "./path.css";
 
@@ -68,7 +69,6 @@ export function planner(p, tools) {
   const { el, btn, state, changed } = tools;
   const profile = state.personal;
   const draft = {
-
     about: "",
     aim: "",
     minutes: 30,
@@ -289,6 +289,7 @@ export function roadmap(p, tools) {
         apps.lesson(n),
       () => go(n),
     );
+  if (course === "http-server") portfolio(panel, tools);
   el(panel, "h3", "A session with Nori");
   const [title, id, author] = videos[video];
   el(

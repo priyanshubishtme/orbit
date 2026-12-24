@@ -16,3 +16,7 @@
 .my-path button{margin:4px 0;font-size:.88rem;text-align:left;white-space:normal}
 .my-path>details{margin:8px 0;border-block:1px solid var(--line)}
 .my-path blockquote{padding:12px;margin:8px 0;background:var(--shade);border-radius:12px;user-select:all}
+
+#Assistant .nori-start:not([hidden]){width:100%;justify-content:center;margin:0 0 12px;background:var(--high);color:var(--green)}
+.portfolio-lab pre {font-size:.91rem;white-space:pre-wrap;padding:12px;background:var(--shade);border-radius:12px;overflow-wrap:anywhere}
+.portfolio-lab output{margin-bottom:10px}

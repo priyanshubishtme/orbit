@@ -22,6 +22,7 @@ export function personal({
   hide,
   notice,
   apps,
+  edit,
   studySplit,
   project,
   live,
@@ -223,6 +224,25 @@ export function personal({
       tasks().push({ text: text.trim().slice(0, 240), done: false });
     changed();
   }
+  function passed(n) {
+    const task = tasks().find(
+      (t) => t.text === "Day " + n + " · " + apps.lesson(n),
+    );
+    if (task) task.done = true;
+    changed();
+    if (profile.goal) notice("Lesson passed. " + planSummary());
+  }
+  function studyNow() {
+    const n = next();
+    if (!n) return launch("Me")?.openPlan();
+    if (!allowed("Academy") || !allowed("Notes"))
+      throw Error("Check your limits for Academy and Notes.");
+    const label = "Day " + n + " · " + apps.lesson(n);
+    if (!tasks().some((t) => t.text === label)) addTask(label);
+    go(n);
+    studySplit("Academy");
+    return "Opened " + label + " with Notes and added it to your plan.";
+  }
   function changed() {
     persist();
     draw();
@@ -309,6 +329,7 @@ export function personal({
     el(p, "h1", state.name + "’s day");
     const row = el(p, "div", null, "row metrics");
     const study = studyTime();
+    const numbers = [];
     for (const [label, value] of [
       ["Active", used],
       ["Study", study],
@@ -317,8 +338,16 @@ export function personal({
     ]) {
       const c = el(row, "div");
       el(c, "small", label);
-      el(c, "strong", time(value));
+      numbers.push(el(c, "strong", time(value)));
     }
+    p.tickStats = () => {
+      if (!row.isConnected) return;
+      const used = total(d),
+        study = studyTime();
+      [used, study, used - study, d.focus].forEach(
+        (v, i) => (numbers[i].textContent = time(v)),
+      );
+    };
     roadmap(p, {
       state,
       el,
@@ -335,6 +364,9 @@ export function personal({
       changed,
       studySplit,
       project,
+      edit,
+      windows,
+      persist,
       back: () => me(p),
     });
     const rec = el(p, "div", null, "row");
@@ -582,6 +614,8 @@ export function personal({
     window.addEventListener(event, () => (active = Date.now()));
   setInterval(() => {
     tick();
+    windows.get("Me")?.panel.tickGoal?.();
+    windows.get("Me")?.panel.tickStats?.();
     const now = Date.now(),
       delta = Math.max(0, Math.min(2, (now - last) / 1000));
     last = now;
@@ -659,6 +693,8 @@ export function personal({
     changed,
     brief,
     planSummary,
+    studyNow,
+    passed,
     next,
   };
 }

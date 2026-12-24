@@ -661,7 +661,7 @@ function academy(p) {
         if (!code) {
           if (!state.completed.includes(l.day)) {
             state.completed.push(l.day);
-            me.draw();
+            me.passed(l.day);
             persist();
           }
           if (state.sound) {

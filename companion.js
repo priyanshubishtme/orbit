@@ -108,7 +108,13 @@ export function introduce(p, { el, btn, launch, state, windows }, me) {
     CirclePlay,
   );
   btn(choices, "Add apps", () => launch("Store"), PackagePlus);
+  const start = btn(p, "", () => me.studyNow(), null, "nori-start");
   const update = () => {
+    start.hidden = !state.personal.goal || !me.next();
+    if (!start.hidden) {
+      start.replaceChildren("Study now · Day " + me.next() + " with Notes");
+      start.title = "Add today’s lesson to My day and open Notes beside it";
+    }
     path.lastChild.textContent = state.personal.goal
       ? "Study path"
       : "Set my goals";
