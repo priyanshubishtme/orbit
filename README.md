@@ -1,24 +1,32 @@
 # Orbit
 
-A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
+A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 data science labs, 10 web projects, 12 public CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 
 | Runtime | Guest RAM | Storage | Networking |
 | --- | --- | --- | --- |
 | Browser (v86, x86) | 192, 256 (default), 384 or 512 MiB | IndexedDB home | Loopback |
-| Local server (QEMU, x86-64) | 1024 (default), 1536 or 2048 MiB | IndexedDB home plus optional disk | Loopback, optional outbound access |
+| Local server (QEMU, x86-64) | 512, 1024 (default), 1536, 2048 or 4096 MiB | IndexedDB home plus optional disk | Loopback, optional outbound access |
 
 The host needs additional memory for the browser, emulator and operating system. Start with defaults and use one Orbit tab. A browser tab cannot reserve physical SSD space.
 
 **For graphical Linux apps and local AI** use the local server. See [Windows startup, Linux apps, assistant and recovery](RUNBOOK.md) for step-by-step instructions.
 
+## Quick start on Windows
+
+1. If you have the shortcut, open **Orbit** from Start. Choose **Tour** in the top bar. Press **Alt+O** to talk to Nora. Click the Linux status for a live resource monitor.
+2. On a new x64 PC, install [Node.js 24+](https://nodejs.org/), [Python 3.11+](https://www.python.org/downloads/windows/) with `python` on PATH and [7-Zip](https://www.7-zip.org/) or QEMU. Windows needs the WebView2 Evergreen Runtime, Windows tar and the .NET Framework 4.x compiler. Edge is used for test automation.
+3. Double-click [Install Orbit.cmd](Install%20Orbit.cmd) in this checkout. Allow time for downloads. If QEMU is missing, setup checks the pinned Windows archive and extracts QEMU locally with 7-Zip. The program runs from this folder. Leave it in place.
+4. For open-ended AI answers, use `npm run model` once or run `& ".\Install Orbit.cmd" --model` in PowerShell. Direct commands work without the roughly 491 MB model. No hosted AI key is needed. Use [Windows startup](RUNBOOK.md#windows-startup) if you want scheduled questions to run when Orbit is closed. This requires an awake, signed-in computer.
+
 ## Windows desktop
 
 Open **Orbit** from the Windows desktop or Start menu. The Windows executable hosts Orbit and gives each web tab a top-level WebView2 browser. Open Browser → YouTube to use the full site. Try **Ask Orbit** to put Assistant next to the page. The web edition is still available for devices without the Windows app.
 
-**First setup from source** requires x64 Windows, Node and Python as below, the WebView2 Evergreen Runtime, Edge, Windows tar and the .NET Framework 4.x C# compiler. Install QEMU as described under Local Linux server. From the repository root run the following commands.
+For manual setup, install the prerequisites above. Run these commands in the checkout.
 
 ```sh
 npm ci
+python native/qemu.py
 npm run build
 npm run build:server
 npm run model
@@ -34,7 +42,7 @@ See the [desktop controls and limits](RUNBOOK.md#windows-browser-and-controls) f
 
 ## Your first study session
 
-1. Open **Orbit** from Start. Wait for **Linux online**. Choose Nori, the astronaut at the bottom right, or press **Alt+O**.
+1. Open **Orbit** from Start. Wait for **Linux online**. Choose Nora, the little robot at the bottom right, or press **Alt+O**.
 2. Choose **Set my goals**. Add a nickname, current project, goal, path and daily target. Review tracking before you save.
 3. Choose **Study now** to add the next lesson to My day and open Academy beside Notes. Edit and save the lesson file. Passing its Linux checks advances the plan. Open **My day** to change paths, pair a YouTube lecture with Notes, try a CodeCrafters project or get a practice prompt for Codex.
 4. In the web and front-end paths, expand **Build a responsive portfolio**. Save `portfolio.html`, compare phone and laptop previews, and run the checks. **Editor → Add as app** puts your page in Launcher.
@@ -46,10 +54,10 @@ On Windows with the Orbit sign-in task registered, double-click **Start Orbit.cm
 
 For a dedicated window in the web edition, use the browser’s install option on the Orbit page if offered. The app uses the same local service as the page. The web app manifest provides shortcuts for Academy, My day, Browser and Terminal on supported systems. No files are uploaded during installation.
 
-- **Store** offers six optional desktop apps. Select Installed to manage them. Linux packages opens the guest catalog. Use System in Settings to choose Server, allow guest internet and reboot for package downloads.
+- **Store** offers nine optional desktop apps. Try Documents, Flashcards, DataLab, Board, Focus, Soundscape, Sketch, Calculator and Keys. Select Installed to manage them. Linux packages opens the guest catalog. Use System in Settings to choose Server, allow guest internet and reboot for package downloads.
 - **Launcher** finds apps by name or by terms such as YouTube, tasks and Linux apps. After installation, search a Linux command such as nano to open it in XTerm. Custom programs can also be launched in X11.
 - **Snap left** and **Snap right** arrange two windows. Click again to restore a window. Player and Academy have a **Split with Notes** action on screens at least 820 pixels wide.
-- **Settings → System → Check RAM** reads the active kernel’s memory totals. The assigned value includes memory Linux reserves for itself.
+- **Settings → System** shows the running kernel, memory, process count, load and mounted drive space. **Check RAM** reads the active kernel’s memory totals. The assigned value includes memory Linux reserves for itself.
 
 ## Browser setup
 
@@ -87,8 +95,16 @@ npm run server
 The model step is optional for Linux. It downloads approximately 491 MB. If the Windows startup task is running, skip the manual server command. Open [Orbit server](http://127.0.0.1:4180/) using this exact host. A fresh profile starts at 1 GiB. Settings lets you switch runtime, RAM, home quota and drive. Choose **Save and reboot** to apply. One client at a time can use the VM. Closing the tab stops it. Keep this loopback service private and use only trusted workspaces.
 
 - Open **Display** to use XTerm, XClock and XCalc offline. For additional Alpine packages enable Internet access under System and reboot. This lets guest programs reach the internet and local network. Store remembers package selections and reinstalls them on networked boots. Use **Install by name** or choose a search result. The Linux Update section checks and applies changes to the current session.
-- Each nonzero drive size (256, 1024 or 2048 MiB) selects a different disk mounted at /mnt/drive. Zero disconnects it. Drive files live in cache/drives/home-SIZE.raw and are shared by profiles connecting to this server. Keep a private copy with the VM stopped before clearing cache. Reset and export exclude drives.
+- Each nonzero drive size (256, 1024, 2048 or 4096 MiB) selects a different disk mounted at /mnt/drive. Zero disconnects it. Drive files live in cache/drives/home-SIZE.raw and are shared by profiles connecting to this server. Keep a private copy with the VM stopped before clearing cache. Reset and export exclude drives.
 - A static preview and the server use different browser storage. Transfer a workspace with Settings export and restore. Restore disconnects the drive and disables guest internet.
+
+## Choose a project
+
+- **Academy → Project paths → Data science** offers 12 original Python labs. Start with a median prediction, handle missing data, split before preprocessing, evaluate alerts, fit a trend and finish with an error report. Edit a file, save, then choose **Check in Linux**. Passing unlocks one solution. **Me → About me → Data science** links the Python foundation to this path.
+- **Web development** has ten small sites, each with ten days of hands-on practice. Mark your own review steps and run the separate structure check. The check inspects selected HTML elements, nesting and the absence of scripts. You judge layout and usability. Use **Editor → Live HTML preview** for phone and desktop widths.
+- **DataLab** previews local CSVs, shows numeric summaries and charts a selected column. Close it to discard the preview. **Flashcards** schedules recall after one minute or progressively longer intervals from one to sixty days. **Documents** saves rich text and exports standalone HTML. **Notes** supports search, pinning, Markdown preview and download.
+- Windows **Browser** supports Google, DuckDuckGo, Wikipedia and YouTube searches. Click a search provider on the start page or enter an HTTPS address. The last selection also applies to the address bar. Use **Full screen** or F11 and exit with Esc. DataCamp and Master.dev are external websites with their own access requirements.
+- **Me → Trends** compares study and other active time. Select a day to see top sites and apps. Export the week as private JSON. **Sites** lets you count a hostname toward study time and set a daily limit. Tracking, limits and focus stay inside Orbit.
 
 ## Study workflow
 
@@ -97,7 +113,7 @@ The model step is optional for Linux. It downloads approximately 491 MB. If the 
 - **Settings** groups appearance, keyboard, machine resources and storage. Click a preview to change the theme or wallpaper. Try Tide with Aurora, Rose with Sunrise, or the original Bloom, Lagoon and Ember artwork. On the private server, Local AI shows model availability, schedules and queued work.
 
 - Open **Files** and use Import for multiple files or Import folder for a project. Review files first. Hidden paths, common key files and dependency folders are skipped, and existing files are protected. Only import trusted code. Open a .py or .sh file in Editor, save and run. Use Terminal for interactive programs.
-- **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Saved-file runs and server tests time out after 20 seconds. The slower 32-bit guest allows 45 seconds for tests. Output is capped.
+- **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Saved-file runs time out after 20 seconds. Automated guest tests allow 45 seconds. Output is capped.
 - **Me** shows local foreground time, study categories, daily limits, tasks, seven days of activity and a text portfolio export. Choose study tools before starting a focus session. Player can be enabled for local lectures. Focus blocks Orbit link launches and the networked terminal. It cannot enforce restrictions in other tabs or stop previously started Linux processes.
 - In **Me**, choose **Carry unfinished tasks** to copy incomplete tasks from earlier days into today. Completed tasks stay in history, and previously carried tasks are not copied twice.
 - **Web edition Browser** opens HTTPS pages in tabs, searches Academy and Wikipedia, saves favorites and sends video links to Player. Back and Forward follow addresses entered in Orbit. A site can forbid embedding, require authentication or navigate within its own frame. Use **Open in new tab** in those cases. A new tab uses your regular browser. Submitting a search term sends it to Wikipedia. Web and YouTube search buttons open the respective sites.
@@ -110,7 +126,7 @@ The model step is optional for Linux. It downloads approximately 491 MB. If the 
 
 If Linux disconnects, open Terminal. Close competing Orbit sessions, check the service and choose Retry Linux. A retry reloads the last saved workspace. Commands and in-memory changes from the previous session are lost. Copy any unsaved text before retrying.
 
-Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds while the guest connection is free. The bridge transfers changed files in chunks. A storage meter appears in Settings. Use **Settings → Save now** before closing. Regular files share a 4 MiB default limit, configurable to 1, 4, 8 or 16 MiB. Keep exercises small because serial transfers can time out. If over quota, remove large files in Terminal and save again. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Use one tab and the same host and port. A second tab on the same origin is blocked in browsers with Web Locks. Virtual drive backups and scheduled prompts are independent of browser Export.
+Files in /home/student persist in IndexedDB on this browser profile and origin. Changes are sampled every four seconds while the guest connection is free. The bridge transfers changed files in chunks. A storage meter appears in Settings. Use **Settings → Save now** before closing. New local profiles start with 16 MiB of synced Home, web profiles with 4 MiB. Returning profiles retain their settings. Choose 1, 4, 8 or 16 MiB. For larger storage, attach a virtual drive in System and use **Files → Archive**. Open the drive in Files to copy an item back. Archive copies files, it does not delete originals. Keep exercises small because serial transfers can time out. If over quota, remove large files in Terminal and save again. Unsaved edits, links, empty directories, /tmp, processes and package changes do not survive reboot. Preferences, installed apps and passed days use localStorage. Use one tab and the same host and port. A second tab on the same origin is blocked in browsers with Web Locks. Virtual drive backups and scheduled prompts are independent of browser Export.
 
 Export makes a plaintext JSON backup including notes, activity records, tasks, preferences and home files. Treat it as private. Restore and Reset replace the current workspace and reboot. Only restore your own trusted backups. Run code you understand, since lesson tests run as the same Linux user as your files.
 
@@ -118,6 +134,7 @@ Export makes a plaintext JSON backup including notes, activity records, tasks, p
 
 The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256, guest/server.sha256 and guest/graphics.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
 
+- Run `npm run verify:storage` and `npm run verify:labs` for isolated drive and project checks. Run `npm run verify:tools` and `npm run verify:studios` with a running local server and no other VM in use.
 - After building, run `npm run verify:native` for the Windows host and live website tests. It builds an isolated test executable and uses a temporary server. Run `npm run verify:study` to test the guide, portfolio checks and custom apps in a separate guest. Run `npm run verify:desktop` for an isolated preview covering installability, the Store, split view, screen time, recovery, desktop apps, browsers and live web playback. Run `npm run verify:server` separately against an idle local server with the model installed. It exercises the assistant, Linux apps, Nano editing, installations, upgrades, files and course tests. These checks require network access and the browser engines described below. They use temporary browser profiles. Close your own VM before the server suite.
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
 - Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
@@ -129,7 +146,7 @@ The first build downloads pinned Alpine packages, kernel and firmware. Checksums
 
 ## Limits and licenses
 
-Both guests have a real terminal. The server includes three offline X11 apps and can launch compatible Alpine programs. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses an independently installed [QEMU](https://www.qemu.org/).
+Both guests have a real terminal. The server includes three offline X11 apps and can launch compatible Alpine programs. Arbitrary native GUI installers, Windows applications and GPU workloads are unsupported. The browser guest is 32-bit only. Desktop apps run in the host browser. The server uses [QEMU](https://www.qemu.org/).
 
 [v86](https://github.com/copy/v86) uses the [BSD two-clause license](https://github.com/copy/v86/blob/master/LICENSE). Its notice is copied into dist/vm/v86-license.txt. The Alpine guest, Linux kernel, BusyBox, Python, SeaBIOS and VGA BIOS have their own licenses. Upstream sources include [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports), [Linux](https://kernel.org/) and [v86 firmware](https://github.com/copy/v86/tree/3d290f2/bios). Generated images are excluded from Git. Review corresponding source and notice obligations before redistributing builds.
 

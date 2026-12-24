@@ -4,7 +4,9 @@
 
 The Windows shortcut opens a separate app with a private workspace profile. Browser opens standard HTTPS sites directly. It routes user-initiated popup links to additional Orbit tabs. Player’s **Watch in Browser** opens the full YouTube page. Paste a YouTube URL in Browser to go directly to that video. Ctrl+L focuses the address bar, Ctrl+T adds a tab and Ctrl+W closes one. Bookmark saves the active address. Open Favorites to return to saved sites.
 
-Click Nori, press **Alt+O**, use **Ask Orbit** in Browser or open Assistant from the dock. Type a command and press Enter when **Run action** appears. You can also describe a goal and click **Plan with local AI**. Orbit offers a single proposed operation to review. Run it or dismiss it. Language models can make mistakes. The available actions are limited to Orbit websites, tabs, playback, tasks, windows and local tools. Commands do not grant control over other Windows programs.
+Use F11 to expand Browser and Esc to leave full screen. The desktop edition opens search result pages inside Orbit.
+
+Click Nora, press **Alt+O**, use **Ask Orbit** in Browser or open Assistant from the dock. Type a command and press Enter when **Run action** appears. You can also describe a goal and click **Plan with local AI**. Orbit offers a single proposed operation to review. Run it or dismiss it. Language models can make mistakes. The available actions are limited to Orbit websites, tabs, playback, tasks, windows and local tools. Commands do not grant control over other Windows programs.
 
 | Goal | Examples to type |
 | --- | --- |
@@ -23,7 +25,7 @@ For an update, close Orbit, update the source and run `npm ci` and `npm run desk
 
 ## Your apps and study time
 
-- **Store → Add app** lets you pin up to 32 personal apps. Give a site a distinct name and enter a public HTTPS address. Launcher and `Open <name>` in Nori send it to Browser. Website limits follow Browser. URLs are stored with your workspace, so avoid private links and access tokens.
+- **Store → Add app** lets you pin up to 32 personal apps. Give a site a distinct name and enter a public HTTPS address. Launcher and `Open <name>` in Nora send it to Browser. Set per-site limits in Me → Sites. They depend on local tracking. URLs are stored with your workspace, so avoid private links and access tokens.
 - **Editor → Add as app** opens the same picker with your saved file selected. Python and shell programs open in a window with **View source** and **Run in Linux**. Only run trusted code. Programs can edit your Linux files. Use Terminal for keyboard input. The app runner allows 20 seconds and displays up to 4,000 output bytes. HTML opens in a sandbox with inline CSS, no scripting and no external assets. Save your changes and select Refresh page.
 - Remove a shortcut in **Store → My apps**. If you rename its Linux file, remove the shortcut and add the new file. Shortcuts and goals are included in workspace backups.
 - **My day** counts active foreground time in Orbit. Select Study or Other for an app. To count specific study sites, leave Browser in Other and select **Count as study** under Website activity. Every page on the chosen hostname counts. This is a time estimate and cannot measure attention or distinguish educational videos automatically. Website time from earlier versions may lack Browser-specific measurements.
@@ -34,10 +36,10 @@ For an update, close Orbit, update the source and run `npm ci` and `npm run desk
 
 Use [the local server](http://127.0.0.1:4180/). Select Server with 1024 MiB or more. The browser-only preview has no X display.
 
-1. Wait for Linux online. Open Display and choose XTerm, XClock or XCalc. All three ship in the server image. Rebuild older installations with npm run build:server while the VM is stopped.
+1. Choose Server and at least 1024 MiB in Settings → System. Save and reboot after changes. Wait for Linux online. Open Display and choose XTerm, XClock or XCalc. All three ship in the server image. Rebuild older installations with npm run build:server while the VM is stopped.
 2. Click inside the display to focus. Try `touch from-xterm` and open Files to see the result. Shift+Tab leaves the canvas. Closing or replacing the app ends it. Save first.
 3. For more programs enable Internet access under System and choose Save and reboot. This allows guest access to the internet and your LAN. Use trusted projects only.
-4. In Display search for xeyes, select Install and choose Open in X11. For terminal tools type an exact name such as tree, choose Install by name and run it from Terminal. Search returns up to 30 matches. Custom packages expose up to 60 commands in /usr/bin. Choose Run in XTerm for interactive text programs. Libraries may have no command.
+4. In Display search for xeyes, select Install and choose Open in X11. For terminal tools type an exact name such as tree, choose Install by name and run it from Terminal. Offline search shows up to 40 matches. Refresh the index with `npm run catalog` and restart the server. The signed package manager resolves current versions in Linux. Custom packages expose up to 60 commands in /usr/bin. Choose Run in XTerm for interactive text programs. Libraries may have no command.
 5. Close the app before uninstalling. Selected packages download again on networked boots. Forget removes a failed selection. A package may need additional services, memory, hardware or configuration. Use Settings → Linux Update to check the repositories and upgrade tracked packages in the current guest. A reboot returns to the pinned image. The kernel and manually bundled files require a new build.
 
 For a complete editing check, install nano from Store → Linux packages. Search nano in Launcher and choose XTerm. Click the canvas to type or paste up to 256 printable ASCII characters into Text for Linux and click Type text. Use Ctrl+O to save, enter a filename such as notes.txt and press Enter. Ctrl+X exits Nano. Confirm the file in Files. The command buttons send keys to the guest. Type text does not append Enter.

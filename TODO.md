@@ -15,12 +15,16 @@
 - [x] Launch Alpine commands from the launcher, save from Nano in XTerm and verify the file in Editor.
 - [x] Add a Windows launch command, web app shortcuts, server disconnect recovery and clean shutdown of the sign-in task.
 - [x] Install a Windows host, route HTTPS sites, user-requested popups and YouTube inside Orbit, and connect local browser and app controls.
-- [x] Add Nori, goal setup, shared lesson paths, a responsive portfolio exercise, selected study sites and custom website and Linux file shortcuts.
+- [x] Add Nora, goal setup, shared lesson paths, a responsive portfolio exercise, selected study sites and custom website and Linux file shortcuts.
+
+- [x] Add a replayable walkthrough, Windows setup script, searchable offline package index and measured RAM and storage options.
+- [x] Build a new browser start page, Windows full screen, Nora artwork, a graphical file manager, editor, writing tools and seven-day activity review.
+- [x] Add 12 data science labs, a 100-day web practice plan, Documents, Flashcards and DataLab.
 
 ## Scope and release gates
 
 - Windows shortcuts require an x64 checkout with local dependencies. There is no signed standalone installer or macOS or Linux desktop package. Some sign-ins, redirects, protected media and external protocols remain provider-dependent.
-- Investigate the intermittent pre-control QEMU exit under load. Offline diskless startup retries are bounded. Networked and persistent-disk sessions may need manual recovery.
+- Investigate the intermittent pre-control QEMU exit under load. Diskless startup retries are bounded. Persistent-disk sessions may need manual recovery.
 - Native website time estimates activity. Media controls target top-level players. The guide cannot distinguish study from distraction within the same domain.
 - In the web edition, embedding depends on each site and video owner. External tabs handle restricted pages, sign-ins and broader searches. Orbit cannot inspect navigation inside third-party frames. Domain totals estimate foreground time on addresses submitted through Orbit.
 - The web app still depends on the chosen origin. A browser installation does not bundle the local service or keep a Linux session alive after closing the tab.
@@ -30,4 +34,4 @@
 - X11 offers a single active app, basic input and a fixed framebuffer. Additional Alpine packages may require unsupported services or hardware. Internet access is needed to reinstall selections.
 - Interrupted transfers can resume within the running VM. New VMs start at the last committed browser snapshot. Disk checks cover headers and allocation, without filesystem repair.
 - The original path and imported MIT library have separate progress. The Redis and RPC labs cover teaching subsets. Full Redis compatibility, HTTP/2 and protobuf are outside these lessons. The twelve imported projects have local first-stage checks. Later stages use manual review. Private account materials and hosted graders are absent.
-- Before distributing VM images, collect corresponding source and remaining firmware notices. See [NOTICES.md](NOTICES.md). The source release contains no generated images or model weights.
+- Before distributing VM images, collect corresponding source and remaining firmware notices. See [NOTICES.md](NOTICES.md). The source release contains no generated VM images or model weights.

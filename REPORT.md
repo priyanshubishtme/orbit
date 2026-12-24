@@ -2,32 +2,37 @@
 
 [Orbit main](https://github.com/priyanshubishtme/orbit) contains the source and tests. Changes were pushed directly to the requested branch. No public site was deployed, no pull request was opened for this update and Typo was left unchanged.
 
-## Windows release verification
+## Current Windows release
 
-The Windows release was built locally and registered in Start and on the Desktop. I opened the release executable, clicked Nori, launched the live YouTube homepage and used Ask Orbit to arrange the browser and assistant side by side. Linux came online. The assistant read 1,024 MiB assigned, 969 MiB usable and 512 MiB available from the server guest at that moment. The app was left running. No account was signed in for these tests.
+The local install command ran with `--model`, verified the model and created the Desktop and Start shortcuts. The release was built again after the last code changes. I started it with `npm run desktop`. Both Orbit and QEMU were running and responsive. Automated website and AI checks used the separate test executable and disposable profiles.
 
-| Run | Observed result |
+| Area | Observed result |
 | --- | --- |
-| `npm run verify:native` | Passed with the Windows test host. Visited MDN and YouTube, observed playback advance, paused and resumed, muted, searched a page, changed tabs, followed popup and history navigation and verified focus closed background sites. The CPU model proposed Files and waited for review. |
-| `npm run verify:study` | Passed with an isolated server. Set a front-end goal, added a task, opened Day 71 and the HTTP project, checked failing and passing portfolio pages, switched to Python, paused tracking and opened a lesson with Notes. Added a web shortcut and three Linux files, rebooted, ran Python and shell programs, viewed sandboxed HTML and removed the shortcuts. |
-| `npm run verify:desktop` | Passed on rerun, including Chromium, Firefox and WebKit checks, live web media, optional apps, installability, focus, reset and restore, settings, appearance and the project gallery. The separate activity test also passed after adding domain study credit and duplicate-count prevention. |
-| `npm test` | Passed, including the 90 positive and 90 negative v86 lesson cases. |
-| Server components | Assistant actions, local answers, scheduling, files, graphical apps, Nano, package updates and workstation checks passed. The combined run timed out at library startup. All 12 introductory project checks then passed separately, as did all 90 positive and 90 negative QEMU cases and change-only sync. |
-| Release build and audit | Desktop and Start menu shortcuts were created. The web build warned about chunk size. npm audit reported zero known vulnerabilities at test time. |
+| Linux and storage | `verify:storage` passed. A 512 MiB guest wrote files on isolated 2 GiB and 4 GiB disks. A new guest read them after reboot, including a 4 GiB RAM guest on the larger disk. Linux reported 465 MiB usable at 512 MiB assigned and 3,923 MiB usable at 4 GiB. |
+| Browser and Nora | `verify:native` passed. Google returned the test search in a native tab. YouTube advanced, paused, resumed and muted. MDN, Master.dev in full screen and DataCamp opened. Tab controls, favorites, popup routing, activity, split view, RAM query and focus teardown passed. The CPU model proposed opening Files and waited for review. No account or paid-content flow was tested. |
+| Core lessons | `npm test` on v86 and `node linux-test.mjs` on QEMU each rejected 90 incorrect submissions and accepted 90 reference solutions. The QEMU test also verified incremental file sync. |
+| New project paths | `verify:labs` ran 12 data science problems and 10 web structure checks on 512 MiB Linux. All 22 starters failed and all 22 fixtures passed. The 100 daily web steps include design work and self-review. They are not 100 separately graded tests. |
+| Study and profile | `verify:study` passed, including goals, portfolio testing, custom sites and running saved Linux applications after restart. `verify:studios` checked a domain limit, a data science goal, editing, grading, progress and a web checklist. `verify:tools` checked the tour, weekly review, document formatting and export, cards, CSV statistics, sanitized Markdown and highlighted code. Both new UI suites passed again on the final build. |
+| Desktop | `verify:desktop` passed on rerun. Covered the browser engines, navigation, live media, keyboard, window controls, profile, 192 MiB restore, personal tracking, split view, installability, themes and 418 imported stage pages. The nine-app Store count and installed filters were rechecked after Documents landed. |
+| Linux software | Xcalc, Xclock and Xterm rendered. Store indexed 28,632 packages at build time. An Alpine update and the search, installation, launch and removal of Xeyes passed. Installed tree, curl, jq, Links, Nano and SQLite. A reboot restored tree and produced a version file. Nano saved text through XTerm and Editor read it back. |
+| Server | Ran the component tests across multiple passes. Commands, local generation, scheduled answers with the page closed, Wikipedia, folder import, unittest discovery, duplicate prevention and multi-chunk persistence passed. The twelve public CodeCrafters starters and their first-stage checks passed. Later stages remain self-reviewed. |
+| Setup | Built server images from an empty download folder, checked all 17 browser download hashes against upstream, verified and extracted the pinned QEMU package into a separate folder and ran its version command. The main install used this computer’s existing dependencies. A clean Windows installation was not tested. |
 
-**Failures and remaining uncertainty.** The web preview originally conflicted with another service and a media check timed out. The isolated preview suite passed in full. One native pause check timed out. After improving multi-player handling, the live playback check passed with an extra audio element present. QEMU occasionally exited before the control channel was ready. Eight standalone boots succeeded and the final native run recovered a real early reset automatically. The underlying intermittent exit remains unresolved. Use Terminal → Retry Linux if startup does not recover. The recovery test also checks that an established session or networked guest is not replayed.
+### Failures and retests
 
-These results combine multiple runs during development. The separately installed Windows version uses the same workspace code with its own profile. The native suite uses an isolated test executable. Compatibility with every third-party site, credential flow, DRM service, Alpine package or hardware configuration has not been established.
+The original combined server run timed out during Python test discovery under load. Guest tests now have a 45-second budget and the file suite passed. Nano initially saw a black framebuffer before X11 was ready. It now waits for visible content and the test waits for input delivery. A package test hit a startup timeout and a subsequent run found the server down. After restarting the local server, the installation and reboot test passed. A VP8 timing failure passed on a full desktop rerun. A blocked site initially closed Browser, so the web edition now rejects the navigation before changing history. The revised UI test passed.
+
+QEMU can occasionally exit early. Recovery is bounded, excludes mounted drives after connection and stops after input or control traffic. For a networked guest an ambiguous connection loss after opening requires manual recovery. The separate recovery test passed after this change. Use Terminal → Retry Linux when necessary. The production build warns about the size of the dynamically loaded course library. Local model loading reports a tokenizer warning and the model can give incorrect answers.
 
 ## Run locally
 
-- [Server edition](http://127.0.0.1:4180/) uses QEMU with a 1 GiB default. Choose 1024, 1536 or 2048 MiB. Display includes three offline X11 programs. Enable Internet access and reboot to install other packages.
+- [Server edition](http://127.0.0.1:4180/) uses QEMU with a 1 GiB default. Choose 512, 1024, 1536, 2048 or 4096 MiB. At 1 GiB and above Display includes three offline X11 programs. Enable Internet access and reboot to install other packages.
 - [Browser preview](http://localhost:4173/) uses v86 with a 256 MiB default. Choose 192, 256, 384 or 512 MiB. This runtime supports the shell and lessons without guest internet.
-- Both guests use a browser home limit of 1, 4, 8 or 16 MiB. The server can attach a separate 256 MiB, 1 GiB or 2 GiB persistent disk. The host needs additional memory for Node, the browser, emulation and the local AI model. The model file is about 491 MB. Peak host RAM was not measured.
+- Both guests use a browser home limit of 1, 4, 8 or 16 MiB. The server can attach a separate 256 MiB, 1 GiB, 2 GiB or 4 GiB persistent disk. The host needs additional memory for Node, the browser, emulation and the local AI model. The model file is about 491 MB. Peak host RAM was not measured.
 
 See [setup](README.md) and the [operations guide](RUNBOOK.md) for installation, recovery and disabling startup.
 
-## Tests on the development computer
+## Earlier tests on the development computer
 
 ### Integrated desktop verification
 
