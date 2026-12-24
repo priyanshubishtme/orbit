@@ -1,0 +1,141 @@
+using System;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+sealed partial class Orbit
+{
+    LayoutInfo layout = new LayoutInfo();
+    public class Rect { public int x {get;set;} public int y {get;set;} public int w {get;set;} public int h {get;set;} }
+    public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public Rect[] holes {get;set;} }
+
+    void Arrange()
+    {
+        foreach (var item in tabs)
+        {
+            var view = item.Value;
+            if (item.Key != layout.id || layout.w < 10 || layout.h < 10)
+            {
+                view.Visible = false;
+                continue;
+            }
+            var area = Rectangle.Intersect(ClientRectangle, new Rectangle(layout.x,layout.y,layout.w,layout.h));
+            if (area.IsEmpty) { view.Visible = false; continue; }
+            view.Bounds = area;
+            var region = new Region(view.ClientRectangle);
+            if (layout.holes != null)
+                foreach (var r in layout.holes)
+                    region.Exclude(new Rectangle(r.x-area.X,r.y-area.Y,r.w,r.h));
+            var old = view.Region;
+            view.Region = region;
+            if (old != null) old.Dispose();
+            view.Visible = true;
+            view.BringToFront();
+        }
+    }
+
+    async Task<WebView2> CreateTab(int id)
+    {
+        if (tabs.Count >= 24) throw new Exception("Close a tab before opening more sites.");
+        var view = new WebView2 { Visible = false, AllowExternalDrop = false };
+        tabs.Add(id, view);
+        Controls.Add(view);
+        try
+        {
+            await view.EnsureCoreWebView2Async(sites);
+            if (view.IsDisposed) return null;
+            var core = view.CoreWebView2;
+            core.Settings.IsWebMessageEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.IsStatusBarEnabled = true;
+            core.NavigationStarting += (s,e) => {
+                if (!Website(e.Uri))
+                {
+                    e.Cancel = true;
+                    Post(new { op = "error", reason = "Use an HTTPS website address." });
+                }
+                else Post(new { op = "loading", id });
+            };
+            core.NavigationCompleted += (s,e) => {
+                State(id, view);
+                if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled)
+                    Post(new {op="error",reason = "Website unavailable · " + e.WebErrorStatus});
+            };
+            core.HistoryChanged += (s,e) => State(id,view);
+            core.SourceChanged += (s,e) => State(id,view);
+            core.DocumentTitleChanged += (s,e) => State(id,view);
+            core.NewWindowRequested += (s,e) => {
+                e.Handled = true;
+                if (e.IsUserInitiated) OpenInside(e.Uri);
+            };
+            core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
+            core.WindowCloseRequested += (s,e) => Post(new {op="closed",id});
+            core.ContainsFullScreenElementChanged += (s,e) => Post(new {op="theater",id,active=core.ContainsFullScreenElement});
+            view.Enter += (s,e) => Post(new {op="focus",id});
+            view.KeyDown += (s,e) => {
+                if (!e.Control || (e.KeyCode != Keys.L && e.KeyCode != Keys.W && e.KeyCode != Keys.T)) return;
+                e.Handled = true;
+                shell.Focus();
+                Post(new {op="shortcut", key=e.KeyCode.ToString()});
+            };
+            Arrange();
+            return view;
+        }
+        catch { tabs.Remove(id); view.Dispose(); throw; }
+    }
+
+    void State(int id, WebView2 view)
+    {
+        if (view.IsDisposed) return;
+        var core = view.CoreWebView2;
+        if (!Website(core.Source)) return;
+        var title = core.DocumentTitle ?? "";
+        Post(new { op="state",id,url=core.Source,title=title.Substring(0,Math.Min(title.Length,180)),
+            back=core.CanGoBack,forward=core.CanGoForward,muted=core.IsMuted });
+    }
+
+    async void Receive(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (e.Source != Home || shell.CoreWebView2.Source != Home || closing) return;
+        try
+        {
+            var msg = json.Deserialize<LayoutInfo>(e.WebMessageAsJson);
+            if (saved != null && (msg.op == "saved" || msg.op == "failed"))
+            { saved.TrySetResult(msg.op == "saved"); return; }
+            if (msg.op == "layout") { layout = msg; Arrange(); return; }
+            if (msg.id < 1) return;
+            WebView2 view;
+            if (!tabs.TryGetValue(msg.id, out view) && msg.op == "navigate" && Website(msg.url))
+                view = await CreateTab(msg.id);
+            if (view == null || view.IsDisposed) return;
+            if (msg.op == "close") { tabs.Remove(msg.id); view.Dispose(); return; }
+            var core = view.CoreWebView2;
+            if (core == null) return;
+            switch (msg.op)
+            {
+                case "navigate":
+                    if (Website(msg.url)) core.Navigate(msg.url);
+                    else throw new Exception("Use an HTTPS website address.");
+                    break;
+                case "back": if (core.CanGoBack) core.GoBack(); break;
+                case "forward": if (core.CanGoForward) core.GoForward(); break;
+                case "reload": core.Reload(); break;
+                case "stop": core.Stop(); State(msg.id,view); break;
+                case "mute": case "unmute": core.IsMuted = msg.op == "mute"; State(msg.id,view); break;
+                case "up": case "down":
+                    await core.ExecuteScriptAsync(msg.op=="up" ? "scrollBy(0,-innerHeight*.8)" : "scrollBy(0,innerHeight*.8)");
+                    break;
+                case "pause": case "play":
+                    string result = await core.ExecuteScriptAsync(msg.op=="pause" ?
+                        "(()=>{const v=document.querySelector('video,audio');if(!v)return false;v.pause();return true})()" :
+                        "(()=>{const v=document.querySelector('video,audio');if(!v)return false;v.play();return true})()");
+                    if (result != "true") Post(new {op="error",reason="No media found on this page."});
+                    break;
+            }
+        }
+        catch (Exception ex) { if (!closing) Post(new {op="error", reason=ex.Message}); }
+    }
+}

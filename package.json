@@ -7,6 +7,8 @@
     "verify:desktop": "node install-test.mjs && node workspace-test.mjs && node activity-test.mjs && node recovery-test.mjs && node smoke.mjs && node desktop-test.mjs && node settings-test.mjs && node appearance-test.mjs && node catalog-test.mjs && node browser-test.mjs && node web-test.mjs",
     "verify:server": "node actions-test.mjs && node local-test.mjs && node schedule-test.mjs && node server-test.mjs && node gui-test.mjs && node nano-test.mjs && node packages-test.mjs && node workbench-test.mjs && node library-test.mjs && node linux-test.mjs",
     "build": "python guest/image.py public/vm && vite build",
+    "desktop:build": "vite build && powershell.exe -NoProfile -NonInteractive -File native/build.ps1",
+    "desktop": "node native/start.mjs",
     "dev": "vite",
     "preview": "vite preview",
     "smoke": "node smoke.mjs",
