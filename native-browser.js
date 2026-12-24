@@ -367,7 +367,11 @@ export function nativeBrowser(
   // WebView2 controls have their own native window. Clip areas obscured by
   // floating apps, search, and desktop notifications, including during drag.
   function arrange() {
-    const shown = active?.url && !host.hidden && host.isConnected;
+    const shown =
+      active?.url &&
+      !host.hidden &&
+      host.isConnected &&
+      !document.querySelector("dialog[open]");
     const holes = [];
     if (shown) {
       for (const w of windows.values())
@@ -399,7 +403,7 @@ export function nativeBrowser(
   const changes = new MutationObserver((records) => {
     if (
       records.some(({ target }) =>
-        target.matches("main,.window,aside,#toast,#dock-tip"),
+        target.matches("body,dialog,main,.window,aside,#toast,#dock-tip"),
       )
     )
       schedule();
@@ -408,7 +412,7 @@ export function nativeBrowser(
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["class", "hidden", "style", "data-snap"],
+    attributeFilter: ["class", "hidden", "style", "open", "data-snap"],
   });
   window.addEventListener("resize", schedule, { signal });
   document.addEventListener("animationend", schedule, { signal });

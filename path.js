@@ -290,7 +290,7 @@ export function roadmap(p, tools) {
       () => go(n),
     );
   if (course === "http-server") portfolio(panel, tools);
-  el(panel, "h3", "A session with Nori");
+  el(panel, "h3", "A session with Nora");
   const [title, id, author] = videos[video];
   el(
     panel,

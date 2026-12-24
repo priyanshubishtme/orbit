@@ -1,13 +1,8 @@
 .nori { display:inline-block; width:92px; flex:none; filter:drop-shadow(0 7px 9px #08122d44) }
-.nori svg { width:100%; height:auto; display:block; overflow:visible }
-.nori g,.nori .arm { transform-box:fill-box; transform-origin:center }
-.nori .arm { transform-origin:bottom left }
-@media(prefers-reduced-motion:no-preference) {
- .nori .float { animation:drift 4s ease-in-out infinite }
- .nori .eyes { animation:blink 5.8s linear infinite }
- .summon:hover .helmet { transform:rotate(-8deg) }
- .summon:hover .arm,.nori-welcome .arm { animation:wave .45s ease-in-out 4 alternate }
- #Assistant:has(.panel .primary:disabled) .helmet { animation:think .8s ease infinite alternate }
+@media(prefers-reduced-motion:no-preference){
+ .summon .nori{animation:drift 4s ease-in-out infinite;transition:scale .25s}
+ .summon:hover .nori{scale:1.14}
+ #Assistant:has(.panel .primary:disabled) .nori{ animation:think .8s ease infinite alternate }
  #Assistant { animation:arrive .28s cubic-bezier(.2,.8,.24,1.05);transform-origin:bottom right }
 }
 @keyframes drift { 50% { transform:translateY(-5px) rotate(-3deg) } }
@@ -32,10 +27,10 @@
 }
 #Assistant .panel {padding:16px}
 #Assistant .panel .nori-welcome {
- display:flex;align-items:center;background:radial-gradient(ellipse at 20% 0,#3c5184,transparent 90%),#161f40;
+ display:flex;align-items:center;background:radial-gradient(ellipse at 20% 0,#824c32,transparent 90%),#1a2038;
  color:#fff;border-radius:18px;padding:12px;gap:12px;font-size:.92rem;overflow-wrap:anywhere
 }
-.nori-welcome small{color:#aaf9ed;letter-spacing:.1em;font-size:.72rem}
+.nori-welcome small{color:#ffd492;letter-spacing:.1em;font-size:.72rem}
 #Assistant .nori-welcome h1{margin:1px 0;font-size:1.55rem;color:#fff6df}
 .nori-choices {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
 #Assistant .nori-choices button{margin:0;background:var(--shade);font-size:.91rem;padding:10px 12px}
@@ -57,3 +52,17 @@
  .nori-welcome .nori{width:56px}
  #Assistant .nori-choices button{font-size:.84rem;padding:8px;gap:4px}
 }
+.tour{border:0;border-radius:26px;color:var(--fg);background:var(--bg);width:min(480px,95vw);padding:0;box-shadow:0 24px 96px #0b122856}
+.tour::backdrop{background:#0c142f89;backdrop-filter:blur(8px)}
+.tour-hero{height:min(25vh,190px);display:flex;justify-content:center;position:relative;background:radial-gradient(ellipse at center bottom,#ffcc77,#e6935b 50%,#d07248 51%,#904e45);overflow:hidden}
+.tour-hero img{height:122%;padding-top:12px}
+.tour-hero button{position:absolute;right:12px;top:12px;border-radius:24px;font-size:.78rem}
+.tour section{padding:26px}
+.tour h1{margin:8px 0;font-size:1.7rem;letter-spacing:-.04em}
+.tour p{line-height:1.55;min-height:7em}
+.tour .row{justify-content:space-between}
+#status{cursor:pointer}
+#status:hover{text-decoration:underline}
+.summon[hidden],.clock[hidden]{display:none}
+.preference{padding:6px 0;justify-content:space-between}
+.preference input{flex:none;width:18px;height:18px;accent-color:var(--green)}

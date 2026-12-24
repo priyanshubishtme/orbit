@@ -61,6 +61,7 @@ import { tracks, lessons, reading } from "./courses.js";
 import { background, looks } from "./appearance.js";
 import { appIcon } from "./art.js";
 import "./workstation.css";
+import { tour } from "./tour.js";
 import { companion } from "./companion.js";
 const $ = (s) => document.querySelector(s);
 const hostServer =
@@ -164,6 +165,7 @@ function paint() {
 paint();
 function tick() {
   $("time").textContent = new Date().toLocaleString([], {
+    hour12: !!state.twelve,
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -261,6 +263,21 @@ const linux = linuxApps(tools);
 const me = personal(tools);
 const studyApps = study(tools, me);
 if (hostServer) companion(tools, me);
+function refreshDesk() {
+  const mascot = document.querySelector(".summon");
+  if (mascot) mascot.hidden = !!state.quiet;
+  document.querySelector(".clock").hidden = !!state.hideClock;
+}
+refreshDesk();
+const walkthrough = tour(tools);
+const chip = $("#status");
+chip.title = "View Linux resources";
+chip.role = "button";
+chip.tabIndex = 0;
+chip.onclick = () => launch("Settings")?.system();
+chip.onkeydown = (e) => {
+  if (["Enter", " "].includes(e.key)) chip.click();
+};
 if (window.orbitDesktop)
   desktopBridge({ ...tools, me, save, online: () => online });
 let z = 1,
@@ -1136,7 +1153,27 @@ function settings(panel) {
         ]
       : []),
   ]) {
-    if (key === "sound") section("Sound & keys");
+    if (key === "sound") {
+      section("Sound & keys");
+      btn(p, "Take the Orbit tour", walkthrough, BookOpen);
+      for (const [key, label] of [
+        ["twelve", "Use a 12-hour clock"],
+        ["hideClock", "Hide desktop clock"],
+        ["quiet", "Hide Nora on desktop"],
+      ]) {
+        if (key === "quiet" && !hostServer) continue;
+        const row = el(p, "label", label, "row preference");
+        const check = el(row, "input");
+        check.type = "checkbox";
+        check.checked = !!state[key];
+        check.onchange = () => {
+          state[key] = check.checked;
+          persist();
+          tick();
+          refreshDesk();
+        };
+      }
+    }
     if (key === "ram") {
       section("System");
       monitor(p, tools);
