@@ -242,6 +242,20 @@ try {
   );
   await dataCamp.locator("body").waitFor();
   console.log("DataCamp navigation", await dataCamp.title());
+  await root.getByText("Read later", { exact: true }).click();
+  await root.getByTitle("New tab").click();
+  const shelf = root.locator(".reading-shelf");
+  await shelf
+    .getByText(/datacamp\.com/i)
+    .first()
+    .waitFor();
+  await shelf.getByTitle("Mark read", { exact: true }).click();
+  await shelf.getByText("0 left", { exact: true }).waitFor();
+  await shelf.getByTitle("Mark unread", { exact: true }).click();
+  await shelf.getByText("1 left", { exact: true }).waitFor();
+  await shelf.getByTitle("Remove from reading list").click();
+  await shelf.getByText(/Choose Read later/).waitFor();
+  console.log("Native reading list, progress and removal passed");
   await app("Launcher");
   await p.fill("aside input", "youtube");
   await p.press("aside input", "Enter");

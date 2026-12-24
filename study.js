@@ -88,6 +88,7 @@ export function study(
   }
   function Browser(p) {
     (window.orbitDesktop ? nativeBrowser : browser)(p, {
+      state,
       focus,
       snap,
       windows,

@@ -21,6 +21,11 @@ import {
   ChartColumn,
   Layers,
   Hammer,
+  BookmarkPlus,
+  Library,
+  CheckCheck,
+  Trash2,
+  createElement,
 } from "lucide";
 import { destination } from "./browser.js";
 
@@ -64,6 +69,7 @@ export function nativeBrowser(
   {
     el,
     btn,
+    state,
     launch,
     notice,
     me,
@@ -144,18 +150,37 @@ export function nativeBrowser(
       panel.querySelector("form input")?.focus();
     },
     Sparkles,
-    Maximize,
-    Minimize,
-    CodeXml,
-    ChartColumn,
-    Layers,
-    Hammer,
   );
   const mute = btn(
     actions,
     "Mute",
     () => control(active.muted ? "unmute" : "mute"),
     Volume2,
+  );
+  const saveForLater = btn(
+    actions,
+    "Read later",
+    () => {
+      if (!active.url) throw Error("Open a page first.");
+      const target = readingUrl(active.url);
+      const entry = reading().find((r) => r.url === target);
+      if (entry) entry.done = false;
+      else {
+        if (reading().length >= 32)
+          throw Error(
+            "Remove a saved page first. Your reading list holds 32 links.",
+          );
+        reading().unshift({
+          url: target,
+          title: (active.title || site()).slice(0, 120),
+          done: false,
+        });
+      }
+      persist();
+      drawReading();
+      notice("Saved to the reading list on Browser Home.");
+    },
+    BookmarkPlus,
   );
   const expand = btn(actions, "Full screen", () => immersive(true), Maximize);
   expand.title = "Full screen · F11";
@@ -240,6 +265,82 @@ export function nativeBrowser(
     ["Master.dev", "https://master.dev/", Layers],
   ])
     btn(quick, name, () => navigate(url), shape);
+  // Save only pages explicitly selected by the student. Never record a session or form state.
+  function readingUrl(url) {
+    const u = new URL(url);
+    if (!destination(u.href).url) throw Error("Choose an HTTPS page.");
+    const video =
+      ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(
+        u.hostname,
+      ) && u.pathname === "/watch"
+        ? u.searchParams.get("v")
+        : null;
+    u.hash = u.search = "";
+    if (video && /^[a-zA-Z0-9_-]{11}$/.test(video))
+      u.searchParams.set("v", video);
+    return u.href;
+  }
+  state.readingList = (
+    Array.isArray(state.readingList) ? state.readingList : []
+  )
+    .filter((entry) => {
+      try {
+        return (
+          typeof entry?.title === "string" &&
+          readingUrl(entry.url) === entry.url
+        );
+      } catch {
+        return false;
+      }
+    })
+    .slice(0, 32);
+  const reading = () => state.readingList;
+  const shelf = el(home, "section", null, "reading-shelf");
+  function drawReading() {
+    shelf.replaceChildren();
+    const line = el(shelf, "div", null, "row");
+    const count = reading().filter((r) => !r.done).length;
+    const h = el(line, "h2", "Reading list");
+    h.prepend(createElement(Library));
+    el(line, "small", count + " left");
+    if (!reading().length) {
+      el(
+        shelf,
+        "small",
+        "Choose Read later on a page, then close its tab to free memory. Links stay here without search parameters, except YouTube video IDs.",
+      );
+      return;
+    }
+    for (const entry of reading()) {
+      const row = el(shelf, "div", null, "row reading-row");
+      const read = btn(row, entry.title, () => navigate(entry.url), BookOpen);
+      read.title = entry.url;
+      el(read, "small", new URL(entry.url).hostname);
+      const done = icon(
+        row,
+        entry.done ? "Mark unread" : "Mark read",
+        () => {
+          entry.done = !entry.done;
+          persist();
+          drawReading();
+        },
+        CheckCheck,
+      );
+      done.setAttribute("aria-pressed", String(!!entry.done));
+      row.classList.toggle("finished", !!entry.done);
+      icon(
+        row,
+        "Remove from reading list",
+        () => {
+          reading().splice(reading().indexOf(entry), 1);
+          persist();
+          drawReading();
+        },
+        Trash2,
+      );
+    }
+  }
+  drawReading();
   const favorites = el(home, "div", null, "web-saved");
   function refresh() {
     favorites.replaceChildren();
@@ -276,7 +377,11 @@ export function nativeBrowser(
     if (document.activeElement !== address) address.value = active.url;
     back.disabled = !active.back;
     forward.disabled = !active.forward;
-    reload.disabled = mark.disabled = mute.disabled = !active.url;
+    saveForLater.disabled =
+      reload.disabled =
+      mark.disabled =
+      mute.disabled =
+        !active.url;
     mute.lastChild.textContent = active.muted ? "Unmute" : "Mute";
     home.hidden = !!active.url;
     tabs
