@@ -1,3 +1,4 @@
+import { introduce } from "./companion.js";
 import { proposalUI } from "./control-actions.js";
 import { nativeBrowser } from "./native-browser.js";
 import { command } from "./commands.js";
@@ -170,13 +171,16 @@ export function study(
     });
   }
   function Assistant(p) {
-    el(p, "small", "ORBIT ASSISTANT  /  LOCAL");
-    el(p, "h1", "What are you working on?");
-    el(
-      p,
-      "p",
-      "Local answers run on this computer. Web searches, Wikipedia and drafts send the text you enter to the selected site.",
-    );
+    introduce(p, { el, btn, launch, state, windows }, me);
+    const history = el(p, "div", null, "chat-turns");
+    history.setAttribute("aria-label", "Recent messages in this window");
+    const remember = (prompt, reply) => {
+      if (!p.isConnected) return;
+      el(history, "span", prompt, "mine");
+      if (reply) el(history, "span", reply);
+      while (history.children.length > 10) history.firstElementChild.remove();
+      history.scrollTop = history.scrollHeight;
+    };
     const form = el(p, "form", null, "row");
     const q = el(form, "input");
     q.placeholder = "Ask a question or type an action…";
@@ -191,7 +195,10 @@ export function study(
     form.append(action);
     const answer = el(p, "div", null, "action-result");
     answer.role = "status";
-    const shortcuts = el(p, "div", null, "row assistant-ideas");
+    const extras = el(p, "details", null, "nori-tools");
+    extras.open = !window.orbitDesktop;
+    el(extras, "summary", "More commands, search and notes");
+    const shortcuts = el(extras, "div", null, "row assistant-ideas");
     for (const example of [
       "Daily brief",
       "My tasks",
@@ -242,7 +249,13 @@ export function study(
       answer.textContent = "";
     };
     const result = el(p, "div");
-    const controls = el(p, "div", null, "row");
+    p.append(extras);
+    el(
+      extras,
+      "p",
+      "External searches, Wikipedia and drafts send your text to the selected site. Local answers stay on this computer.",
+    );
+    const controls = el(extras, "div", null, "row");
     const value = () => {
       if (!q.value.trim()) throw Error("Enter a topic or task");
       return q.value.trim();
@@ -254,8 +267,9 @@ export function study(
       notice("Added to My day");
     });
     btn(controls, "Save note", () => note(value(), ""));
-    reader(p, controls, q);
-    if (hostServer) tutor(p, { el, btn, notice, form, response }, value, note);
+    reader(extras, controls, q);
+    if (hostServer)
+      tutor(p, { el, btn, notice, form, response, remember }, value, note);
     form.onsubmit = async (e) => {
       e.preventDefault();
       try {
@@ -268,8 +282,15 @@ export function study(
         }
         response.hidden = true;
         action.disabled = true;
+        const prompt = q.value;
         const reply = await run();
+        remember(prompt);
         if (typeof reply === "string") answer.textContent = reply;
+        if (
+          q.value === prompt &&
+          windows.get("Assistant")?.classList.contains("active")
+        )
+          q.select();
       } catch (error) {
         answer.textContent = error.message;
       } finally {

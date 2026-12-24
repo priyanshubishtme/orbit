@@ -58,6 +58,7 @@ import { tracks, lessons, reading } from "./courses.js";
 import { background, looks } from "./appearance.js";
 import { appIcon } from "./art.js";
 import "./workstation.css";
+import { companion } from "./companion.js";
 const $ = (s) => document.querySelector(s);
 const hostServer =
   location.hostname === "127.0.0.1" &&
@@ -220,6 +221,7 @@ const tools = {
 const linux = linuxApps(tools);
 const me = personal(tools);
 const studyApps = study(tools, me);
+if (hostServer) companion(tools, me);
 if (window.orbitDesktop)
   desktopBridge({ ...tools, me, save, online: () => online });
 let z = 1,
@@ -230,6 +232,7 @@ function focus(w) {
   w.hidden = false;
   w.classList.add("active");
   w.style.zIndex = ++z;
+  if (w.id === "Assistant") w.panel?.refreshGuide?.();
   if (w.id === "Terminal" && term.element) term.focus();
   dock();
 }

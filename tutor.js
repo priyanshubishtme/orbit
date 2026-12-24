@@ -1,11 +1,11 @@
 export async function tutor(
   p,
-  { el, btn, notice, form, response },
+  { el, btn, notice, form, response, remember },
   value,
   note,
 ) {
   const pane = el(p, "details", null, "reading");
-  pane.open = true;
+  pane.open = !window.orbitDesktop;
   el(pane, "summary", "Local AI · scheduled study");
   const status = el(pane, "small", "Connecting to Orbit server…");
   const api = async (action, args = {}) => {
@@ -39,6 +39,8 @@ export async function tutor(
       "Generate locally",
       async () => {
         const prompt = value();
+        if (currentPrompt && !saveReply.hidden)
+          remember(currentPrompt, answer.textContent);
         currentPrompt = prompt;
         response.hidden = false;
         saveReply.hidden = true;
@@ -46,6 +48,7 @@ export async function tutor(
         answer.textContent = "Thinking on this computer…";
         try {
           answer.textContent = (await api("ask", { prompt })).answer;
+          response.scrollIntoView({ block: "nearest" });
           saveReply.hidden = false;
         } catch (e) {
           answer.textContent = e.message;

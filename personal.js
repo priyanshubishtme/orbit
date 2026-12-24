@@ -139,6 +139,7 @@ export function personal({
     refresh();
   }
   function draw() {
+    window.dispatchEvent(new Event("orbit:plan"));
     cards.replaceChildren();
     const n = next();
     const a = el(cards, "section", null, "today-lesson");
