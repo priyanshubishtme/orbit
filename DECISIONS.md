@@ -49,3 +49,11 @@ Adapted original app icons and the Bloom, Ember and Lagoon wallpaper renderer fr
 Selected public projects with a Python entry point and useful local exercises. Included two early-access machine learning projects with small fixtures. Transformed launcher commands to the saved Python paths, selected Python variants, skipped unrelated large-file assets and preserved the upstream notices. The hosted service and personal account are independent.
 
 When a reload races the previous guest shutdown, retry the initial socket handshake up to four times. After a successful connection, a disconnect still stops the machine to avoid replaying user commands.
+
+## Integrated desktop
+
+- Kept the single Orbit identity, existing local storage keys, guest paths and separate browser profiles. The Store installs optional desktop modules without a package registry. Alpine downloads still require explicit guest internet access.
+- Use one origin for the installed app and the web desktop. The Windows launcher checks the existing limited sign-in task and opens the default browser. An installed window still needs the loopback server for private features. A parent-process check shuts down the background listener when Task Scheduler stops the wrapper.
+- Embed permitted HTTPS pages and YouTube videos directly. Use an external tab for restricted pages and search providers. Do not proxy around frame restrictions, copy login cookies or read third-party page contents. Record only the original domain and foreground duration for activity. Saved favorites, source notes and video links can contain full URLs.
+- Keep private AI in the local edition. Direct actions use a fixed set of handlers. A generated answer, a scheduled prompt and text from websites cannot run a command. The daily brief is compiled from local data. The memory check reads the guest kernel. Existing Board users choose when to import their list into My day.
+- Keep terminal and X11 launch choices separate for discovered Alpine executables. Display supports one active application. The launcher checks current installations so removed or failed packages disappear. Input helpers target the active guest application.

@@ -10,8 +10,15 @@
 - [x] Exercise keyboard navigation, secondary-tab protection, multiple browser engines, VP8 playback, low-RAM reboot and boot timing. Generate a pinned base guest license inventory.
 - [x] Import 418 public CodeCrafters stage descriptions with source pins, notices, Python starters and first-stage checks.
 - [x] Restore original desktop icons and wallpapers, add visual preferences and fit Academy navigation to narrow windows.
+- [x] Add in-window browsing, study search, shared video favorites, timestamped notes, live YouTube checks, split-screen study and desktop app management.
+- [x] Connect Assistant, Board and My day. Add an activity brief, domain timers, Linux memory reporting and privacy tests.
+- [x] Launch Alpine commands from the launcher, save from Nano in XTerm and verify the file in Editor.
+- [x] Add a Windows launch command, web app shortcuts, server disconnect recovery and clean shutdown of the sign-in task.
 
 ## Scope and release gates
+
+- Embedding depends on each site and video owner. External tabs handle restricted pages, sign-ins and broader searches. Orbit cannot inspect navigation inside third-party frames. Domain totals estimate foreground time on addresses submitted through Orbit.
+- The web app still depends on the chosen origin. A browser installation does not bundle the local service or keep a Linux session alive after closing the tab.
 
 - A server with power, an active login and a running process is required for continuous local work. A personal laptop cannot compute during sleep or shutdown.
 - Desktop restrictions apply inside Orbit. External tracking, OS-wide blocking and automatic Gmail or WhatsApp delivery have no implementation. Drafts require manual sending.

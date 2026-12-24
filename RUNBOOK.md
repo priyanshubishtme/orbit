@@ -10,12 +10,15 @@ Use [the local server](http://127.0.0.1:4180/). Select Server with 1024 MiB or m
 4. In Display search for xeyes, select Install and choose Open in X11. For terminal tools type an exact name such as tree, choose Install by name and run it from Terminal. Search returns up to 30 matches. Custom packages expose up to 60 commands in /usr/bin. Choose Run in XTerm for interactive text programs. Libraries may have no command.
 5. Close the app before uninstalling. Selected packages download again on networked boots. Forget removes a failed selection. A package may need additional services, memory, hardware or configuration. Use Settings → Linux Update to check the repositories and upgrade tracked packages in the current guest. A reboot returns to the pinned image. The kernel and manually bundled files require a new build.
 
-The display runs Xvfb inside Linux with TCP listening disabled. Compressed screen frames travel over the VM control channel. Mouse clicks and common keys use xdotool. This suits light utilities. Expect input latency and limited keyboard support. One 680 × 420 display is available. There is no accelerated video, full window manager or native clipboard integration.
+For a complete editing check, install nano from Store → Linux packages. Search nano in Launcher and choose XTerm. Click the canvas to type or paste up to 256 printable ASCII characters into Text for Linux and click Type text. Use Ctrl+O to save, enter a filename such as notes.txt and press Enter. Ctrl+X exits Nano. Confirm the file in Files. The command buttons send keys to the guest. Type text does not append Enter.
+
+The display runs Xvfb inside Linux with TCP listening disabled. Compressed screen frames travel over the VM control channel. Mouse clicks, wheel scrolling, letters with Ctrl, common navigation keys and function keys use xdotool. This suits light utilities. Expect input latency and limited keyboard support. One 680 × 420 display is available. There is no accelerated video, full window manager or native clipboard integration.
 
 ## Personal assistant
 
 Build the server and run `npm run model` once. This downloads about 491 MB into `cache/assistant.gguf` and verifies its SHA-256. The host CPU runs Qwen 0.5B outside guest RAM. Keep free memory for the loaded model and context. No third-party inference key, HTTP model provider or separate inference server is required.
 
+- Enter `Daily brief` to see pending work, the next lesson and the day’s top apps. Enter `Check RAM` to read the guest. `Search Linux` opens Browser search, `Play Linux` opens the playlist video, and `Open Linux apps` opens Display. Press Enter when Run action is shown. These actions use direct input. Generated replies and scheduled prompts cannot trigger them.
 - Open Assistant in the server edition. Enter a prompt. Once Generate locally appears, select it or press Enter. The model uses relevant Academy text. Save answer in Notes keeps the reply in your local workspace. Find in notes & lessons performs a separate keyword search. The small model can give incorrect advice. Verify any code before running it.
 - To plan work, enter a prompt such as “Give me a short quiz on Day 38”, set local time and optionally select Daily. Choose Schedule. You can close the tab. Reopen Assistant to read the latest answer or keep it in Notes. Remove schedule clears that item.
 - The Node process checks every five seconds, runs one generation at a time, retries failures after five minutes and handles a missed day once on return. The server holds up to 24 items. Results are limited to 220 generated tokens. A manual question is independent of past conversations.
@@ -32,9 +35,11 @@ Start-ScheduledTask -TaskName 'Orbit study server'
 Get-ScheduledTask -TaskName 'Orbit study server'
 ```
 
+Use **Start Orbit.cmd** to start the registered task on demand and open the desktop. `node open-orbit.mjs` performs the same readiness check without opening a tab. For an earlier registration from this directory, stop it and run `.\startup.ps1 -Update` before starting it again. The update checks the workspace and task action. It leaves triggers and privileges alone. If a previous version left a server listening, make sure it belongs to this project and close it before starting the updated task.
+
 The task runs Node as the current user with limited privileges, no stored password and no fixed execution deadline. It requests five restart attempts after failures. The PC must be awake, signed in and running the server. On a different platform keep `npm run server` running with a process supervisor on an awake host. The application binds only to 127.0.0.1. Keep the workspace path and installed Node executable stable.
 
-To stop and unregister the sign-in task, save work, close Orbit tabs and use the following commands.
+After stopping the task, allow a few seconds for the background listener to close. To stop and unregister the sign-in task, save work, close Orbit tabs and use the following commands.
 
 ```powershell
 Stop-ScheduledTask -TaskName 'Orbit study server'

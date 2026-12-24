@@ -12,7 +12,18 @@ See [setup](README.md) and the [operations guide](RUNBOOK.md) for installation, 
 
 ## Tests on the development computer
 
-### Workstation update
+### Integrated desktop verification
+
+- Rebuilt the two guest images and production client. Ran all 90 positive and 90 negative lesson checks in each runtime. The QEMU run also passed change-only sync. Checked 418 public stages and ran each of the twelve first-stage fixtures. The rest of the imported material uses manual review.
+- Opened live Wikipedia results and embedded articles, navigated browser tabs, bookmarked a page and made a source note. Verified an actual YouTube lecture advanced in Edge and stopped on minimize. Separately checked invalid URLs, video search, timestamp handling, saved links and fallback URL construction using test frames. Other videos may behave differently.
+- Exercised all six optional apps. Installed and removed Board, filtered installed apps and checked a 390-pixel view. Used the YouTube launcher alias and placed Player and Academy alongside Notes without losing the open note.
+- Installed Nano through the Store on the rebuilt guest. Started it through Launcher, sent text and Ctrl+O to XTerm, opened the resulting file in Editor and removed the package. Rechecked XCalc, XClock, XTerm, the six terminal packages and selection recovery. A socket handshake was rejected during reload. The retry reconnected and tree ran successfully after boot.
+- Checked the daily brief, next lesson, notes, focus, task completion, a previous Board import and persistence after reload. Verified local domain totals exclude a background tab, pause tracking and clear history. In a 2,048 MiB guest the kernel reported 1,976 MiB usable. Available memory varied. Tested both Settings and Assistant against the running kernel.
+- Verified the local model digest, generated a reply on CPU, saved it in Notes and completed a scheduled prompt with the tab closed. Retested after restarting the service. No third-party messages were sent.
+- Simulated a broken VM connection and verified the recovery controls and retry. The Windows task initially left a child server running when stopped. Updated the task, then verified that stopping it released the listener and that a cold and a warm launch worked. The task remained running after the tests. A full Windows reboot was outside the test.
+- Edge reported no installation errors and decoded the app icon on the preview and local server. Verified the four web app shortcut URLs. No application was installed into the owner’s browser profile by the tests. npm audit reported zero known vulnerabilities at test time.
+
+### Earlier workstation checks
 
 - Both guest images and the production client built. Vite warned about the size of the lazy-loaded project library. It loads on demand from Academy.
 - Tested Settings → Linux Update in a disposable guest. Alpine reported 28,650 distinct packages at test time. Verified a fresh guest could search without a manual index refresh. Checked and applied the available upgrades, searched for XEyes, installed it, opened its display and removed it. An earlier removal also removed shared libraries. After protecting bundled dependencies, XTerm reopened after removal.
@@ -45,4 +56,4 @@ The in-browser suite passed 90 correct and 90 incorrect submissions. The pipelin
 
 ## Limits
 
-The assistant operates only while the host can run its server. The Store accepts Alpine package names and has one fixed 680 × 420 X display. Package updates last until reboot. Compatibility varies with graphics, services, disk and memory needs. Screen time and restrictions cover Orbit. The assistant prepares drafts and has no Gmail or WhatsApp account access. The local browser connector could not read the signed-in CodeCrafters account. The imported library uses public MIT-licensed sources. The 90-day path and the Linux checks are original. No private submissions, hosted graders or account progress were copied. See [decisions](DECISIONS.md) and the [scope checklist](TODO.md).
+Orbit Browser relies on site embedding permissions. External tabs are outside Orbit. The assistant supports explicit actions and local study questions. It operates only while the host can run its server. The Store accepts Alpine package names and has one fixed 680 × 420 X display. Package updates last until reboot. Compatibility varies with graphics, services, disk and memory needs. Screen time and restrictions cover Orbit. The assistant prepares drafts and has no Gmail or WhatsApp account access. The local browser connector could not read the signed-in CodeCrafters account. The imported library uses public MIT-licensed sources. The 90-day path and the Linux checks are original. No private submissions, hosted graders or account progress were copied. See [decisions](DECISIONS.md) and the [scope checklist](TODO.md).
