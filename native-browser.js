@@ -38,6 +38,8 @@ export function desktopBridge({ launch, notice, windows, save, online, me }) {
       if (data.active) window.dispatchEvent(new Event("focus"));
       return;
     }
+    if (data.op === "companion")
+      return document.querySelector(".summon")?.click();
     if (data.op === "error") return notice(data.reason);
     if (data.op === "popup") {
       try {
@@ -308,10 +310,24 @@ export function nativeBrowser(
     },
     { signal },
   );
+  // Shell input events do not fire inside a separate website control.
+  let lastCheck = 0;
+  function engaged(now) {
+    if (!active?.url) return false;
+    if (now - lastCheck >= 3000) {
+      lastCheck = now;
+      send("activity", { id: active.id });
+    }
+    return now - (active.lastActivity || 0) < 6500;
+  }
   function receive(data) {
     if (data.op === "shortcut") return shortcut(data.key);
     const tab = list.find((t) => t.id === data.id);
     if (!tab) return;
+    if (data.op === "activity" && tab === active) {
+      tab.lastActivity = Date.now();
+      return;
+    }
     if (data.op === "matches" && tab === active) {
       notice(
         data.count === 1 ? "1 match on page" : data.count + " matches on page",
@@ -405,6 +421,7 @@ export function nativeBrowser(
   });
   Object.assign(p, {
     receive,
+    engaged,
     tabList: () =>
       list
         .map(

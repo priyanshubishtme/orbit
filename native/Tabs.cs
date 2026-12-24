@@ -76,6 +76,13 @@ sealed partial class Orbit
             core.ContainsFullScreenElementChanged += (s,e) => Post(new {op="theater",id,active=core.ContainsFullScreenElement});
             view.Enter += (s,e) => Post(new {op="focus",id});
             view.KeyDown += (s,e) => {
+                if (e.Alt && e.KeyCode == Keys.O)
+                {
+                    e.Handled = true;
+                    shell.Focus();
+                    Post(new {op="companion"});
+                    return;
+                }
                 if (!e.Control || (e.KeyCode != Keys.L && e.KeyCode != Keys.W && e.KeyCode != Keys.T)) return;
                 e.Handled = true;
                 shell.Focus();
@@ -138,14 +145,35 @@ sealed partial class Orbit
                 case "findNext": core.Find.FindNext(); break;
                 case "findPrevious": core.Find.FindPrevious(); break;
                 case "findStop": core.Find.Stop(); break;
+                case "activity":
+                    // Return only a boolean to the workspace. No page contents or input values.
+                    if (view.Visible && layout.id == msg.id)
+                    {
+                        string engaged = await core.ExecuteScriptAsync(
+                            "Boolean(navigator.userActivation?.isActive || Array.from(document.querySelectorAll('video,audio')).some(v=>!v.paused&&!v.ended&&v.readyState>=2))");
+                        if (!view.IsDisposed && layout.id == msg.id && engaged == "true")
+                            Post(new {op="activity",id=msg.id});
+                    }
+                    break;
                 case "up": case "down":
                     await core.ExecuteScriptAsync(msg.op=="up" ? "scrollBy(0,-innerHeight*.8)" : "scrollBy(0,innerHeight*.8)");
                     break;
                 case "pause": case "play":
+                    // Some sites keep hidden preload players ahead of the visible video.
                     string result = await core.ExecuteScriptAsync(msg.op=="pause" ?
-                        "(()=>{const v=document.querySelector('video,audio');if(!v)return false;v.pause();return true})()" :
-                        "(()=>{const v=document.querySelector('video,audio');if(!v)return false;v.play();return true})()");
+                        "(()=>{const list=[...document.querySelectorAll('video,audio')];" +
+                        "for(const v of list)if(!v.paused)v.pause();return list.length>0})()" :
+                        "(()=>{const area=v=>v.clientWidth*v.clientHeight;" +
+                        "const v=[...document.querySelectorAll('video,audio')].filter(v=>v.currentSrc||v.src||v.srcObject)" +
+                        ".sort((a,b)=>area(b)-area(a)||b.readyState-a.readyState)[0];" +
+                        "if(!v)return false;v.play().catch(()=>{});return true})()");
                     if (result != "true") Post(new {op="error",reason="No media found on this page."});
+                    else if(msg.op=="play"){
+                        await Task.Delay(1000);
+                        if(!view.IsDisposed && layout.id==msg.id && await core.ExecuteScriptAsync(
+                          "Array.from(document.querySelectorAll('video,audio')).some(v=>!v.paused)") != "true")
+                          Post(new {op="error",reason="Playback did not start. Press Play on the page."});
+                    }
                     break;
             }
         }

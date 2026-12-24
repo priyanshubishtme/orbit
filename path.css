@@ -20,3 +20,5 @@
 #Assistant .nori-start:not([hidden]){width:100%;justify-content:center;margin:0 0 12px;background:var(--high);color:var(--green)}
 .portfolio-lab pre {font-size:.91rem;white-space:pre-wrap;padding:12px;background:var(--shade);border-radius:12px;overflow-wrap:anywhere}
 .portfolio-lab output{margin-bottom:10px}
+
+.study-site{grid-column:1/-1;justify-content:start;font-size:.86rem}

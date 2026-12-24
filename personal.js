@@ -293,10 +293,17 @@ export function personal({
     if (focused()) result.push(countdown() + " left in focus.");
     return result.join("\n");
   }
-  const studyTime = () =>
-    Object.entries(today().usage)
+  function studyTime() {
+    const d = today();
+    let seconds = Object.entries(d.usage)
       .filter(([name]) => category(name) === "Study")
       .reduce((n, [, sec]) => n + sec, 0);
+    if (category("Browser") !== "Study") {
+      for (const site of profile.studySites || [])
+        seconds += d.browserTime?.[site] || 0;
+    }
+    return Math.min(total(d), seconds);
+  }
   function planSummary() {
     const goal = profile.goal;
     if (!goal) return brief();
@@ -524,7 +531,7 @@ export function personal({
     el(
       p,
       "p",
-      "Time counts the foreground Browser tab or YouTube player in Orbit. It uses the domain you opened, even after redirects. External tabs count as launches only.",
+      "Only the foreground tab or player counts. Mark a website to include Browser time there in your study goal. This applies to every page on that domain, including unrelated videos.",
     );
     const sites = new Set([
       ...byTime(d.siteSeconds).map(([name]) => name),
@@ -544,6 +551,27 @@ export function personal({
         "span",
         time(length) + " · " + count + (count === 1 ? " launch" : " launches"),
       );
+      if (
+        Object.hasOwn(d.browserTime || {}, host) ||
+        profile.studySites?.includes(host)
+      ) {
+        const label = el(row, "label", null, "row study-site");
+        const box = el(label, "input");
+        box.type = "checkbox";
+        box.checked = profile.studySites?.includes(host) || false;
+        box.setAttribute("aria-label", "Count " + host + " as study");
+        el(label, "span", "Count as study");
+        box.onchange = () => {
+          const sites = new Set(profile.studySites);
+          if (box.checked) sites.add(host);
+          else sites.delete(host);
+          profile.studySites = [...sites];
+          persist();
+          draw();
+          p.tickStats();
+          p.tickGoal?.();
+        };
+      }
       const meter = el(row, "progress");
       meter.setAttribute("aria-label", host + " share of website time");
       meter.max = seconds || 1;
@@ -570,6 +598,7 @@ export function personal({
     btn(p, "Clear activity history", () => {
       if (confirm("Clear time and site counts?")) {
         profile.days = {};
+        profile.studySites = [];
         persist();
         refresh();
       }
@@ -638,10 +667,11 @@ export function personal({
     const current = [...windows.values()]
       .filter((w) => !w.hidden)
       .sort((a, b) => +b.style.zIndex - +a.style.zIndex)[0];
+    if (!current) return;
+    if (current.panel.engaged?.(now)) active = now;
     if (
-      !current ||
-      (now - active > 120000 &&
-        current.querySelector("video")?.paused !== false)
+      now - active > 120000 &&
+      current.querySelector("video")?.paused !== false
     )
       return;
     const d = today(),
@@ -649,6 +679,10 @@ export function personal({
     d.usage[name] = (d.usage[name] || 0) + delta;
     const host = current.panel.site?.();
     if (host) {
+      if (name === "Browser") {
+        const times = (d.browserTime ??= {});
+        times[host] = (Object.hasOwn(times, host) ? times[host] : 0) + delta;
+      }
       const counters = (d.siteSeconds ??= {});
       counters[host] =
         (Object.hasOwn(counters, host) ? counters[host] : 0) + delta;

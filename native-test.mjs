@@ -51,6 +51,11 @@ try {
     socket.on("socketerror", (e) => console.log("Test socket error", e)),
   );
   const app = (name) => p.click("nav [title=" + name + "]");
+  await p.click(".summon");
+  await p.locator(".nori-welcome").waitFor();
+  await p.getByRole("button", { name: "Set my goals", exact: true }).waitFor();
+  await p.keyboard.press("Alt+o");
+  await p.locator("#Assistant").waitFor({ state: "hidden" });
   await app("Browser");
   const root = p.locator("#Browser");
   const address = root.getByLabel("Website or search");
@@ -86,6 +91,12 @@ try {
     25000,
   );
   console.log("YouTube advanced in the desktop website tab");
+  await until(() =>
+    root.locator(".panel").evaluate((p) => p.engaged(Date.now())),
+  );
+  console.log(
+    "Foreground native tab reported activity without exposing page text",
+  );
   assert.equal(await root.getByTitle("Close tab").count(), 2);
   const assistant = async () => {
     if (!(await p.locator("#Assistant.active:visible").count()))
@@ -98,6 +109,10 @@ try {
     await p.getByText("Run action", { exact: true }).waitFor();
     await q.press("Enter");
   };
+  // A preload player must not intercept commands for the visible video.
+  await yt.evaluate(() =>
+    document.body.prepend(document.createElement("audio")),
+  );
   await run("Stop the video for a moment please");
   await until(() => video.evaluate((v) => v.paused));
   await run("Resume video");

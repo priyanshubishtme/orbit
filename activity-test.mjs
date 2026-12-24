@@ -39,6 +39,22 @@ try {
   await open("Me");
   await p.locator("#Me").getByText("example.org", { exact: true }).waitFor();
   assert.ok(!JSON.stringify(await data()).includes("private-page"));
+  const study = p.locator("#Me .metrics strong").nth(1);
+  assert.equal(await study.innerText(), "0s");
+  await p.getByLabel("Count example.org as study").check();
+  assert.notEqual(await study.innerText(), "0s");
+  const before = await study.innerText();
+  await p.getByLabel("Browser category", { exact: true }).selectOption("Study");
+  await p.getByLabel("Count example.org as study").uncheck();
+  const after = await study.innerText();
+  await p.getByLabel("Count example.org as study").check();
+  assert.equal(await study.innerText(), after);
+  console.log(
+    "Domain counted toward goal",
+    before,
+    "without double counting Browser time",
+    after,
+  );
   await p.getByText("Pause tracking", { exact: true }).click();
   await close("Me");
   await navigate();
