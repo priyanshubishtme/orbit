@@ -1,3 +1,4 @@
+import { phoneStore } from "./android.js";
 import { installs } from "./my-apps.js";
 import { appIcon } from "./art.js";
 import { LayoutGrid, Monitor, Check, ExternalLink } from "lucide";
@@ -11,7 +12,7 @@ const catalog = [
   ["Soundscape", "Mix rain, breeze and a soft drone"],
   ["Sketch", "Draw by hand and save a PNG"],
   ["Calculator", "Arithmetic and percentages"],
-  ["Keys", "Practice typing code against the clock"],
+  ["Keys", "Type code or song lines with music"],
 ];
 
 export function store(p, tools, { me, linux, packs, dock }) {
@@ -40,6 +41,7 @@ export function store(p, tools, { me, linux, packs, dock }) {
     Monitor,
   );
 
+  phoneStore(p, toolbar, tools, me);
   installs(p, toolbar, desktop, tools, dock);
   p.showLinux = () => requestAnimationFrame(() => jump(guest));
   function jump(target) {

@@ -80,6 +80,7 @@ run(
     ...files.slice(0, 2).map((f) => "/r:" + resolve(out, basename(f))),
     resolve("native/Orbit.cs"),
     resolve("native/Tabs.cs"),
+    resolve("native/Android.cs"),
   ],
 );
 console.log("Built", exe);

@@ -180,6 +180,10 @@ sealed partial class Orbit
             if (msg.op == "minimize") { WindowState=FormWindowState.Minimized; return; }
             if (msg.op == "exitOrbit") { BeginInvoke(new Action(Close)); return; }
             if (msg.op == "downloads" && msg.id == 0) { Downloads(shell.CoreWebView2); return; }
+            if (msg.op=="androidList" || msg.op=="androidLaunch" || msg.op=="androidTransfer" || msg.op=="androidInstall") {
+                await Android(msg);
+                return;
+            }
             if (msg.id < 1) return;
             WebView2 view;
             if (!tabs.TryGetValue(msg.id, out view) && msg.op == "navigate" && Website(msg.url))

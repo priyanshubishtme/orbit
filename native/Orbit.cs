@@ -165,7 +165,7 @@ sealed partial class Orbit : Form
             core.NewWindowRequested += (s,e) => { e.Handled = true; OpenInside(e.Uri); };
             core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                "if(self===top && location.href==='" + Home + "') Object.defineProperties(window,{orbitDesktop:{value:true},orbitFrame:{value:true}});");
+                "if(self===top && location.href==='" + Home + "') Object.defineProperties(window,{orbitDesktop:{value:true},orbitFrame:{value:true},orbitAndroid:{value:true}});");
             Activated += (s,e) => Post(new {op="foreground",active=true});
             Deactivate += (s,e) => Post(new {op="foreground",active=false});
 #if TEST

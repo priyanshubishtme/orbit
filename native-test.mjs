@@ -55,6 +55,19 @@ try {
     socket.on("socketerror", (e) => console.log("Test socket error", e)),
   );
   const app = (name) => p.click("nav [title=" + name + "]");
+  await app("Store");
+  await p
+    .locator("#Store")
+    .getByRole("button", { name: "Android", exact: true })
+    .click();
+  await p.waitForFunction(() =>
+    /tools connected|tools not found/.test(
+      document.querySelector(".phone-status")?.textContent,
+    ),
+  );
+  console.log("Android bridge", await p.innerText(".phone-status"));
+  await p.locator(".phone-store").getByText("Done", { exact: true }).click();
+  await p.click("#Store [title=Close]");
   await p.click(".summon");
   await p.locator(".nori-welcome").waitFor();
   await p.getByRole("button", { name: "Set my goals", exact: true }).waitFor();
