@@ -28,7 +28,7 @@ try {
   };
   const row = (name) =>
     p.locator("#Store .entry").filter({ hasText: name + " · " });
-  await p.goto("http://127.0.0.1:4180");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   await start();
   for (const name of ["tree", "curl", "jq", "links", "nano", "sqlite"]) {
     const r = row(name);

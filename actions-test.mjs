@@ -33,7 +33,7 @@ try {
         .filter({ hasText: result })
         .waitFor();
   };
-  await p.goto("http://127.0.0.1:4180/");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   await app("Assistant");
   await run("Add task Practice pipes", "Added");
   await run("my tasks", "1. Practice pipes");

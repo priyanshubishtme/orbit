@@ -11,7 +11,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(120000);
-  await p.goto("http://127.0.0.1:4180");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   await p.getByText("Linux online", { exact: true }).waitFor();
   await p.screenshot({ path: "cache/orbit-desktop.png" });
   await p.click("nav [title=Assistant]");

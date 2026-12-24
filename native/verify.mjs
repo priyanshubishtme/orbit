@@ -33,26 +33,50 @@ try {
   }
   if (!ready || service.exitCode !== null)
     throw Error("Could not start the isolated Orbit test server");
-  const file = process.argv.includes("--storage")
-    ? "storage-test.mjs"
-    : process.argv.includes("--nano")
-      ? "nano-test.mjs"
-      : process.argv.includes("--library")
-        ? "library-test.mjs"
-        : process.argv.includes("--study")
-          ? "study-path-test.mjs"
-          : "native-test.mjs";
-  const test = spawn(
-    process.execPath,
-    process.argv.includes("--labs") ? ["linux-test.mjs", "--labs"] : [file],
-    {
+  const suites = {
+    "--storage": ["storage"],
+    "--nano": ["nano"],
+    "--library": ["library"],
+    "--study": ["study-path"],
+    "--labs": ["linux"],
+    "--gui": ["gui"],
+    "--studios": ["studio"],
+    "--tools": ["tools"],
+    "--nora": ["actions", "local", "schedule"],
+    "--linux": [
+      "server",
+      "gui",
+      "nano",
+      "packages",
+      "workbench",
+      "library",
+      "linux",
+    ],
+    "--packages": ["workbench"],
+    "--native": ["native"],
+  };
+  suites["--server"] = [...suites["--nora"], ...suites["--linux"]];
+  const key = process.argv[2] || "--native";
+  if (!Object.hasOwn(suites, key)) throw Error("Unknown test suite");
+  const site = await fetch(env.URL + "/download");
+  if (!site.ok || !(await site.text()).includes("Download Orbit"))
+    throw Error("Build the Orbit download page before running desktop tests");
+  for (const name of suites[key]) {
+    const args = [name + "-test.mjs"];
+    if (key === "--labs") args.push("--labs");
+    console.log("Testing", name);
+    const test = spawn(process.execPath, args, {
       env,
       stdio: "inherit",
       windowsHide: true,
-    },
-  );
-  const [code] = await once(test, "exit");
-  process.exitCode = code ?? 1;
+    });
+    const [code] = await once(test, "exit");
+    if (code !== 0) {
+      process.exitCode = code ?? 1;
+      break;
+    }
+    await wait(1500);
+  }
 } finally {
   // Wait for WebView2 to release its socket and the guest to exit.
   await wait(1800);

@@ -15,7 +15,7 @@ const click = (name, label) =>
     .getByRole("button", { name: label, exact: true })
     .click();
 try {
-  await p.goto("http://127.0.0.1:4180");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   await app("Assistant");
   await p.fill("#Assistant form input", "What is an operating system?");
   await click("Assistant", "Read Wikipedia");

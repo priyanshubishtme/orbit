@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-const origin = "http://127.0.0.1:4180";
+const origin = process.env.URL || "http://127.0.0.1:4180";
 const b = await chromium.launch({ channel: "msedge" });
 const call = async (action, params = {}) => {
   const res = await fetch(origin + "/assistant", {

@@ -13,7 +13,7 @@ page.setDefaultTimeout(6500);
 try {
   // Exercise desktop-only tools without taking the server guest lease.
   await page.routeWebSocket("**/linux", () => {});
-  await page.goto("http://127.0.0.1:4180/");
+  await page.goto(process.env.URL || "http://127.0.0.1:4180");
   const app = (n) => page.click("nav [title=" + n + "]");
   const close = (n) => page.click("#" + n + " [title=Close]");
   const click = (root, name) =>

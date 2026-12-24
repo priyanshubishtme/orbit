@@ -18,7 +18,7 @@ try {
         ram: 1536,
       })),
   );
-  await p.goto("http://127.0.0.1:4180/");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   const app = (name) => p.click("nav [title=" + name + "]");
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();

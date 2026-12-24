@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node youtube-test.mjs && node youtube-ui-test.mjs && node personal-tasks-test.mjs && node assistant-schedule-test.mjs && node linux-apps-ui-test.mjs && node terminal-boot-test.mjs && node test.mjs",
     "verify:desktop": "node verify-preview.mjs",
-    "verify:server": "node actions-test.mjs && node local-test.mjs && node schedule-test.mjs && node server-test.mjs && node gui-test.mjs && node nano-test.mjs && node packages-test.mjs && node workbench-test.mjs && node library-test.mjs && node linux-test.mjs",
+    "verify:server": "node native/verify.mjs --server",
     "build:site": "node download/build.mjs",
     "site:preview": "vite preview --outDir dist/download --host 127.0.0.1 --port 4181 --strictPort",
     "build": "python guest/image.py public/vm && vite build && npm run build:site",
@@ -13,8 +13,8 @@
     "desktop": "node native/start.mjs",
     "desktop:install": "npm run desktop:build && cache\\desktop\\Orbit.exe --install-shortcuts",
     "verify:labs": "node native/verify.mjs --labs",
-    "verify:studios": "node studio-test.mjs",
-    "verify:tools": "node tools-test.mjs",
+    "verify:studios": "node native/verify.mjs --studios",
+    "verify:tools": "node native/verify.mjs --tools",
     "verify:storage": "node native/verify.mjs --storage",
     "verify:study": "node native/verify.mjs --study",
     "verify:native": "node native/build.mjs --test && node native/verify.mjs",
@@ -27,7 +27,10 @@
     "model": "node model.mjs",
     "gui": "node gui-test.mjs",
     "import:courses": "node import-courses.mjs",
-    "verify:site": "npm run build:site && node download-test.mjs"
+    "verify:site": "npm run build:site && node download-test.mjs",
+    "verify:nora": "node native/verify.mjs --nora",
+    "verify:gui": "node native/verify.mjs --gui",
+    "verify:linux": "node native/verify.mjs --linux"
   },
   "keywords": [],
   "author": "",
