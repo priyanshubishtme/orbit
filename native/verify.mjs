@@ -39,6 +39,7 @@ try {
     "--library": ["library"],
     "--study": ["study-path"],
     "--labs": ["linux"],
+    "--imports": ["package-import"],
     "--gui": ["gui"],
     "--studios": ["studio"],
     "--tools": ["tools"],

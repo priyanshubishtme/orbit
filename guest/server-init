@@ -14,34 +14,58 @@ if grep -qw network /proc/cmdline; then
   ip addr add 10.0.2.15/24 dev eth0
   ip route add default via 10.0.2.2
   echo nameserver 10.0.2.3 > /etc/resolv.conf
-  mkfifo /run/packages
-  chown student /run/packages
-  mkdir /run/selected
-  (
-    while true; do
-      read -r action app < /run/packages || continue
-      (
-        case "$app" in ""|[!a-z0-9]*|*[!a-z0-9._+-]*) exit 2 ;; esac
-        case "$action" in
-          add)
-            if grep -Fxq "$app" /etc/orbit-base; then
-              echo "$app is part of the Orbit base image"
-              exit 1
-            fi
-            apk add -- "$app" || exit 1
-            # Protect bundled files that apk has taken ownership of as dependencies.
-            sed -n 's/^P://p' /lib/apk/db/installed | grep -Fxf /etc/orbit-base > /run/base-installed
-            sort -u /run/base-installed /etc/apk/world > /etc/apk/world.next &&
-              mv /etc/apk/world.next /etc/apk/world && touch "/run/selected/$app" ;;
-          del)
-            [ -f "/run/selected/$app" ] && apk del -- "$app" && rm "/run/selected/$app" ;;
-          refresh) apk update && apk list --upgradable ;;
-          upgrade) apk upgrade ;;
-          *) exit 2 ;;
-        esac
-      ) > /run/package-log 2>&1
-      echo $? > /run/results/next
-      mv /run/results/next /run/results/status
-    done
-  ) &
 fi
+# Only root may replace the upload path. Copy it before signature verification.
+touch /run/orbit-upload
+chown student /run/orbit-upload
+chmod 600 /run/orbit-upload
+mkfifo /run/packages
+chown student /run/packages
+mkdir /run/selected
+(
+  while true; do
+    read -r action app < /run/packages || continue
+    (
+      case "$app" in ""|[!a-z0-9]*|*[!a-z0-9._+-]*) exit 2 ;; esac
+      case "$action" in
+        add|import)
+          if grep -Fxq "$app" /etc/orbit-base; then
+            echo "$app is part of the Orbit base image"
+            exit 1
+          fi
+          if [ "$action" = import ]; then
+            pkg=/run/orbit-install.apk
+            trap 'rm -f "$pkg"' EXIT
+            head -c 4194304 /run/orbit-upload > "$pkg" || exit 1
+            : > /run/orbit-upload
+            apk verify "$pkg" || exit 1
+            python3 -I -c 'import sys,tarfile
+with tarfile.open(sys.argv[1],ignore_zeros=True) as tar:
+    for entry in tar:
+        if entry.name==".PKGINFO" and entry.isfile():
+            fields=tar.extractfile(entry).read(65536).decode().splitlines()
+            sys.exit(0 if "pkgname = "+sys.argv[2] in fields else 1)
+sys.exit(1)' "$pkg" "$app" || {
+              echo "Use the original Alpine package filename."
+              exit 1
+            }
+            # This file only lives until reboot. Keep apk's signature checks enabled.
+            apk add --force-non-repository -- "$pkg" || exit 1
+          else
+            apk add -- "$app" || exit 1
+          fi
+          # Protect bundled files that apk has taken ownership of as dependencies.
+          sed -n 's/^P://p' /lib/apk/db/installed | grep -Fxf /etc/orbit-base > /run/base-installed
+          sort -u /run/base-installed /etc/apk/world > /etc/apk/world.next &&
+            mv /etc/apk/world.next /etc/apk/world && touch "/run/selected/$app" ;;
+        del)
+          [ -f "/run/selected/$app" ] && apk del -- "$app" && rm "/run/selected/$app" ;;
+        refresh) apk update && apk list --upgradable ;;
+        upgrade) apk upgrade ;;
+        *) exit 2 ;;
+      esac
+    ) > /run/package-log 2>&1
+    echo $? > /run/results/next
+    mv /run/results/next /run/results/status
+  done
+) &

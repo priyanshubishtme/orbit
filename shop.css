@@ -20,3 +20,14 @@
 .x-viewport:focus-within{outline:2px solid var(--accent)}
 .x-viewport canvas{touch-action:none;display:block;margin:auto;outline:none}
 .x-viewport .fit{max-width:100%}
+
+.apk-import{margin:12px 0;color:inherit;border-radius:16px;background:var(--shade);padding:12px 15px}
+.apk-import summary{display:flex;align-items:center;gap:9px;font-weight:600;cursor:pointer}
+.apk-import summary::after{content:"+";margin-left:auto;font-size:1.2em}
+.apk-import[open] summary::after{content:"−"}
+.apk-pick{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px dashed #8291ab;border-radius:13px;padding:16px;margin:12px 0;background:var(--bg)}
+.apk-pick.over{outline:3px solid var(--accent)}
+.apk-pick div{flex:1 1 185px}
+.apk-import small,.apk-import output{display:block;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.apk-review{overflow-wrap:anywhere}
+.apk-import progress{width:100%;accent-color:var(--accent)}

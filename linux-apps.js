@@ -15,6 +15,7 @@ import {
   Database,
 } from "lucide";
 import "./shop.css";
+import { packageImport } from "./package-import.js";
 import { request, online } from "./machine.js";
 const programs = {
   xcalc: "Graphical calculator",
@@ -48,6 +49,8 @@ export function linuxApps({
   );
   const enabled = live.engine === "Server" && live.ram !== 512;
   const jobs = new Set();
+  const imported = new Set();
+  const lock = { busy: false };
   const cli = (name) => (name === "sqlite" ? "sqlite3" : name);
   function shortcuts(parent, q) {
     if (!enabled || !online || !q) return;
@@ -77,18 +80,32 @@ export function linuxApps({
     const p = launch("Display");
     p?.launchX11?.(name);
   }
-  async function change(name, add) {
+  async function change(name, add, archive = false) {
     if (!valid(name) || builtins.includes(name))
       throw Error("Choose an Alpine package name");
-    if (jobs.has(name) || !live.network || !online) return;
+    if (
+      jobs.has(name) ||
+      (!live.network && !archive && !imported.has(name)) ||
+      !online
+    )
+      return false;
     jobs.add(name);
     failures.delete(name);
     refresh();
     try {
-      const [code, msg] = await request("package", [add ? "add" : "del", name]);
+      const [code, msg] = await request("package", [
+        archive ? "import" : add ? "add" : "del",
+        name,
+      ]);
       if (code) throw Error(msg || "Alpine rejected the package");
-      for (const set of [installed, wanted])
-        add ? set.add(name) : set.delete(name);
+      if (add) {
+        installed.add(name);
+        (archive ? imported : wanted).add(name);
+      } else {
+        installed.delete(name);
+        wanted.delete(name);
+        imported.delete(name);
+      }
       state.packages = [...wanted];
       persist();
       if (add && !Object.hasOwn(programs, name)) {
@@ -103,9 +120,11 @@ export function linuxApps({
         }
       }
       if (!add) commands.delete(name);
+      return true;
     } catch (e) {
       failures.set(name, e.message);
       notice("Alpine could not complete the request for " + name);
+      return false;
     } finally {
       jobs.delete(name);
       refresh();
@@ -158,6 +177,16 @@ export function linuxApps({
     query.type = "search";
     query.maxLength = 80;
     query.setAttribute("aria-label", "Alpine package");
+    const updateImport = packageImport({
+      el,
+      btn,
+      panel: p,
+      live,
+      installed,
+      wanted,
+      change,
+      lock,
+    });
     const suggestions = el(p, "div", null, "package-suggest");
     const result = el(p, "div", null, "package-results");
     const list = el(p, "div");
@@ -292,6 +321,7 @@ export function linuxApps({
     };
     p.redrawPackages = () => {
       if (!list.isConnected) return;
+      updateImport();
       for (const b of gallery.children) b.disabled = !online;
       status.textContent = !online
         ? "Starting the Linux guest…"
@@ -304,13 +334,21 @@ export function linuxApps({
       if (!live.network)
         btn(list, "Open Settings", () => launch("Settings")?.system?.());
       const names = new Set([
+        ...imported,
         ...wanted,
         ...jobs,
         ...failures.keys(),
         ...Object.keys(programs).filter((n) => !builtins.includes(n)),
       ]);
       for (const name of names) {
-        if (!live.network && !wanted.has(name)) continue;
+        if (
+          !live.network &&
+          !wanted.has(name) &&
+          !imported.has(name) &&
+          !failures.has(name) &&
+          !jobs.has(name)
+        )
+          continue;
         const r = el(list, "div", null, "row entry");
         el(
           r,
@@ -319,6 +357,7 @@ export function linuxApps({
             " · " +
             (Object.hasOwn(programs, name) ? programs[name] : "Alpine"),
         );
+        if (imported.has(name)) el(r, "small", "File · this boot");
         if (jobs.has(name)) {
           el(r, "output", "Working in Alpine…");
           continue;
@@ -343,7 +382,7 @@ export function linuxApps({
               commands.has(name) ? "No commands found" : "Commands unavailable",
             );
         }
-        if (online && live.network)
+        if (online && (live.network || imported.has(name)))
           btn(r, installed.has(name) ? "Uninstall" : "Download", () =>
             change(name, !installed.has(name)),
           );

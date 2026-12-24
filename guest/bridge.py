@@ -61,10 +61,20 @@ def dispatch(action, data):
         lines=proc.stdout.splitlines()
         if action=='search': return sorted(lines,key=lambda s:not s.startswith(data+'-'))[:30]
         return sorted({p.rsplit('/',1)[1] for p in lines if p.lstrip('/').startswith('usr/bin/') and Path('/'+p).is_file()})[:60]
+    if action=='packagePart':
+        target=Path('/run/orbit-upload')
+        if not target.exists(): raise ValueError('Rebuild the Orbit Linux server to enable imports')
+        offset,part=data
+        content=base64.b64decode(part,validate=True)
+        if type(offset)!=int or offset<0 or len(content)>24576 or offset+len(content)>4194304:
+            raise ValueError('Invalid package chunk')
+        if offset and target.stat().st_size!=offset: raise ValueError('Restart the interrupted import')
+        with target.open('ab' if offset else 'wb') as f: f.write(content)
+        return offset+len(content)
     if action=='package':
         import time
         op,app=data
-        if op not in ('add','del','refresh','upgrade') or not re.fullmatch(r'[a-z0-9][a-z0-9.+_-]{0,75}',app): raise ValueError('Invalid package')
+        if op not in ('add','del','refresh','upgrade','import') or not re.fullmatch(r'[a-z0-9][a-z0-9.+_-]{0,75}',app): raise ValueError('Invalid package')
         if not Path('/run/packages').is_fifo(): raise ValueError('Enable server networking and reboot first')
         result=Path('/run/results/status')
         before=result.stat().st_ino if result.exists() else None
