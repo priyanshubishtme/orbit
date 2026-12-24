@@ -1,9 +1,18 @@
+import { validateRelease, defaults } from "./download/releases.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright-core";
 import { preview } from "vite";
 import { resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
 
+assert.deepEqual(validateRelease(defaults), defaults);
+for (const url of [
+  "https://evil.invalid/orbit.zip",
+  defaults.url + "#",
+  "javascript:alert(1)",
+]) {
+  assert.throws(() => validateRelease({ ...defaults, url }));
+}
 const server = await preview({
   configFile: false,
   root: resolve("download"),
@@ -15,7 +24,9 @@ const demo = process.argv.includes("--demo");
 try {
   if (demo) await mkdir("cache", { recursive: true });
   for (const engine of demo ? [chromium] : [chromium, firefox, webkit]) {
-    const browser = await engine.launch(engine === chromium ? { channel: "msedge" } : {});
+    const browser = await engine.launch(
+      engine === chromium ? { channel: "msedge" } : {},
+    );
     try {
       const viewport = { width: 1440, height: 900 };
       const p = await browser.newPage({
@@ -23,17 +34,25 @@ try {
         reducedMotion: demo ? "no-preference" : "reduce",
         recordVideo: demo ? { dir: "cache", size: viewport } : undefined,
       });
-      const pause = async (ms = 1200) => { if (demo) await p.waitForTimeout(ms); };
+      const pause = async (ms = 1200) => {
+        if (demo) await p.waitForTimeout(ms);
+      };
       const click = async (title) => {
         await p.locator('[title="' + title + '"]:visible').click();
         await pause();
       };
       p.setDefaultTimeout(8000);
       const errors = [];
-      p.on("pageerror", e => errors.push(e.message));
-      p.on("response", r => { if (!r.ok() && r.status() !== 304) errors.push(r.url()); });
-      p.on("request", r => {
-        if (!r.url().startsWith(url + "assets/") && r.url() !== url && !r.url().startsWith("data:"))
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("response", (r) => {
+        if (!r.ok() && r.status() !== 304) errors.push(r.url());
+      });
+      p.on("request", (r) => {
+        if (
+          !r.url().startsWith(url + "assets/") &&
+          r.url() !== url &&
+          !r.url().startsWith("data:")
+        )
           errors.push("Unexpected request " + r.url());
       });
       await p.addInitScript(() => localStorage.setItem("vira", "existing"));
@@ -41,9 +60,12 @@ try {
       await p.waitForSelector(".demo-bar");
       await pause(2100);
       if (!demo) {
-        for (const width of [320,390,768,1024,1440]) {
-          await p.setViewportSize({width,height:width < 800 ? 720 : 900});
-          const dims = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+        for (const width of [320, 390, 768, 1024, 1440]) {
+          await p.setViewportSize({ width, height: width < 800 ? 720 : 900 });
+          const dims = await p.evaluate(() => [
+            document.documentElement.scrollWidth,
+            innerWidth,
+          ]);
           assert.equal(...dims);
           await p.click("#customize");
           await click("Dark");
@@ -59,7 +81,7 @@ try {
       assert.equal(await mode(), "Dark");
       await p.getByLabel("12-hour clock").check();
       await p.getByLabel("Show Nora").uncheck();
-      assert.equal(await p.locator(".nora").isVisible(),false);
+      assert.equal(await p.locator(".nora").isVisible(), false);
       await click("Close window");
       await p.click(".try");
       await p.waitForSelector("dialog[open]");
@@ -71,43 +93,61 @@ try {
       await click("Close window");
       await click("Meet Nora");
       await click("Take a note");
-      await p.locator("textarea").pressSequentially("Today I’ll build my first shell.",{delay:demo?50:0});
+      await p
+        .locator("textarea")
+        .pressSequentially("Today I’ll build my first shell.", {
+          delay: demo ? 50 : 0,
+        });
       await pause();
       await click("Focus");
       await click("5 min");
       await click("Start");
-      await p.waitForFunction(()=>document.querySelector(".dial strong").textContent.startsWith("04:"));
+      await p.waitForFunction(() =>
+        document.querySelector(".dial strong").textContent.startsWith("04:"),
+      );
       await click("Pause");
       await click("Notes");
       assert.match(await p.locator("textarea").inputValue(), /shell/);
       await p.click("#reset");
-      assert.equal(await mode(),"Light");
+      assert.equal(await mode(), "Light");
       await click("Notes");
       assert.equal(await p.locator("textarea").inputValue(), "");
       await p.keyboard.press("Escape");
-      await p.waitForSelector(".demo-panel",{state:"hidden"});
+      await p.waitForSelector(".demo-panel", { state: "hidden" });
       await p.keyboard.press("Escape");
-      await p.waitForSelector("dialog",{state:"hidden"});
-      for(const id of ["install","linux","nora","developers"]){
-        await p.locator('a:not(.skip)[href="#'+id+'"]').first().click();
-        await p.waitForURL(url+"#"+id);
-        if (["linux","nora"].includes(id)) await p.waitForSelector("#"+id+"[open]");
+      await p.waitForSelector("dialog", { state: "hidden" });
+      for (const id of ["install", "linux", "nora", "developers"]) {
+        await p
+          .locator('a:not(.skip)[href="#' + id + '"]')
+          .first()
+          .click();
+        await p.waitForURL(url + "#" + id);
+        if (["linux", "nora"].includes(id))
+          await p.waitForSelector("#" + id + "[open]");
         await pause(2200);
       }
-      assert.deepEqual(await p.evaluate(()=>({...localStorage})),{vira:"existing"});
-      for(const a of await p.locator("[data-download]").all())
-        assert.equal(await a.getAttribute("href"),"https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip");
+      assert.deepEqual(await p.evaluate(() => ({ ...localStorage })), {
+        vira: "existing",
+      });
+      for (const a of await p.locator("[data-download]").all())
+        assert.equal(await a.getAttribute("href"), defaults.url);
       await p.click('footer a:not(.skip)[href="#top"]');
       await pause(1700);
-      assert.deepEqual(errors,[]);
+      assert.deepEqual(errors, []);
       const video = p.video();
       await p.close();
       if (video) {
         await video.saveAs("cache/Orbit-demo.webm");
         await video.delete();
       }
-      console.log(engine.name(), "download page, preview, reset, anchors and isolation passed");
-    } finally { await browser.close(); }
+      console.log(
+        engine.name(),
+        "download page, preview, reset, anchors and isolation passed",
+      );
+    } finally {
+      await browser.close();
+    }
   }
-} finally { await server.close(); }
-
+} finally {
+  await server.close();
+}

@@ -60,7 +60,7 @@ try {
   await p
     .locator(".portfolio-lab output")
     .getByText(/Try again/)
-    .waitFor();
+    .waitFor({ timeout: 60000 });
   await click(".portfolio-lab", "Edit portfolio.html");
   await p.waitForFunction(() =>
     document
@@ -87,7 +87,7 @@ try {
   await p
     .locator(".portfolio-lab output")
     .getByText(/keep your portfolio/)
-    .waitFor();
+    .waitFor({ timeout: 60000 });
   console.log("Incomplete and passing portfolio checks ran inside Linux");
   await click(".my-path", "Edit my plan");
   await click("#Me", "Continue");

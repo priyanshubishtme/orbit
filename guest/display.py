@@ -131,4 +131,3 @@ def handle(event):
     if slot not in sessions:
         raise ValueError("Display closed")
     return sessions[slot].event(kind, args)
-

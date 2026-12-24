@@ -75,14 +75,16 @@
     <details id="linux">
       <summary><i data-icon="terminal"></i>Install and run Linux apps</summary>
       <p>Wait for <b>Linux online</b>. Set <b>Settings → System</b> to Server with at least 1 GiB of guest RAM. Try XCalc from Display offline. In <b>Store → Linux packages</b>, search for <code>xeyes</code>. Allow guest networking and reboot if prompted. Install the package and choose <b>Open in X11</b>.</p>
+      <p>In <b>Display → Apps</b>, choose a size before opening another program. Switch between two sessions at 1 GiB or three from 1.5 GiB. Use <b>Actual size</b> for small text. Save work before ending a session or closing Display.</p>
       <p>Networking also allows guest programs to reach your local network. Install trusted packages only. Some programs require unsupported hardware or system services. Selected packages download again on networked boots.</p>
     </details>
     <details id="nora">
       <summary><i data-icon="sparkles"></i>Set up Nora on your computer</summary>
       <p>Press <kbd>Alt</kbd> + <kbd>O</kbd>. Try “Open YouTube”, “Check RAM” or “Add task Review Python”. Direct commands work without a model.</p>
-      <p>For AI answers and action suggestions, run this once in PowerShell in the extracted folder. Reopen Assistant after the download. No hosted AI key is needed.</p>
+      <p>For answers on your CPU, open <b>Local AI · scheduled study</b> and choose <b>Install local AI</b>. Orbit downloads and verifies the 491 MB model. No hosted AI key is needed. The PowerShell alternative in your Orbit folder is</p>
       <pre><code>npm run model</code></pre>
-      <p>Check proposed actions before running them. Scheduled questions require a running server on an awake PC. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md#windows-startup">sign-in setup</a> for background operation.</p>
+      <p>Try “Find Linux package xeyes” or “Open XTerm”. Check proposed actions before running them. Follow-up questions can use the last two local answers. Use <b>Clear chat</b> or close Nora to forget them.</p>
+      <p>Scheduled questions require a running server on an awake PC. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md#windows-startup">sign-in setup</a> for background operation.</p>
     </details>
     <details id="backup">
       <summary><i data-icon="disk"></i>Protect your work</summary>
@@ -100,6 +102,13 @@
 cd orbit
 &amp; ".\Install Orbit.cmd"
 npm run desktop</code></pre>
+    <div>
+      <h3>Work on the website</h3>
+      <p>With Node.js 24+ and npm, run these commands in the repository. Visit <code>http://127.0.0.1:4181/</code> for the site or append <code>#preview</code> to open the demo directly. Only <code>dist/download</code> is intended for public hosting.</p>
+    </div>
+    <pre><code>npm ci
+npm run build:site
+npm run site:preview</code></pre>
   </section>
 </main>
 <footer><a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
