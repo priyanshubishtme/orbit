@@ -130,18 +130,42 @@ app.on("upgrade", (req, socket, head) => {
     return socket.destroy();
   wss.handleUpgrade(req, socket, head, (ws) => {
     busy = true;
-    let vm, control, tty;
+    let vm,
+      control,
+      tty,
+      sawConsole = false,
+      sawControl = false;
+    function streamError(kind, err) {
+      trace(
+        "Guest " + kind,
+        err.code,
+        "received console",
+        sawConsole,
+        "received control",
+        sawControl,
+      );
+      ws.close(4011, "Guest " + kind + " interrupted");
+    }
     const bridge = serial((s) => {
       control = s;
       bridge.close();
-      s.on("data", (buf) => ws.send(Buffer.concat([Buffer.from([1]), buf])));
-      s.on("error", () => ws.close());
+      s.on("data", (buf) => {
+        sawControl = true;
+        ws.send(Buffer.concat([Buffer.from([1]), buf]));
+      });
+      s.on("error", (err) => streamError("control", err));
     });
     const consolePort = serial((s) => {
       tty = s;
       consolePort.close();
-      s.on("data", (buf) => ws.send(Buffer.concat([Buffer.from([0]), buf])));
-      s.on("error", () => ws.close());
+      s.on("data", (buf) => {
+        if (!sawConsole) {
+          trace("Guest console started");
+          sawConsole = true;
+        }
+        ws.send(Buffer.concat([Buffer.from([0]), buf]));
+      });
+      s.on("error", (err) => streamError("console", err));
     });
     const stop = () => {
       tty?.destroy();
@@ -226,7 +250,7 @@ app.on("upgrade", (req, socket, head) => {
               busy = false;
               ws.close(4005, "Linux stopped");
             });
-            vm.stdin.on("error", () => ws.close());
+            vm.stdin.on("error", (err) => streamError("input", err));
             vm.stdout.on("data", (buf) =>
               ws.send(Buffer.concat([Buffer.from([0]), buf])),
             );

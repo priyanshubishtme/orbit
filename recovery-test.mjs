@@ -51,8 +51,8 @@ try {
     );
   }
   // Simulate a transport reset after the WebSocket opens. A reconnect is
-  // allowed only before the VM produces its first byte and before a user
-  // can type anything. The second attempt sends a byte and then drops.
+  // allowed before any control traffic. Simulate an empty reset, a kernel
+  // console reset, then a loss after the control channel is active.
   await page.addInitScript(() => {
     window.attempts = 0;
     const Original = window.WebSocket;
@@ -64,15 +64,17 @@ try {
       }
       send(data) {
         if (typeof data !== "string") throw Error("Unexpected command replay");
-        if (window.attempts === 2)
-          this.onmessage({ data: new Uint8Array([0, 65]).buffer });
-        this.onclose({ code: 1006, reason: "" });
+        if (window.attempts > 1)
+          this.onmessage({
+            data: new Uint8Array([window.attempts - 2, 65]).buffer,
+          });
+        this.onclose({ code: window.attempts === 2 ? 4011 : 1006, reason: "" });
       }
     };
   });
   await page.goto(url + "?app=Terminal");
   await retry.waitFor();
-  assert.equal(await page.evaluate(() => window.attempts), 2);
+  assert.equal(await page.evaluate(() => window.attempts), 3);
   assert.match(
     await page.innerText("#Terminal .terminalNotice"),
     /Linux server disconnected/,
