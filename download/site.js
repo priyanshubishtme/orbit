@@ -1,0 +1,176 @@
+import {createElement,ArrowUpRight,ArrowDownToLine,CirclePlay,SlidersHorizontal,BookOpen,SquareTerminal,Monitor,Sparkles,HardDrive,X,ArrowRight,Copy,RotateCcw,Maximize,Play,Pause} from "lucide";
+import {appIcon} from "../art.js";
+import {sky} from "../sky.js";
+import "./demo.css";
+
+const icons={external:ArrowUpRight,download:ArrowDownToLine,play:CirclePlay,sliders:SlidersHorizontal,book:BookOpen,terminal:SquareTerminal,monitor:Monitor,sparkles:Sparkles,disk:HardDrive,close:X,arrow:ArrowRight};
+const $=s=>document.querySelector(s);
+const make=(parent,tag,cls,text)=>{
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ if(text!=null)node.textContent=text;
+ parent.append(node);
+ return node;
+};
+function button(parent,title,action,icon,show=true){
+ const b=make(parent,"button","",show?title:"");
+ b.ariaLabel=b.title=title;
+ if(icon)b.prepend(createElement(icon));
+ b.onclick=action;
+ return b;
+}
+for(const el of document.querySelectorAll("[data-icon]"))el.replaceWith(createElement(icons[el.dataset.icon]));
+for(const block of document.querySelectorAll("pre")){
+ const code=block.querySelector("code");
+ const copy=button(block,"Copy command",async()=>{
+  try{await navigator.clipboard.writeText(code.textContent);copy.textContent="Copied"}
+  catch{window.getSelection().selectAllChildren(code);copy.textContent="Selected"}
+  setTimeout(()=>copy.replaceChildren(createElement(Copy)),2000);
+ },Copy,false);
+}
+const dialog=$("#preview");
+const demo=make($("#embed"),"div","demo");
+const bar=make(demo,"div","demo-bar");
+make(bar,"strong",null,"Orbit");
+make(bar,"span",null,"Preview");
+const expand=button(bar,"Expand preview",()=>location.hash="preview",Maximize,false);
+const time=make(bar,"time");
+const greeting=make(demo,"div","welcome");
+const date=make(greeting,"div");
+const hour=make(greeting,"div","hour");
+make(greeting,"em",null,"Time to learn");
+const tile=button(demo,"Start a focus session",()=>open("Focus"),null,false);
+tile.className="timer-tile";
+const caption=make(tile,"span",null,"Focus");
+caption.prepend(createElement(CirclePlay));
+const timer=make(tile,"b");
+const nora=button(demo,"Meet Nora",()=>open("Assistant"),null,false);
+nora.className="nora";
+const dock=make(demo,"div","demo-dock");
+const panel=make(demo,"section","demo-panel");
+panel.hidden=true;
+const title=make(panel,"div","demo-title");
+const heading=make(title,"strong");
+const close=button(title,"Close window",()=>open(null),X,false);
+const pane=make(panel,"div","demo-pane");
+const apps={Settings:"Settings",Notes:"Notes",Focus:"Focus",Assistant:"Nora"};
+for(const [id,label] of Object.entries(apps)){
+ const b=button(dock,label,()=>open(id),null,false);
+ b.dataset.app=id;
+ b.append(appIcon(id));
+}
+let state,active,previous,clock,flow;
+const wallpapers={Night:"url("+new URL("../public/night.png",import.meta.url).href+")"};
+function wallpaper(name){
+ if(!wallpapers[name]){
+   const canvas=document.createElement("canvas");
+   sky(name,canvas,1040,650);
+   wallpapers[name]="url("+canvas.toDataURL("image/jpeg",.92)+")";
+ }
+ return wallpapers[name];
+}
+function tick(){
+ const now=new Date();
+ const value=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:state.twelve});
+ time.textContent=hour.textContent=value;
+ date.textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+ if(state.until){
+  state.left=Math.max(0,Math.ceil((state.until-Date.now())/1000));
+  if(!state.left){state.until=0;if(active==="Focus")open("Focus")}
+ }
+ timer.textContent=String(Math.floor(state.left/60)).padStart(2,"0")+":"+String(state.left%60).padStart(2,"0");
+ if(active==="Focus"&&clock){
+  clock.textContent=timer.textContent;
+  flow.style.setProperty("--fill",100*(1-state.left/state.length)+"%");
+ }
+}
+function apply(){
+ demo.dataset.mode=state.mode;
+ demo.style.backgroundImage=wallpaper(state.wall);
+ nora.hidden=!state.mascot;
+ tick();
+}
+function open(id){
+ if(!active&&id)previous=document.activeElement;
+ active=id;panel.hidden=!id;
+ for(const b of dock.children)b.setAttribute("aria-pressed",String(b.dataset.app===id));
+ if(!id){previous?.focus({preventScroll:true});return}
+ heading.textContent=apps[id];
+ pane.replaceChildren();
+ pane.scrollTop=0;
+ if(id==="Settings"){
+  for(const [label,key,options] of [["Theme","mode",["Light","Dark","Tide","Rose"]],["Wallpaper","wall",["Night","Fjord","Dusk","Aurora"]]]){
+   make(pane,"b",null,label);
+   const list=make(pane,"div","swatches");
+   for(const name of options){
+    const b=button(list,name,()=>{
+      state[key]=name;
+      apply();
+      for(const other of list.children)other.setAttribute("aria-pressed",String(other===b));
+    });
+    b.setAttribute("aria-pressed",String(name===state[key]));
+    const sample=document.createElement("span");
+    if(key==="mode"){sample.dataset.mode=name;sample.textContent="Aa"}
+    else sample.style.backgroundImage=wallpaper(name);
+    b.prepend(sample);
+   }
+  }
+  for(const [label,key] of [["12-hour clock","twelve"],["Show Nora","mascot"]]){
+    const row=make(pane,"label","switch",label);
+    const input=make(row,"input");
+    input.type="checkbox";input.checked=state[key];
+    input.onchange=()=>{state[key]=input.checked;apply()};
+  }
+ }else if(id==="Notes"){
+   const area=make(pane,"textarea");
+   area.ariaLabel="Preview note";area.placeholder="What do you want to learn today?";
+   area.value=state.note;
+   area.oninput=()=>state.note=area.value;
+   make(pane,"small",null,"This note lasts until you reset or reload the preview.");
+ }else if(id==="Focus"){
+   flow=make(pane,"div","dial");
+   clock=make(flow,"strong");
+   tick();
+   const controls=make(pane,"div","time-controls");
+   button(controls,state.until?"Pause":"Start",()=>{
+     if(!state.left)state.left=state.length;
+     state.until=state.until?0:Date.now()+state.left*1000;
+     open("Focus");
+   },state.until?Pause:Play);
+   button(controls,"Reset timer",()=>{state.left=state.length;state.until=0;open("Focus")},RotateCcw,false);
+   for(const n of [5,25])button(controls,n+" min",()=>{state.length=state.left=n*60;state.until=0;open("Focus")});
+ }else{
+   const avatar=make(pane,"div","avatar");
+   make(avatar,"strong",null,"Hi, I’m Nora.");
+   make(pane,"p",null,"On Windows I can open apps, find lessons and help you study. Try a timer or write a note here.");
+   const row=make(pane,"div","time-controls");
+   button(row,"Take a note",()=>open("Notes"),BookOpen);
+   button(row,"Focus",()=>open("Focus"),CirclePlay);
+ }
+ close.focus({preventScroll:true});
+}
+function reset(){
+ state={mode:"Light",wall:"Night",twelve:false,mascot:true,note:"",until:0,left:1500,length:1500};
+ open(null);apply();
+}
+reset();setInterval(tick,1000);
+$("#customize").onclick=()=>open("Settings");
+$("#reset").onclick=reset;
+function exit(){history.replaceState(null,"",location.pathname+location.search);route()}
+$("#exit").onclick=exit;
+dialog.oncancel=e=>{e.preventDefault();if(active)open(null);else exit()};
+function route(){
+ const hash=location.hash.slice(1);
+ if(hash==="preview"){
+  $("#expanded").append(demo);
+  expand.hidden=true;
+  if(!dialog.open)dialog.showModal();
+ }else{
+  if(dialog.open){dialog.close();$("#embed").append(demo);expand.hidden=false;$(".try").focus({preventScroll:true})}
+  const section=document.getElementById(hash);
+  if(section?.tagName==="DETAILS"){section.open=true;section.scrollIntoView()}
+ }
+}
+window.addEventListener("hashchange",route);
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dialog.open&&active)open(null)});
+route();

@@ -106,13 +106,14 @@ const app = createServer((req, res) => {
     });
     return;
   }
+  if (path === "/download") return res.writeHead(302,{Location:"/download/"}).end();
   if (
     req.headers.host !== new URL(origin).host ||
-    !/^\/(?:|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(path)
+    !/^\/(?:|download\/(?:index\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(path)
   )
     return res.writeHead(404).end();
   if (req.url === "/vm/server.json") return res.end('{"available":true}');
-  const file = path === "/" ? "dist/index.html" : "dist" + path;
+  const file = "dist" + path + (path.endsWith("/") ? "index.html" : "");
   if (!existsSync(file)) return res.writeHead(404).end();
   res.setHeader(
     "Content-Type",
