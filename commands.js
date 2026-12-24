@@ -32,6 +32,14 @@ export function command(value, tools) {
     .trim()
     .replace(/^(?:please |can you |could you )/i, "")
     .trim();
+  if (/^(?:my goals?|study path|set my goals?|learning path)$/i.test(text))
+    return () => launch("Me")?.openPlan();
+  if (
+    /^(?:how (?:much|long) (?:have i|did i) stud(?:y|ied)(?: today)?|study time|my progress)\??$/i.test(
+      text,
+    )
+  )
+    return () => me.planSummary();
   const action = controlAction(text, tools);
   if (action) return action;
   const match = (re) => text.match(re)?.[1]?.trim();
@@ -45,7 +53,7 @@ export function command(value, tools) {
     return () => {
       const day = me.next();
       if (day) go(day);
-      else return "All 90 lessons complete.";
+      else return "Learning path complete.";
     };
   const task = match(
     /^(?:add (?:a )?(?:task|to-?do)|to-?do|task|remind me to)\s*:?\s+(.+)$/i,

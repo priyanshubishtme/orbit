@@ -1,0 +1,18 @@
+.plan-setup h1:focus{outline:none}
+.plan-setup label:not(.row){display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-weight:600;margin:14px 0}
+.plan-setup .row{justify-content:space-between;margin:15px 0}
+.plan-setup label.row{justify-content:start}
+#Me .plan-setup input:not([type=checkbox]){width:100%;max-width:none;min-width:0;padding:10px;border:1px solid var(--line)}
+.plan-setup [role=alert]{color:var(--green);font-weight:600}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px}
+.path-grid button{display:flex;flex-direction:column;align-items:start;text-align:left;padding:14px;gap:6px;white-space:normal;border:2px solid transparent}
+.path-grid button[aria-pressed=true]{background:var(--high);border-color:var(--green)}
+.path-grid span{font-size:.9rem;font-weight:400}
+.path-grid small{margin-top:auto}
+.my-path{border:1px solid var(--line);border-radius:18px;margin:15px 0;padding:8px 16px;overflow-wrap:anywhere}
+.my-path>summary{color:var(--green)}
+.my-path h2{margin:7px 0}
+.my-path progress,.plan-setup progress{width:100%;margin:5px 0}
+.my-path button{margin:4px 0;font-size:.88rem;text-align:left;white-space:normal}
+.my-path>details{margin:8px 0;border-block:1px solid var(--line)}
+.my-path blockquote{padding:12px;margin:8px 0;background:var(--shade);border-radius:12px;user-select:all}

@@ -91,7 +91,12 @@ export function introduce(p, { el, btn, launch, state, windows }, me) {
   const title = el(greeting, "h1");
   const message = el(greeting, "div");
   const choices = el(p, "div", null, "nori-choices");
-  btn(choices, "Academy", () => launch("Academy"), BookOpen);
+  const path = btn(
+    choices,
+    "Set my goals",
+    () => launch("Me")?.openPlan(),
+    BookOpen,
+  );
   btn(choices, "My progress", () => launch("Me"), ChartColumn);
   btn(
     choices,
@@ -104,6 +109,9 @@ export function introduce(p, { el, btn, launch, state, windows }, me) {
   );
   btn(choices, "Add apps", () => launch("Store"), PackagePlus);
   const update = () => {
+    path.lastChild.textContent = state.personal.goal
+      ? "Study path"
+      : "Set my goals";
     const name = state.name === "Student" ? "" : ", " + state.name;
     title.textContent = "Hi" + name + "!";
     message.textContent = state.personal.goal

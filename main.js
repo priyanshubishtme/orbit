@@ -215,6 +215,16 @@ const tools = {
   studySplit,
   notice,
   hostServer,
+  async project(course) {
+    const panel = launch("Academy");
+    if (!panel) return;
+    const { library } = await import("./library.js");
+    const progress = (state.library ??= { done: [], course, last: {} });
+    progress.course = course;
+    progress.last[course] ??= 0;
+    persist();
+    library(panel, tools, edit, () => academy(panel), me);
+  },
   apps: { names, lesson: (n) => lessons[n - 1]?.title },
   live,
 };
@@ -1100,6 +1110,7 @@ function settings(panel) {
         ? values[input.selectedIndex]
         : input.value.slice(0, 32);
       if (key === "name") {
+        me.draw();
         avatar.firstChild.textContent = state.name.slice(0, 1).toUpperCase();
         avatar.querySelector("strong").textContent = state.name || "Orbit";
       }

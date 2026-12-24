@@ -1,3 +1,4 @@
+import { progress, roadmap } from "./path.js";
 import { earlierUnfinished, carryUnfinished } from "./personal-tasks.js";
 import { appIcon } from "./art.js";
 import {
@@ -21,6 +22,8 @@ export function personal({
   hide,
   notice,
   apps,
+  studySplit,
+  project,
   live,
 }) {
   const $ = (s) => document.querySelector(s);
@@ -114,6 +117,7 @@ export function personal({
   const eyebrow = el(desk, "div", null, "greeting");
   const cards = el(desk, "div", null, "cards");
   const next = () => {
+    if (profile.goal) return progress(state).next;
     const i = state.completed;
     return Array.from({ length: 90 }, (_, n) => n + 1).find(
       (n) => !i.includes(n),
@@ -145,12 +149,19 @@ export function personal({
     const a = el(cards, "section", null, "today-lesson");
     const label = el(a, "div", null, "caption");
     label.append(createElement(BookOpen));
-    el(label, "small", "Academy");
-    el(label, "span", state.completed.length + " / 90");
+    const path = profile.goal && progress(state);
+    el(label, "small", path ? path.name : "Academy");
+    el(
+      label,
+      "span",
+      path
+        ? path.count + " / " + path.order.length
+        : state.completed.length + " / 90",
+    );
     el(a, "h2", n ? "Day " + n + " · " + apps.lesson(n) : "Path complete");
     const bar = el(a, "progress");
-    bar.max = 90;
-    bar.value = state.completed.length;
+    bar.max = path ? path.order.length : 90;
+    bar.value = path ? path.count : state.completed.length;
     bar.setAttribute("aria-label", "Academy progress");
     const more = btn(a, n ? "Continue learning" : "Review your work", () =>
       go(n || state.day),
@@ -239,7 +250,8 @@ export function personal({
       result.push(
         "Next lesson · Day " + dayNumber + " · " + apps.lesson(dayNumber),
       );
-    else result.push("All 90 lessons complete.");
+    else result.push("Learning path complete.");
+    if (profile.goal) result.push(planSummary());
     if (!profile.tracking) result.push("Activity tracking is paused.");
     else {
       const ranked = byTime(d.usage),
@@ -261,6 +273,25 @@ export function personal({
     if (focused()) result.push(countdown() + " left in focus.");
     return result.join("\n");
   }
+  const studyTime = () =>
+    Object.entries(today().usage)
+      .filter(([name]) => category(name) === "Study")
+      .reduce((n, [, sec]) => n + sec, 0);
+  function planSummary() {
+    const goal = profile.goal;
+    if (!goal) return brief();
+    const day = next();
+    const minutes = Math.ceil(goal.minutes - studyTime() / 60);
+    return (
+      (day ? "Next · " + apps.lesson(day) : goal.path + " complete") +
+      ". " +
+      (!profile.tracking
+        ? "Time tracking paused."
+        : minutes > 0
+          ? minutes + " min left today."
+          : "Daily goal reached.")
+    );
+  }
   function me(p) {
     p.replaceChildren();
     const d = today(),
@@ -277,9 +308,7 @@ export function personal({
     );
     el(p, "h1", state.name + "’s day");
     const row = el(p, "div", null, "row metrics");
-    const study = Object.entries(d.usage)
-      .filter(([name]) => category(name) === "Study")
-      .reduce((n, [, sec]) => n + sec, 0);
+    const study = studyTime();
     for (const [label, value] of [
       ["Active", used],
       ["Study", study],
@@ -290,6 +319,24 @@ export function personal({
       el(c, "small", label);
       el(c, "strong", time(value));
     }
+    roadmap(p, {
+      state,
+      el,
+      btn,
+      go,
+      launch,
+      apps,
+      open,
+      focused,
+      studyTime,
+      time,
+      tasks,
+      addTask,
+      changed,
+      studySplit,
+      project,
+      back: () => me(p),
+    });
     const rec = el(p, "div", null, "row");
     const minutes = el(rec, "input");
     minutes.type = "number";
@@ -335,7 +382,8 @@ export function personal({
         refresh();
       });
     const n = next();
-    if (n) btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
+    if (n && !profile.goal)
+      btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
     const form = el(p, "form", null, "row");
     const input = el(form, "input");
     input.placeholder = "Add a task";
@@ -610,6 +658,7 @@ export function personal({
     tasks,
     changed,
     brief,
+    planSummary,
     next,
   };
 }
