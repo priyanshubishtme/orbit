@@ -75,7 +75,7 @@ export function linuxApps({
   };
   function open(name) {
     const p = launch("Display");
-    if (p) show(p, name);
+    p?.launchX11?.(name);
   }
   async function change(name, add) {
     if (!valid(name) || builtins.includes(name))
@@ -369,73 +369,145 @@ export function linuxApps({
       );
     packages(p);
   }
-  function home(p) {
-    p.replaceChildren();
-    el(p, "h1", "Linux Store");
-    packages(p);
-  }
   function display(p) {
-    home(p);
+    const tabs = el(p, "div", null, "row x-sessions");
+    const library = el(p, "div");
+    const sessions = new Map();
+    const limit = live.ram >= 1536 ? 3 : 2;
+    function select(id) {
+      library.hidden = id !== 0;
+      back.setAttribute("aria-pressed", String(!id));
+      for (const [slot, session] of sessions) {
+        session.pane.hidden = slot !== id;
+        session.tab.setAttribute("aria-pressed", String(slot === id));
+        if (slot === id)
+          session.pane.querySelector("canvas")?.focus({ preventScroll: true });
+      }
+      p.scrollTop = 0;
+    }
+    const back = btn(tabs, "Apps", () => select(0), Boxes);
+    const row = el(library, "div", null, "row");
+    el(row, "h1", "Linux Store");
+    const size = el(row, "select");
+    size.ariaLabel = "New display size";
+    const dimensions = {
+      compact: [680, 420],
+      wide: [1024, 640],
+      large: [1280, 720],
+    };
+    for (const [key, dims] of Object.entries(dimensions))
+      el(size, "option", dims.join(" × ")).value = key;
+    el(
+      library,
+      "small",
+      "Keep up to " +
+        limit +
+        " apps open. Choose a size before launching. Closing this window ends all sessions.",
+    );
+    packages(library);
+    p.redrawPackages = library.redrawPackages;
+    p.launchX11 = (name) => {
+      if (!enabled || !online)
+        return notice("Start the Linux server with at least 1 GB of RAM.");
+      const slot = [1, 2, 3].find((i) => !sessions.has(i));
+      if (!slot || sessions.size >= limit)
+        return notice("End a Linux session to free a display.");
+      const pane = el(p, "div");
+      const tab = btn(tabs, slot + " · " + name, () => select(slot));
+      const end = async () => {
+        if (
+          !confirm(
+            "End " + name + "? Unsaved changes in this Linux app will be lost.",
+          )
+        )
+          return;
+        pane.remove();
+        tab.remove();
+        sessions.delete(slot);
+        select([...sessions.keys()].at(-1) || 0);
+        if (online) await request("display", [slot, "close"]);
+      };
+      sessions.set(slot, { pane, tab });
+      select(slot);
+      show(pane, name, slot, size.value, dimensions[size.value], end);
+    };
+    select(0);
     windows.get("Display").controller.signal.addEventListener("abort", () => {
-      if (online) request("display", ["close"]).catch(() => {});
+      if (online && sessions.size)
+        request("display", ["close"]).catch(() => {});
     });
   }
 
-  async function show(p, name) {
-    p.replaceChildren();
+  async function show(p, name, slot, size, [width, height], end) {
     const header = el(p, "div", null, "row");
-    btn(header, "← Apps", async () => {
-      home(p);
-      await request("display", ["close"]);
-    });
     el(header, "strong", name + " · X11");
     const status = el(header, "small", "Starting…");
-    const c = el(p, "canvas");
-    c.width = 680;
-    c.height = 420;
+    const zoom = btn(header, "Actual size", () => {
+      const fit = c.classList.toggle("fit");
+      zoom.textContent = fit ? "Actual size" : "Fit window";
+    });
+    btn(header, "End session", end);
+    const viewport = el(p, "div", null, "x-viewport");
+    const c = el(viewport, "canvas", null, "fit");
+    c.width = width;
+    c.height = height;
     c.tabIndex = 0;
-    c.style.cssText =
-      "width:100%;max-width:680px;background:#101321;display:block;margin:12px auto";
     c.setAttribute("aria-label", name + " guest display");
     el(
       p,
       "small",
-      "Click inside to focus. Opening another Linux window replaces this session.",
+      "Click to type or drag. Use Shift+Tab to leave the display.",
     );
     const ctx = c.getContext("2d");
-    const send = (...args) => request("display", args);
+    const send = (...args) => request("display", [slot, ...args]);
     let typing = false;
     const events = [];
     const input = (...args) => {
       c.ariaBusy = "true";
-      if (events.length >= 80)
-        return notice("Wait for Linux to finish typing.");
       const last = events.at(-1);
+      if (args[0] === "mousemove" && last?.[0] === "mousemove")
+        return void (events[events.length - 1] = args);
+      if (events.length >= 80 && args[0] !== "mouseup")
+        return notice("Wait for Linux to finish typing.");
       if (typing && args[0] === "key" && /^[ -~]$/.test(args[1])) {
         if (last?.[0] === "type" && last[1].length < 256) last[1] += args[1];
         else events.push(["type", args[1]]);
       } else events.push(args);
     };
+    const pointer = (e, kind, button) => {
+      const r = c.getBoundingClientRect();
+      const coord = (pixels, total, resolution) =>
+        Math.min(
+          resolution - 1,
+          Math.max(0, Math.floor((pixels * resolution) / total)),
+        );
+      input(
+        kind,
+        coord(e.clientX - r.left, r.width, width),
+        coord(e.clientY - r.top, r.height, height),
+        button,
+      );
+    };
     c.onwheel = (e) => {
       if (document.activeElement !== c || !e.deltaY || e.ctrlKey) return;
       e.preventDefault();
-      const r = c.getBoundingClientRect();
-      input(
-        "click",
-        Math.floor((e.offsetX * 680) / r.width),
-        Math.floor((e.offsetY * 420) / r.height),
-        e.deltaY < 0 ? 4 : 5,
-      );
+      pointer(e, "click", e.deltaY < 0 ? 4 : 5);
     };
-    c.onmousedown = (e) => {
+    let drag;
+    c.onpointerdown = (e) => {
+      if (drag || e.button > 2) return;
       c.focus();
-      const r = c.getBoundingClientRect();
-      input(
-        "click",
-        Math.floor((e.offsetX * 680) / r.width),
-        Math.floor((e.offsetY * 420) / r.height),
-        e.button + 1,
-      );
+      c.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, button: e.button + 1 };
+      pointer(e, "mousedown", drag.button);
+    };
+    c.onpointermove = (e) => {
+      if (drag?.id === e.pointerId) pointer(e, "mousemove", drag.button);
+    };
+    c.onpointerup = c.onlostpointercapture = (e) => {
+      if (drag?.id !== e.pointerId) return;
+      pointer(e, "mouseup", drag.button);
+      drag = null;
     };
     c.oncontextmenu = (e) => e.preventDefault();
     c.onkeydown = (e) => {
@@ -462,7 +534,7 @@ export function linuxApps({
       input("key", e.ctrlKey ? "ctrl+" + key.toLowerCase() : key);
     };
     try {
-      const features = await send("open", name);
+      const features = await send("open", name, size);
       typing = features?.typing;
       if (!c.isConnected) return;
       if (typing) {
@@ -491,10 +563,15 @@ export function linuxApps({
         };
       }
       status.textContent = "Waiting for the first Linux window…";
-      c.focus();
+      if (c.offsetWidth) c.focus({ preventScroll: true });
       while (c.isConnected) {
         if (c.offsetWidth && !document.hidden) {
-          while (c.dataset.rendered && events.length && c.isConnected)
+          while (
+            c.dataset.rendered &&
+            events.length &&
+            c.isConnected &&
+            c.offsetWidth
+          )
             await send(...events.shift());
           if (!events.length) c.ariaBusy = "false";
           if (!c.isConnected) return;
@@ -513,7 +590,7 @@ export function linuxApps({
               a[i + 2] = b;
               a[i + 3] = 255;
             }
-            ctx.putImageData(new ImageData(a, 680, 420), 0, 0);
+            ctx.putImageData(new ImageData(a, width, height), 0, 0);
             if (!c.dataset.rendered) {
               let lit = 0;
               for (let j = 0; j < a.length && lit < 120; j += 4)

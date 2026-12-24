@@ -24,7 +24,7 @@ try {
       .locator("#Display .linux-grid button")
       .filter({ hasText: name })
       .click();
-    const canvas = p.locator("#Display canvas[data-rendered]");
+    const canvas = p.locator("#Display canvas[data-rendered]:visible");
     await canvas.waitFor({ timeout: 30000 });
     await p.waitForFunction(
       () => {
@@ -47,7 +47,59 @@ try {
     await canvas.screenshot({ path: "cache/" + name + ".png" });
     if (name === "xterm") {
       await canvas.click({ position: { x: 65, y: 55 } });
-      await p.keyboard.type("touch graphical");
+      await p.keyboard.type("export ORBIT_NAME=graphical");
+      await p.keyboard.press("Enter");
+      await p.waitForSelector("#Display canvas[aria-busy=false]");
+      await p.click("#Display .x-sessions button:first-child");
+      await p.getByLabel("New display size").selectOption("wide");
+      await p
+        .locator("#Display .linux-grid button")
+        .filter({ hasText: "xclock" })
+        .click();
+      await canvas.waitFor({ timeout: 45000 });
+      assert.equal(await canvas.getAttribute("width"), "1024");
+      await p
+        .getByText("Actual size", { exact: true })
+        .filter({ visible: true })
+        .click();
+      assert.equal(await canvas.evaluate((c) => c.clientWidth), 1024);
+      await p.locator("#Display .x-sessions button:first-child").click();
+      await p.getByLabel("New display size").selectOption("large");
+      await p
+        .locator("#Display .linux-grid button")
+        .filter({ hasText: "xcalc" })
+        .click();
+      await canvas.waitFor({ timeout: 45000 });
+      assert.equal(await canvas.getAttribute("width"), "1280");
+      assert.equal(
+        await p.locator("#Display canvas[data-rendered]").count(),
+        3,
+      );
+      await p.mouse.move(
+        ...(await canvas.evaluate((c) => {
+          const { left, top } = c.getBoundingClientRect();
+          return [left + 35, top + 100];
+        })),
+      );
+      await p.mouse.down();
+      await p.mouse.move(180, 180, { steps: 10 });
+      await p.mouse.up();
+      await p.waitForSelector("#Display canvas[aria-busy=false]:visible");
+      p.once("dialog", (d) => d.accept());
+      await p
+        .getByText("End session", { exact: true })
+        .filter({ visible: true })
+        .click();
+      await p
+        .locator("#Display .x-sessions button")
+        .filter({ hasText: "xterm" })
+        .click();
+      assert.equal(
+        await p.locator("#Display canvas[data-rendered]").count(),
+        2,
+      );
+      await canvas.focus();
+      await p.keyboard.type('touch "$ORBIT_NAME"');
       await p.keyboard.press("Enter");
       await p.waitForTimeout(8500);
       await canvas.screenshot({ path: "cache/input.png" });

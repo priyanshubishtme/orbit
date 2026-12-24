@@ -12,3 +12,11 @@
 .pkg-art{display:grid;place-items:center;border-radius:14px;background:#ffe8c5;color:#aa5a1c;width:44px;height:44px}
 .package-results .entry:nth-child(3n) .pkg-art{background:#d8f5ea;color:#147461}
 .package-results .entry:nth-child(3n + 1) .pkg-art{background:#e2e6fc;color:#3d4a91}
+
+.x-sessions{padding:5px;background:var(--shade);border-radius:16px;margin-bottom:12px}
+.x-sessions button{overflow-wrap:anywhere;background:transparent}
+.x-sessions button[aria-pressed=true]{background:var(--bg);box-shadow:0 2px 6px #18204820}
+.x-viewport{overflow:auto;background:#101321;border-radius:10px;margin:10px auto;max-height:68vh}
+.x-viewport:focus-within{outline:2px solid var(--accent)}
+.x-viewport canvas{touch-action:none;display:block;margin:auto;outline:none}
+.x-viewport .fit{max-width:100%}
