@@ -12,7 +12,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(15000);
-  await p.goto("http://localhost:4173");
+  await p.goto(process.env.URL || "http://localhost:4173");
   await p.locator(".clock").waitFor();
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();

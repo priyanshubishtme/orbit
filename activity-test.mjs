@@ -9,7 +9,7 @@ try {
   await p.route("https://example.org/**", (r) =>
     r.fulfill({ contentType: "text/html", body: "<p>Reading</p>" }),
   );
-  await p.goto("http://localhost:4173/");
+  await p.goto(process.env.URL || "http://localhost:4173/");
   const open = (name) => p.click("nav [title=" + name + "]");
   const close = (name) => p.click("#" + name + " [title=Close]");
   const navigate = async () => {

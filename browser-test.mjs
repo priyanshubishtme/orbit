@@ -6,7 +6,7 @@ for (const engine of [chromium, firefox, webkit]) {
     const ctx = await b.newContext();
     const p = await ctx.newPage();
     p.setDefaultTimeout(20000);
-    await p.goto("http://localhost:4173");
+    await p.goto(process.env.URL || "http://localhost:4173");
     await p.waitForSelector(".clock");
     const app = (n) => p.click('nav [title="' + n + '"]');
     await app("Editor");

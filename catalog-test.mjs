@@ -6,7 +6,7 @@ try {
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("http://localhost:4173/");
+  await p.goto(process.env.URL || "http://localhost:4173/");
   await p.click("nav [title=Academy]");
   await p.getByText("CodeCrafters · 12 projects").click();
   await p.locator("[data-course=shell]").waitFor();
