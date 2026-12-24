@@ -152,6 +152,14 @@ async function restoreHome(files, status) {
   snapshot = files;
 }
 export async function boot(ram, status, options = {}) {
+  try {
+    await startGuest(ram, status, options);
+  } catch (error) {
+    disconnected = "Linux failed · " + error.message;
+    status(disconnected);
+  }
+}
+async function startGuest(ram, status, options) {
   const files = await disk();
   const file = (name) => ({ url: "/vm/" + name });
   if (options.engine === "Server") {
@@ -220,7 +228,20 @@ export async function boot(ram, status, options = {}) {
         handlers[+name[6]] = fn;
       },
     };
-  } else
+  } else {
+    if (!window.V86)
+      await new Promise((resolve, reject) => {
+        const loader = document.createElement("script");
+        loader.src = "/vm/libv86.js";
+        loader.onload = resolve;
+        loader.onerror = () =>
+          reject(
+            Error(
+              "Browser emulator unavailable. Rebuild Orbit or check the connection.",
+            ),
+          );
+        document.head.append(loader);
+      });
     vm = new V86({
       wasm_path: "/vm/v86.wasm",
       bios: file("seabios.bin"),
@@ -235,6 +256,7 @@ export async function boot(ram, status, options = {}) {
       disable_speaker: true,
       cmdline: "console=ttyS0 quiet random.trust_cpu=on nokaslr",
     });
+  }
   const timer = setTimeout(() => status("Slow boot · check Terminal"), 45000);
   term.onData((s) => {
     if (online) vm.serial_send_bytes(0, encoder.encode(s));
@@ -268,7 +290,7 @@ export async function boot(ram, status, options = {}) {
         online = true;
         status("Linux online");
         setInterval(() => {
-          if (online && !pending)
+          if (online && !pending && !replacing)
             save(true)
               .then(() => status("Linux online"))
               .catch((e) => status(e.message));
@@ -281,7 +303,11 @@ export async function boot(ram, status, options = {}) {
         }
       }
     } catch (e) {
-      status(e.message);
+      if (!online) {
+        clearTimeout(timer);
+        disconnected ||= "Linux setup failed · " + e.message;
+      }
+      status(disconnected || e.message);
     }
   });
 }

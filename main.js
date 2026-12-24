@@ -284,7 +284,10 @@ function economical() {
   );
 }
 function refreshDesk() {
+  const previous = document.body.dataset.efficient;
   document.body.dataset.efficient = String(economical());
+  if (previous !== document.body.dataset.efficient) background(state.wall);
+  term.options.cursorBlink = !economical();
   const mascot = document.querySelector(".summon");
   if (mascot) mascot.hidden = !!state.quiet;
   document.querySelector(".clock").hidden = !!state.hideClock;
@@ -1457,8 +1460,10 @@ window.onbeforeunload = (e) => {
     e.returnValue = true;
   }
 };
+let resizeScene;
 window.onresize = () => {
-  background(state.wall);
+  clearTimeout(resizeScene);
+  resizeScene = setTimeout(() => background(state.wall), 120);
   for (const w of windows.values()) {
     if (w.dataset.snap && innerWidth < 820) snap(w);
     if (w.offsetLeft + w.offsetWidth > innerWidth) w.style.left = "0";

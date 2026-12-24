@@ -517,7 +517,11 @@ export function linuxApps({
     const send = (...args) => request("display", [slot, ...args]);
     let typing = false;
     const events = [];
+    let idle = 0,
+      wake;
     const input = (...args) => {
+      idle = 0;
+      wake?.();
       c.ariaBusy = "true";
       const last = events.at(-1);
       if (args[0] === "mousemove" && last?.[0] === "mousemove")
@@ -631,8 +635,11 @@ export function linuxApps({
           if (!events.length) c.ariaBusy = "false";
           if (!c.isConnected) return;
           const data = await send("frame");
+          idle = data ? 0 : idle + 1;
           if (data) {
-            const bytes = Uint8Array.from(atob(data), (v) => v.charCodeAt(0));
+            const bytes = Uint8Array.fromBase64
+              ? Uint8Array.fromBase64(data)
+              : Uint8Array.from(atob(data), (v) => v.charCodeAt(0));
             const stream = new Blob([bytes])
               .stream()
               .pipeThrough(new DecompressionStream("deflate"));
@@ -661,9 +668,21 @@ export function linuxApps({
           !c.offsetWidth || document.hidden
             ? 700
             : document.body.dataset.efficient === "true" && !events.length
-              ? 420
+              ? idle >= 3
+                ? 1100
+                : 420
               : 180;
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise((resolve) => {
+          const handle = setTimeout(
+            resolve,
+            events.length && c.offsetWidth && !document.hidden ? 0 : delay,
+          );
+          wake = () => {
+            clearTimeout(handle);
+            resolve();
+          };
+        });
+        wake = null;
       }
     } catch (e) {
       status.textContent = e.message;

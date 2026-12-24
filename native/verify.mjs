@@ -34,6 +34,7 @@ try {
   if (!ready || service.exitCode !== null)
     throw Error("Could not start the isolated Orbit test server");
   const suites = {
+    "--budget": ["budget"],
     "--storage": ["storage"],
     "--nano": ["nano"],
     "--library": ["library"],

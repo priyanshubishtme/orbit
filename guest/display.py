@@ -23,7 +23,7 @@ class Session:
         self.server = self.client = self.last = None
 
     def tool(self, *args):
-        return sp.run(["xdotool", *args], env=self.env, capture_output=True, timeout=3)
+        return sp.run(["xdotool", *args], env=self.env, capture_output=True, timeout=8)
 
     def close(self):
         for proc in (self.client, self.server):
@@ -52,11 +52,16 @@ class Session:
             self.server = sp.Popen(["Xvfb", self.env["DISPLAY"], "-screen", "0",
                                     f"{self.width}x{self.height}x24", "-nolisten", "tcp",
                                     "-noreset", "-fbdir", str(self.screen)], **opts)
-            for _ in range(100):
+            deadline = time.monotonic() + 23
+            while time.monotonic() < deadline:
                 if self.server.poll() is not None:
                     raise ValueError((self.screen / "log").read_text(errors="replace")[-500:])
-                if (self.screen / "Xvfb_screen0").exists() and self.tool("getdisplaygeometry").returncode == 0:
-                    break
+                if (self.screen / "Xvfb_screen0").exists():
+                    try:
+                        if self.tool("getdisplaygeometry").returncode == 0:
+                            break
+                    except sp.TimeoutExpired:
+                        continue
                 time.sleep(.1)
             else:
                 raise ValueError("X11 did not start in time")
@@ -65,8 +70,12 @@ class Session:
                 argv = ["/usr/bin/xterm", *apps["xterm"], "-hold", "-e", *argv]
                 name = "xterm"
             self.client = sp.Popen(argv, **opts)
-            for _ in range(30):
-                ids = self.tool("search", "--onlyvisible", "--class", "^" + re.escape(name) + "$").stdout.splitlines()
+            deadline = time.monotonic() + 12
+            while time.monotonic() < deadline:
+                try:
+                    ids = self.tool("search", "--onlyvisible", "--class", "^" + re.escape(name) + "$").stdout.splitlines()
+                except sp.TimeoutExpired:
+                    continue
                 if ids:
                     self.tool("windowfocus", ids[-1].decode())
                     break

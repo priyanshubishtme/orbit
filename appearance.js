@@ -20,7 +20,18 @@ export function background(name) {
   const art = image(name);
   scene.hidden = !!art;
   document.body.style.backgroundImage = art || "none";
-  if (!art) sky(name);
+  if (!art) {
+    const scale =
+      document.body.dataset.efficient === "true"
+        ? Math.min(1, 960 / innerWidth, 640 / innerHeight)
+        : 1;
+    sky(
+      name,
+      scene,
+      Math.ceil(innerWidth * scale),
+      Math.ceil(innerHeight * scale),
+    );
+  } else if (scene.width > 1) scene.width = scene.height = 1;
 }
 export function looks(p, select, el, btn, key) {
   const area = el(p, "div", null, "samples " + key);

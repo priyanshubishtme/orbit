@@ -317,7 +317,9 @@ app.on("upgrade", (req, socket, head) => {
             vm.on("close", (code, signal) => {
               trace("Guest stopped", code, signal);
               busy = false;
-              ws.close(4005, "Linux stopped");
+              if (ws.readyState === 1 && sawConsole && !sawControl && !drive)
+                ws.close(4011, "Linux stopped during startup");
+              else ws.close(4005, "Linux stopped");
             });
             vm.stdin.on("error", (err) => streamError("input", err));
             vm.stdout.on("data", (buf) =>

@@ -38,7 +38,10 @@ try {
     .filter({ hasText: /nano .*XTerm/ })
     .click();
   const canvas = p.locator("#Display canvas[data-rendered]");
-  await canvas.waitFor();
+  await canvas.waitFor().catch(async e => {
+    console.error("Linux display", await p.locator("#Display").allInnerTexts(), errors);
+    throw e;
+  });
   await p.waitForTimeout(1700);
   const type = async (text) => {
     await p.getByLabel("Text for Linux").fill(text);
