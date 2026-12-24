@@ -11,11 +11,40 @@ The host needs additional memory for the browser, emulator and operating system.
 
 **For graphical Linux apps and local AI** use the local server. See [Windows startup, Linux apps, assistant and recovery](RUNBOOK.md) for step-by-step instructions.
 
+## Windows desktop
+
+Open **Orbit** from the Windows desktop or Start menu. The Windows executable hosts Orbit and gives each web tab a top-level WebView2 browser. Open Browser → YouTube to use the full site. Try **Ask Orbit** to put Assistant next to the page. The web edition is still available for devices without the Windows app.
+
+**First setup from source** requires x64 Windows, Node and Python as below, the WebView2 Evergreen Runtime, Edge, Windows tar and the .NET Framework 4.x C# compiler. Install QEMU as described under Local Linux server. From the repository root run the following commands.
+
+```sh
+npm ci
+npm run build
+npm run build:server
+npm run model
+npm run desktop:install
+npm run desktop
+```
+
+The model is optional for direct controls. Local answers and **Plan with local AI** require it. The installer builds `cache/desktop/Orbit.exe` and adds per-user shortcuts. Keep the workspace and cache in place. The app uses the existing server at 127.0.0.1:4180, starts the registered Orbit task if necessary or starts a local server for this session. For scheduled jobs after exiting the app, configure [Windows startup](RUNBOOK.md#windows-startup).
+
+**Moving an existing workspace** uses Settings → Save now → Export in the original browser. Close its Orbit tab before launching the Windows app, then use Settings → Restore there. Restore replaces that profile’s workspace. The two clients have separate storage. Website sign-ins stay in the respective browser profiles. Drive files and scheduled jobs remain on the local server.
+
+See the [desktop controls and limits](RUNBOOK.md#windows-browser-and-controls) for commands, data locations, troubleshooting and updates.
+
+## Your first study session
+
+1. Open **Orbit** from Start. Wait for **Linux online**. Choose Nori, the astronaut at the bottom right, or press **Alt+O**.
+2. Choose **Set my goals**. Add a nickname, current project, goal, path and daily target. Review tracking before you save.
+3. Choose **Study now** to add the next lesson to My day and open Academy beside Notes. Edit and save the lesson file. Passing its Linux checks advances the plan. Open **My day** to change paths, pair a YouTube lecture with Notes, try a CodeCrafters project or get a practice prompt for Codex.
+4. In the web and front-end paths, expand **Build a responsive portfolio**. Save `portfolio.html`, compare phone and laptop previews, and run the checks. **Editor → Add as app** puts your page in Launcher.
+5. In **Store → Add app**, pin a website or a saved Linux file. **Store → Linux packages** installs applications from Alpine on a networked server guest. See [app installation and activity](RUNBOOK.md#your-apps-and-study-time).
+
 ## Open a configured workspace
 
-On Windows with the Orbit sign-in task registered, double-click **Start Orbit.cmd** or open [Orbit on this computer](http://127.0.0.1:4180/). The launcher checks the local service and starts it if needed. A new computer needs the builds and setup below first. The active Linux session belongs to one tab. Use the same browser profile and address to return to your files.
+On Windows with the Orbit sign-in task registered, double-click **Start Orbit.cmd** or open [Orbit on this computer](http://127.0.0.1:4180/). The command file launches the desktop executable when built. Otherwise it checks the local service and opens the web edition. A new computer needs the builds and setup below first. The active Linux session belongs to one tab. Use the same browser profile and address to return to your files.
 
-For a dedicated window, use the browser’s install option on the Orbit page if offered. The app uses the same local service as the page. The web app manifest provides shortcuts for Academy, My day, Browser and Terminal on supported systems. No files are uploaded during installation.
+For a dedicated window in the web edition, use the browser’s install option on the Orbit page if offered. The app uses the same local service as the page. The web app manifest provides shortcuts for Academy, My day, Browser and Terminal on supported systems. No files are uploaded during installation.
 
 - **Store** offers six optional desktop apps. Select Installed to manage them. Linux packages opens the guest catalog. Use System in Settings to choose Server, allow guest internet and reboot for package downloads.
 - **Launcher** finds apps by name or by terms such as YouTube, tasks and Linux apps. After installation, search a Linux command such as nano to open it in XTerm. Custom programs can also be launched in X11.
@@ -71,10 +100,10 @@ The model step is optional for Linux. It downloads approximately 491 MB. If the 
 - **Test modules** appears in Files for test*.py files. Select their folder to run Python unittest discovery from there. Use a test file alongside the module it imports. The guest has the Python standard library. Saved-file runs and server tests time out after 20 seconds. The slower 32-bit guest allows 45 seconds for tests. Output is capped.
 - **Me** shows local foreground time, study categories, daily limits, tasks, seven days of activity and a text portfolio export. Choose study tools before starting a focus session. Player can be enabled for local lectures. Focus blocks Orbit link launches and the networked terminal. It cannot enforce restrictions in other tabs or stop previously started Linux processes.
 - In **Me**, choose **Carry unfinished tasks** to copy incomplete tasks from earlier days into today. Completed tasks stay in history, and previously carried tasks are not copied twice.
-- **Browser** opens HTTPS pages in tabs, searches Academy and Wikipedia, saves favorites and sends video links to Player. Back and Forward follow addresses entered in Orbit. A site can forbid embedding, require authentication or navigate within its own frame. Use **Open in new tab** in those cases. A new tab uses your regular browser. Submitting a search term sends it to Wikipedia. Web and YouTube search buttons open the respective sites.
+- **Web edition Browser** opens HTTPS pages in tabs, searches Academy and Wikipedia, saves favorites and sends video links to Player. Back and Forward follow addresses entered in Orbit. A site can forbid embedding, require authentication or navigate within its own frame. Use **Open in new tab** in those cases. A new tab uses your regular browser. Submitting a search term sends it to Wikipedia. Web and YouTube search buttons open the respective sites.
 - **Player** accepts YouTube links, IDs and local media. Search the lesson playlist by title or author. Save video adds the link to Browser favorites and Player. A timestamp in the pasted link carries through to favorites and video notes. Local files support speed changes, skip controls and timestamp notes. Reselect the original file to resume it. Minimizing stops the YouTube frame and pauses local media. Some videos require YouTube itself.
-- **Me** can display time by domain while a page or YouTube player is in front. It groups time by the original domain, including after redirects. Counts exclude browsing elsewhere. Switch tracking off to suspend collection and daily limits, or clear history. The optional **Board** app shares today’s checklist. Older Board lists stay intact until you choose to bring them into today.
-- **Assistant actions** work from typed instructions in the local edition. Try `Daily brief`, `Add task Read about pipes`, `My tasks`, `Complete task 1`, `Next lesson`, `Day 42`, `Note Read chapter 2`, `Open browser`, `Play Linux`, `Check RAM` or `Focus 25 min`. Check the button label before pressing Enter. Run action uses built-in commands. A video title without a playlist match opens YouTube search. Focus blocks external links.
+- **Me** can display time by domain while a page or YouTube player is in front. Windows tracks the current top-level hostname. The web edition uses the submitted hostname. Counts exclude browsing elsewhere. Switch tracking off to suspend collection and daily limits, or clear history. The optional **Board** app shares today’s checklist. Older Board lists stay intact until you choose to bring them into today.
+- **Assistant actions** work from typed instructions in the local edition. Try `Daily brief`, `Add task Read about pipes`, `My tasks`, `Complete task 1`, `Next lesson`, `Day 42`, `Note Read chapter 2`, `Open browser`, `Play Linux`, `Check RAM` or `Focus 25 min`. Check the button label before pressing Enter. Run action uses built-in commands. A video title without a playlist match opens YouTube search. In the desktop app, YouTube results and web links open inside Orbit. Focus blocks external links.
 - **Assistant** is exclusive to the loopback server. For a free-form question, press Enter when Generate locally appears. Choose Save answer in Notes to keep the reply. It can run local AI questions and scheduled study prompts on the server while your tab is closed. It also searches lessons and personal notes locally, opens web searches, and prepares Gmail or WhatsApp drafts for review. On the local server a Wikipedia lookup sends the requested topic to Wikipedia through the server. These external actions require connectivity independent of the guest network setting. No API key is required.
 
 ## Saving and recovery
@@ -89,7 +118,7 @@ Export makes a plaintext JSON backup including notes, activity records, tasks, p
 
 The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256, guest/server.sha256 and guest/graphics.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
 
-- Run `npm run verify:desktop` against preview for installability, the Store, split view, screen time, recovery, desktop apps, browsers and live web playback. Run `npm run verify:server` separately against an idle local server with the model installed. It exercises the assistant, Linux apps, Nano editing, installations, upgrades, files and course tests. These checks require network access and the browser engines described below. They use temporary browser profiles. Close your own VM before the server suite.
+- After building, run `npm run verify:native` for the Windows host and live website tests. It builds an isolated test executable and uses a temporary server. Run `npm run verify:study` to test the guide, portfolio checks and custom apps in a separate guest. Run `npm run verify:desktop` for an isolated preview covering installability, the Store, split view, screen time, recovery, desktop apps, browsers and live web playback. Run `npm run verify:server` separately against an idle local server with the model installed. It exercises the assistant, Linux apps, Nano editing, installations, upgrades, files and course tests. These checks require network access and the browser engines described below. They use temporary browser profiles. Close your own VM before the server suite.
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
 - Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
 - Run node server-test.mjs against the local server with the VM free and internet available for the Wikipedia check. It uses a disposable browser profile with the drive disconnected.

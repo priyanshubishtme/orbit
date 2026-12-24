@@ -14,10 +14,15 @@
 - [x] Connect Assistant, Board and My day. Add an activity brief, domain timers, Linux memory reporting and privacy tests.
 - [x] Launch Alpine commands from the launcher, save from Nano in XTerm and verify the file in Editor.
 - [x] Add a Windows launch command, web app shortcuts, server disconnect recovery and clean shutdown of the sign-in task.
+- [x] Install a Windows host, route HTTPS sites, user-requested popups and YouTube inside Orbit, and connect local browser and app controls.
+- [x] Add Nori, goal setup, shared lesson paths, a responsive portfolio exercise, selected study sites and custom website and Linux file shortcuts.
 
 ## Scope and release gates
 
-- Embedding depends on each site and video owner. External tabs handle restricted pages, sign-ins and broader searches. Orbit cannot inspect navigation inside third-party frames. Domain totals estimate foreground time on addresses submitted through Orbit.
+- Windows shortcuts require an x64 checkout with local dependencies. There is no signed standalone installer or macOS or Linux desktop package. Some sign-ins, redirects, protected media and external protocols remain provider-dependent.
+- Investigate the intermittent pre-control QEMU exit under load. Offline diskless startup retries are bounded. Networked and persistent-disk sessions may need manual recovery.
+- Native website time estimates activity. Media controls target top-level players. The guide cannot distinguish study from distraction within the same domain.
+- In the web edition, embedding depends on each site and video owner. External tabs handle restricted pages, sign-ins and broader searches. Orbit cannot inspect navigation inside third-party frames. Domain totals estimate foreground time on addresses submitted through Orbit.
 - The web app still depends on the chosen origin. A browser installation does not bundle the local service or keep a Linux session alive after closing the tab.
 
 - A server with power, an active login and a running process is required for continuous local work. A personal laptop cannot compute during sleep or shutdown.

@@ -48,12 +48,24 @@ Adapted original app icons and the Bloom, Ember and Lagoon wallpaper renderer fr
 
 Selected public projects with a Python entry point and useful local exercises. Included two early-access machine learning projects with small fixtures. Transformed launcher commands to the saved Python paths, selected Python variants, skipped unrelated large-file assets and preserved the upstream notices. The hosted service and personal account are independent.
 
-When a reload races the previous guest shutdown, retry the initial socket handshake up to four times. After a successful connection, a disconnect still stops the machine to avoid replaying user commands.
+When a reload races the previous guest shutdown, retry the initial socket handshake up to four times. The Windows update below also covers resets during early boot.
 
 ## Integrated desktop
 
 - Kept the single Orbit identity, existing local storage keys, guest paths and separate browser profiles. The Store installs optional desktop modules without a package registry. Alpine downloads still require explicit guest internet access.
-- Use one origin for the installed app and the web desktop. The Windows launcher checks the existing limited sign-in task and opens the default browser. An installed window still needs the loopback server for private features. A parent-process check shuts down the background listener when Task Scheduler stops the wrapper.
-- Embed permitted HTTPS pages and YouTube videos directly. Use an external tab for restricted pages and search providers. Do not proxy around frame restrictions, copy login cookies or read third-party page contents. Record only the original domain and foreground duration for activity. Saved favorites, source notes and video links can contain full URLs.
+- Use one origin for the installed app and the web desktop. Without the Windows executable, the launcher checks the existing sign-in task and opens the default browser. An installed window still needs the loopback server for private features. A parent-process check shuts down the background listener when Task Scheduler stops the wrapper.
+- In the web edition, embed permitted HTTPS pages and YouTube videos directly. Use an external tab for restricted pages and search providers. Do not proxy around frame restrictions, copy login cookies or read third-party page contents. Record only the original domain and foreground duration for activity. Saved favorites, source notes and video links can contain full URLs.
 - Keep private AI in the local edition. Direct actions use a fixed set of handlers. A generated answer, a scheduled prompt and text from websites cannot run a command. The daily brief is compiled from local data. The memory check reads the guest kernel. Existing Board users choose when to import their list into My day.
 - Keep terminal and X11 launch choices separate for discovered Alpine executables. Display supports one active application. The launcher checks current installations so removed or failed packages disappear. Input helpers target the active guest application.
+
+
+## Windows app and guided study
+
+- Target x64 Windows on this PC. Build the WinForms host from source using the pinned WebView2 SDK. Keep the executable, runtime files and private profiles local. The shortcuts depend on this checkout. They launch the Windows host directly.
+- Use a separate top-level browser control per site tab. Disable host objects and site messaging. Route HTTPS popups requested by the user into Orbit. Block external URI schemes. Retain a separate loopback workspace profile with the original storage keys. Moving between browsers requires a deliberate export and restore.
+- Keep the installed host free of remote debugging. Compile a separate test host with temporary profiles and local debugging for automated checks. Use temporary ports for tests to avoid collisions with the normal listener and other local projects.
+- Retry early transport resets up to four times for offline, diskless guests, stopping retries when control traffic starts or input has been sent. Never replay a Linux command. Offer manual recovery after an interrupted session.
+- Nori is an original animated desktop companion. Direct user commands execute through Orbit's handlers. The local Qwen model may propose a single supported action. The user reviews it before execution. Local answer generation, planning, scheduled questions and explicit web searches are separate operations.
+- Treat adding apps as three workflows. Keep Alpine package installation, add named HTTPS shortcuts and let students launch files they build in Linux. Opening a Python or shell shortcut requires a separate Run action to start execution. Static HTML uses the existing locked-down preview.
+- Offer goal setup without blocking returning users. Use the same lesson IDs across paths to preserve progress. Keep Codex as a practice prompt and use the public CodeCrafters library already in Orbit. No private course account or external AI credentials are required.
+- Count time only inside Orbit and allow the user to pause it. The desktop browser reports the active hostname and a boolean for recent interaction or media playback. The model never receives page contents for monitoring. Domain study credit is explicit and applies to the whole hostname. It contributes once when Browser also counts as study.

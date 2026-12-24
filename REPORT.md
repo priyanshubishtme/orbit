@@ -2,6 +2,23 @@
 
 [Orbit main](https://github.com/priyanshubishtme/orbit) contains the source and tests. Changes were pushed directly to the requested branch. No public site was deployed, no pull request was opened for this update and Typo was left unchanged.
 
+## Windows release verification
+
+The Windows release was built locally and registered in Start and on the Desktop. I opened the release executable, clicked Nori, launched the live YouTube homepage and used Ask Orbit to arrange the browser and assistant side by side. Linux came online. The assistant read 1,024 MiB assigned, 969 MiB usable and 512 MiB available from the server guest at that moment. The app was left running. No account was signed in for these tests.
+
+| Run | Observed result |
+| --- | --- |
+| `npm run verify:native` | Passed with the Windows test host. Visited MDN and YouTube, observed playback advance, paused and resumed, muted, searched a page, changed tabs, followed popup and history navigation and verified focus closed background sites. The CPU model proposed Files and waited for review. |
+| `npm run verify:study` | Passed with an isolated server. Set a front-end goal, added a task, opened Day 71 and the HTTP project, checked failing and passing portfolio pages, switched to Python, paused tracking and opened a lesson with Notes. Added a web shortcut and three Linux files, rebooted, ran Python and shell programs, viewed sandboxed HTML and removed the shortcuts. |
+| `npm run verify:desktop` | Passed on rerun, including Chromium, Firefox and WebKit checks, live web media, optional apps, installability, focus, reset and restore, settings, appearance and the project gallery. The separate activity test also passed after adding domain study credit and duplicate-count prevention. |
+| `npm test` | Passed, including the 90 positive and 90 negative v86 lesson cases. |
+| Server components | Assistant actions, local answers, scheduling, files, graphical apps, Nano, package updates and workstation checks passed. The combined run timed out at library startup. All 12 introductory project checks then passed separately, as did all 90 positive and 90 negative QEMU cases and change-only sync. |
+| Release build and audit | Desktop and Start menu shortcuts were created. The web build warned about chunk size. npm audit reported zero known vulnerabilities at test time. |
+
+**Failures and remaining uncertainty.** The web preview originally conflicted with another service and a media check timed out. The isolated preview suite passed in full. One native pause check timed out. After improving multi-player handling, the live playback check passed with an extra audio element present. QEMU occasionally exited before the control channel was ready. Eight standalone boots succeeded and the final native run recovered a real early reset automatically. The underlying intermittent exit remains unresolved. Use Terminal → Retry Linux if startup does not recover. The recovery test also checks that an established session or networked guest is not replayed.
+
+These results combine multiple runs during development. The separately installed Windows version uses the same workspace code with its own profile. The native suite uses an isolated test executable. Compatibility with every third-party site, credential flow, DRM service, Alpine package or hardware configuration has not been established.
+
 ## Run locally
 
 - [Server edition](http://127.0.0.1:4180/) uses QEMU with a 1 GiB default. Choose 1024, 1536 or 2048 MiB. Display includes three offline X11 programs. Enable Internet access and reboot to install other packages.
@@ -56,4 +73,4 @@ The in-browser suite passed 90 correct and 90 incorrect submissions. The pipelin
 
 ## Limits
 
-Orbit Browser relies on site embedding permissions. External tabs are outside Orbit. The assistant supports explicit actions and local study questions. It operates only while the host can run its server. The Store accepts Alpine package names and has one fixed 680 × 420 X display. Package updates last until reboot. Compatibility varies with graphics, services, disk and memory needs. Screen time and restrictions cover Orbit. The assistant prepares drafts and has no Gmail or WhatsApp account access. The local browser connector could not read the signed-in CodeCrafters account. The imported library uses public MIT-licensed sources. The 90-day path and the Linux checks are original. No private submissions, hosted graders or account progress were copied. See [decisions](DECISIONS.md) and the [scope checklist](TODO.md).
+The Windows host supports ordinary HTTPS sites in its own tabs. The web edition relies on embedding permissions. External tabs are outside Orbit. The assistant supports explicit actions and local study questions. It operates only while the host can run its server. The Store accepts Alpine package names and has one fixed 680 × 420 X display. Package updates last until reboot. Compatibility varies with graphics, services, disk and memory needs. Screen time and restrictions cover Orbit. The assistant prepares drafts and has no Gmail or WhatsApp account access. The local browser connector could not read the signed-in CodeCrafters account. The imported library uses public MIT-licensed sources. The 90-day path and the Linux checks are original. No private submissions, hosted graders or account progress were copied. See [decisions](DECISIONS.md) and the [scope checklist](TODO.md).

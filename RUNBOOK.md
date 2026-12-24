@@ -1,5 +1,35 @@
 # Orbit operations
 
+## Windows browser and controls
+
+The Windows shortcut opens a separate app with a private workspace profile. Browser opens standard HTTPS sites directly. It routes user-initiated popup links to additional Orbit tabs. Player’s **Watch in Browser** opens the full YouTube page. Paste a YouTube URL in Browser to go directly to that video. Ctrl+L focuses the address bar, Ctrl+T adds a tab and Ctrl+W closes one. Bookmark saves the active address. Open Favorites to return to saved sites.
+
+Click Nori, press **Alt+O**, use **Ask Orbit** in Browser or open Assistant from the dock. Type a command and press Enter when **Run action** appears. You can also describe a goal and click **Plan with local AI**. Orbit offers a single proposed operation to review. Run it or dismiss it. Language models can make mistakes. The available actions are limited to Orbit websites, tabs, playback, tasks, windows and local tools. Commands do not grant control over other Windows programs.
+
+| Goal | Examples to type |
+| --- | --- |
+| Learn | `My goals`, `Study now`, `Study time`, `Next lesson`, `Add app` |
+| Browse | `Open YouTube`, `Search YouTube for Linux basics`, `Open docs.python.org in new tab` |
+| Navigate | `List tabs`, `Switch to tab 2`, `Go back`, `Go forward`, `Bookmark this page` |
+| Read | `Find on page JavaScript`, `Next match`, `Close find`, `Scroll down` |
+| Control playback | `Pause video`, `Resume video`, `Mute tab`, `Unmute tab` |
+| Work with apps | `List apps`, `Open Settings`, `Maximize Browser`, `Restore Browser`, `Split Browser with Notes` |
+
+The model receives the text you type for planning. It chooses from a fixed vocabulary. Website text, page titles and generated replies never run as commands. A search sends the query to the selected provider. Sign in yourself where a site permits it. Orbit cannot guarantee sites requiring a particular browser, a cross-window authentication flow, DRM, a native protocol or unavailable hardware. Pause stops top-level media. Resume favors the largest video with a source. A site can still require clicking Play. Browser allows up to 24 tabs. Starting focus closes Browser, including a minimized session. Save web forms first.
+
+Workspace storage lives in `%LOCALAPPDATA%\Orbit\Workspace`. Browser cookies, cache and site logins are separate under `%LOCALAPPDATA%\Orbit\Sites`. The Orbit backup and Reset controls exclude website profile data. The operating system account and local files must be trusted. Close competing web sessions if Linux cannot connect. Use Terminal → Retry Linux after checking the local service. Only one VM connection is available.
+
+For an update, close Orbit, update the source and run `npm ci` and `npm run desktop:install`. Rebuild changed guest images separately as described below. To remove shortcuts, delete the Orbit links from the Start menu and desktop. The executable depends on this checkout, Node, the local guest assets and the WebView2 Runtime. Moving the executable alone is unsupported.
+
+## Your apps and study time
+
+- **Store → Add app** lets you pin up to 32 personal apps. Give a site a distinct name and enter a public HTTPS address. Launcher and `Open <name>` in Nori send it to Browser. Website limits follow Browser. URLs are stored with your workspace, so avoid private links and access tokens.
+- **Editor → Add as app** opens the same picker with your saved file selected. Python and shell programs open in a window with **View source** and **Run in Linux**. Only run trusted code. Programs can edit your Linux files. Use Terminal for keyboard input. The app runner allows 20 seconds and displays up to 4,000 output bytes. HTML opens in a sandbox with inline CSS, no scripting and no external assets. Save your changes and select Refresh page.
+- Remove a shortcut in **Store → My apps**. If you rename its Linux file, remove the shortcut and add the new file. Shortcuts and goals are included in workspace backups.
+- **My day** counts active foreground time in Orbit. Select Study or Other for an app. To count specific study sites, leave Browser in Other and select **Count as study** under Website activity. Every page on the chosen hostname counts. This is a time estimate and cannot measure attention or distinguish educational videos automatically. Website time from earlier versions may lack Browser-specific measurements.
+- **Pause tracking** stops time collection and time limits. **Clear activity history** removes usage, site counters and study-site selections. Notes, goals and tasks stay. **Remove plan** leaves your name and lesson history. Save web work before starting focus, which closes all Orbit Browser tabs.
+- Paths use passed lesson IDs. Switching paths keeps previous work. The portfolio check reads the saved HTML inside Linux. It checks markup and a CSS pattern. Test responsiveness with the phone preview. CodeCrafters checks are separate and Codex practice is a prompt you can use yourself. Orbit never sends your project to Codex.
+
 ## Linux desktop programs
 
 Use [the local server](http://127.0.0.1:4180/). Select Server with 1024 MiB or more. The browser-only preview has no X display.
