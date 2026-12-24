@@ -5,6 +5,7 @@ import { LayoutGrid, Monitor, Check, ExternalLink } from "lucide";
 const catalog = [
   ["Board", "Plan today with Me and the assistant"],
   ["Flashcards", "Build a deck with spaced reviews"],
+  ["Documents", "Write, format and export a report"],
   ["DataLab", "Explore CSVs with statistics and charts"],
   ["Focus", "Time a study sprint or take a break"],
   ["Soundscape", "Mix rain, breeze and a soft drone"],

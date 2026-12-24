@@ -55,6 +55,11 @@ const paint = {
     "#182136",
     '<rect x="13" y="10" width="38" height="12" rx="3" fill="#cceae5"/><path d="M14 32h9m-9 13h9m4-13h9m-9 13h9" stroke="white" stroke-width="6"/><rect x="41" y="28" width="10" height="21" rx="4" fill="#ffb346"/>',
   ],
+  Documents: [
+    "#76a2ff",
+    "#3348b8",
+    '<path d="M15 9h25l10 11v35H15Z" fill="white"/><path d="M39 9v12h11" fill="#a2c3ff"/><path d="M21 27h20M21 34h23M21 41h14" stroke="#4264d9" stroke-width="3.4" stroke-linecap="round"/>',
+  ],
   Flashcards: [
     "#ffcd76",
     "#e14d49",

@@ -1,0 +1,15 @@
+#Documents:not(.full):not([data-snap]){left:12%;width:min(92%,800px);height:90%;top:5%}
+#Documents .panel{padding:0}
+.writing{display:flex;flex-direction:column;min-height:100%;height:100%}
+.writing>.row{padding:9px 15px;gap:6px}
+.writing select{max-width:36%}
+.writing input{flex:1 1 120px;font-weight:bold;background:none;border:0}
+.writing .format-bar{padding-top:0;gap:4px}
+.writing .format-bar button{background:transparent;padding:8px;border:1px solid var(--line)}
+.writing .format-bar button:hover{background:var(--high)}
+.writing-desk{background:var(--shade);overflow:auto;flex:1;min-height:150px;padding:16px}
+.sheet{margin:0 auto;width:min(100%,670px);min-height:100%;padding:clamp(18px,5cqw,60px);font:1.1rem/1.75 Georgia,serif;overflow-wrap:anywhere;background:var(--bg);color:var(--fg);border-radius:8px;box-shadow:0 5px 15px #12173916}
+.sheet:empty:before{content:"Write a document or start a lab report…";color:var(--muted);pointer-events:none}
+.sheet:focus{outline:1px solid var(--line)}
+.sheet blockquote{border-left:4px solid #e79065;margin:1em 0;padding-left:1em}
+.writing>.row:last-child button{font-size:.85rem}

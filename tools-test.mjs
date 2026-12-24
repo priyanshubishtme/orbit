@@ -26,20 +26,38 @@ try {
   await click(".tour", "Finish");
   await app("Me");
   await capture("me");
-  await click("#Me","Trends");
+  await click("#Me", "Trends");
   await page.locator(".week button").first().click();
-  await click("#Me","Today");
-  await click("#Me","About me");
+  await click("#Me", "Today");
+  await click("#Me", "About me");
   await page.getByLabel("What should I call you?").waitFor();
   await close("Me");
   await app("Store");
-  for (const name of ["DataLab", "Flashcards"]) {
+  for (const name of ["DataLab", "Flashcards", "Documents"]) {
     await page
       .locator("#Store .shop-grid .entry")
       .filter({ hasText: name })
       .getByText("Install", { exact: true })
       .click();
   }
+  await app("Documents");
+  await click("#Documents", "Lab report");
+  const field = page.getByLabel("Document text");
+  await field.fill("Experiment results");
+  await field.press("Control+a");
+  await click("#Documents", "Bold");
+  await page
+    .locator("#Documents .sheet b, #Documents .sheet strong")
+    .first()
+    .waitFor();
+  const downloaded = page.waitForEvent("download");
+  await click("#Documents", "Export HTML");
+  assert.equal((await downloaded).suggestedFilename(), "Lab report.html");
+  await close("Documents");
+  await app("Documents");
+  await field.waitFor();
+  assert.equal((await field.innerText()).trim(), "Experiment results");
+  await close("Documents");
   await app("DataLab");
   await page.locator(".lab-stats").waitFor();
   await page.fill(
@@ -90,7 +108,7 @@ try {
   await page.waitForSelector(".plain-code");
   assert.deepEqual(errors, []);
   console.log(
-    "Walkthrough, DataLab, Flashcards, Markdown safety and editor passed",
+    "Walkthrough, Documents, DataLab, Flashcards, Markdown safety and editor passed",
   );
 } finally {
   await browser.close();
