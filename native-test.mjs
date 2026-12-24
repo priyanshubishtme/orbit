@@ -46,7 +46,10 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.waitForSelector("body[data-desktop]");
-  console.log("Orbit desktop launched");
+  console.log("Orbit desktop launched", await p.innerText("#status"));
+  p.on("websocket", (socket) =>
+    socket.on("socketerror", (e) => console.log("Test socket error", e)),
+  );
   const app = (name) => p.click("nav [title=" + name + "]");
   await app("Browser");
   const root = p.locator("#Browser");
@@ -140,9 +143,15 @@ try {
   await suggestion.click();
   await p.waitForSelector("#Files");
   console.log("Local AI proposed Files and opened it after review");
-  await p
-    .getByText("Linux online", { exact: true })
-    .waitFor({ timeout: 95000 });
+  await p.waitForFunction(
+    () =>
+      /online|disconnected|unavailable|stopped/.test(
+        document.querySelector("#status").textContent,
+      ),
+    null,
+    { timeout: 95000 },
+  );
+  assert.equal(await p.innerText("#status"), "Linux online");
   await run("Check RAM");
   await p
     .locator(".action-result")
@@ -174,6 +183,14 @@ try {
   await run("Go forward");
   await until(async () => (await address.inputValue()).includes("/wiki/Linux"));
   console.log("Native history, page search and side-by-side assistant passed");
+  await app("Launcher");
+  await p.fill("aside input", "youtube");
+  await p.press("aside input", "Enter");
+  await until(() =>
+    pages().find((page) => page.url() === "https://www.youtube.com/"),
+  );
+  await run("Minimize Browser");
+  await root.waitFor({ state: "hidden" });
   await run("Focus 5 min");
   await root.waitFor({ state: "detached" });
   await until(() => pages().every((page) => !page.url().startsWith("https:")));
@@ -183,6 +200,7 @@ try {
   if (p) {
     console.log(
       await p.title(),
+      await p.innerText("#status"),
       await p
         .locator("body")
         .innerText()

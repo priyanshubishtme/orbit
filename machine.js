@@ -156,11 +156,13 @@ export async function boot(ram, status, options = {}) {
   const file = (name) => ({ url: "/vm/" + name });
   if (options.engine === "Server") {
     // A reload can reach the listener while the previous QEMU is exiting.
-    // Retry only a rejected handshake. Never replay a running session.
+    // Retry a rejected handshake or an empty transport before any output.
+    // Never restart a guest after receiving bytes or touching a drive.
     let socket;
     const handlers = [];
     function connect(attempt = 0) {
-      let opened = false;
+      let opened = false,
+        received = false;
       socket = new WebSocket("ws://" + location.host + "/linux");
       socket.binaryType = "arraybuffer";
       socket.onopen = () => {
@@ -174,18 +176,24 @@ export async function boot(ram, status, options = {}) {
         );
       };
       socket.onmessage = (e) => {
+        received = true;
         const data = new Uint8Array(e.data);
         for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
       };
       socket.onclose = (e) => {
-        if (!opened && attempt < 4 && e.code === 1006) {
+        const emptyTransport = !received && !options.drive && !options.network;
+        if ((!opened || emptyTransport) && attempt < 4 && e.code === 1006) {
           status("Connecting to Linux…");
           setTimeout(() => connect(attempt + 1), 300 * (attempt + 1));
           return;
         }
         clearTimeout(timer);
         online = false;
-        disconnected = e.reason || "Linux server disconnected";
+        disconnected =
+          e.reason ||
+          (received
+            ? "Linux server disconnected"
+            : "Linux unavailable · check other sessions");
         pending?.done(disconnected);
         pending = null;
         status(disconnected);

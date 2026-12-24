@@ -50,6 +50,44 @@ try {
       "#" + new URL(link.url, url).searchParams.get("app"),
     );
   }
+  // Simulate a transport reset after the WebSocket opens. A reconnect is
+  // allowed only before the VM produces its first byte and before a user
+  // can type anything. The second attempt sends a byte and then drops.
+  await page.addInitScript(() => {
+    window.attempts = 0;
+    const Original = window.WebSocket;
+    window.WebSocket = class {
+      constructor(url, ...args) {
+        if (!url.endsWith("/linux")) return new Original(url, ...args);
+        window.attempts++;
+        setTimeout(() => this.onopen(), 20);
+      }
+      send(data) {
+        if (typeof data !== "string") throw Error("Unexpected command replay");
+        if (window.attempts === 2)
+          this.onmessage({ data: new Uint8Array([0, 65]).buffer });
+        this.onclose({ code: 1006, reason: "" });
+      }
+    };
+  });
+  await page.goto(url + "?app=Terminal");
+  await retry.waitFor();
+  assert.equal(await page.evaluate(() => window.attempts), 2);
+  assert.match(
+    await page.innerText("#Terminal .terminalNotice"),
+    /Linux server disconnected/,
+  );
+  await page.addInitScript(() => {
+    localStorage.vira = JSON.stringify({
+      engine: "Server",
+      network: true,
+      drive: 0,
+      ram: 1024,
+    });
+  });
+  await page.goto(url + "?app=Terminal");
+  await retry.waitFor();
+  assert.equal(await page.evaluate(() => window.attempts), 1);
   assert.deepEqual(errors, []);
   console.log(
     "Standalone manifest, four app shortcuts, interrupted server, recovery and retry passed",

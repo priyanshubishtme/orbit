@@ -22,7 +22,9 @@ const types = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
 };
-const tutor = assistant();
+const tutor = process.argv.includes("--test-workspace")
+  ? assistant("cache/desktop-test-" + port)
+  : assistant();
 setInterval(
   () =>
     tutor.tick().catch((e) => console.error("Schedule write failed", e.code)),
@@ -110,7 +112,15 @@ if (process.platform === "win32" && process.argv.includes("--sign-in")) {
     watch.unref();
   }
 }
+const trace = (...args) => {
+  if (process.argv.includes("--test-workspace")) console.log(...args);
+};
 app.on("upgrade", (req, socket, head) => {
+  trace("Guest socket request", {
+    busy,
+    expectedOrigin: req.headers.origin === origin,
+    expectedHost: req.headers.host === new URL(origin).host,
+  });
   if (
     busy ||
     req.headers.origin !== origin ||
@@ -141,7 +151,10 @@ app.on("upgrade", (req, socket, head) => {
       if (vm) vm.kill();
       else busy = false;
     };
-    ws.once("close", stop);
+    ws.once("close", (code) => {
+      trace("Guest socket closed", code);
+      stop();
+    });
     ws.on("error", () => ws.terminate());
     ws.once("message", (input) => {
       try {
@@ -207,7 +220,9 @@ app.on("upgrade", (req, socket, head) => {
             vm.on("error", () =>
               ws.close(4004, "Install QEMU or select browser mode"),
             );
-            vm.on("close", () => {
+            trace("Guest started", vm.pid);
+            vm.on("close", (code, signal) => {
+              trace("Guest stopped", code, signal);
               busy = false;
               ws.close(4005, "Linux stopped");
             });

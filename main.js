@@ -412,6 +412,15 @@ function results() {
   const q = $("aside input").value.toLowerCase(),
     list = $("aside section");
   list.replaceChildren();
+  if (window.orbitDesktop && q) {
+    for (const [name, url, icon] of [
+      ["YouTube", "https://www.youtube.com/", Film],
+      ["Google", "https://www.google.com/", Globe],
+      ["Wikipedia", "https://en.wikipedia.org/", BookOpen],
+    ])
+      if (name.toLowerCase().includes(q))
+        btn(list, name, () => me.open(url), icon);
+  }
   for (const name of names())
     if (
       (

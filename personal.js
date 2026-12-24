@@ -121,7 +121,7 @@ export function personal({
   };
   function block() {
     for (const w of windows.values())
-      if (!w.hidden && !allowed(w.id)) hide(w, true);
+      if ((!w.hidden || w.id === "Browser") && !allowed(w.id)) hide(w, true);
   }
   function session(minutes = 25) {
     if (focused()) {

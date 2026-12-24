@@ -17,7 +17,11 @@ using Microsoft.Web.WebView2.WinForms;
 
 sealed partial class Orbit : Form
 {
+#if TEST
+    static readonly string Home = "http://127.0.0.1:" + int.Parse(Environment.GetEnvironmentVariable("ORBIT_TEST_PORT") ?? "4180") + "/";
+#else
     const string Home = "http://127.0.0.1:4180/";
+#endif
     readonly string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../.."));
     readonly string profile;
     readonly WebView2 shell = new WebView2();
@@ -78,7 +82,13 @@ sealed partial class Orbit : Form
         MinimumSize = new Size(820, 580);
         Size = new Size(1400, 920);
         StartPosition = FormStartPosition.CenterScreen;
+#if TEST
+        ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual;
+        Location = new Point(-2400, 20);
+#else
         WindowState = FormWindowState.Maximized;
+#endif
         BackColor = Color.FromArgb(17, 26, 54);
         shell.Dock = DockStyle.Fill;
         shell.DefaultBackgroundColor = BackColor;
@@ -123,6 +133,7 @@ sealed partial class Orbit : Form
         {
             if (!File.Exists(Path.Combine(root, "dist/index.html")))
                 throw new Exception("Run npm run build in the Orbit workspace first.");
+#if !TEST
             if (!await Ready())
             {
                 using (var launcher = Node("open-orbit.mjs"))
@@ -133,6 +144,7 @@ sealed partial class Orbit : Form
                         for (int i = 0; i < 24 && !local.HasExited && !await Ready(); i++) await Task.Delay(400);
                 }
             }
+#endif
             if (!await Ready()) throw new Exception("Start the Orbit server on port 4180 and try again.");
             var desktop = await EnvironmentFor("Workspace");
             sites = await EnvironmentFor("Sites");
@@ -150,13 +162,13 @@ sealed partial class Orbit : Form
             core.NewWindowRequested += (s,e) => { e.Handled = true; OpenInside(e.Uri); };
             core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                "if(self===top && location.href==='http://127.0.0.1:4180/') Object.defineProperty(window,'orbitDesktop',{value:true});");
+                "if(self===top && location.href==='" + Home + "') Object.defineProperty(window,'orbitDesktop',{value:true});");
             Activated += (s,e) => Post(new {op="foreground",active=true});
             Deactivate += (s,e) => Post(new {op="foreground",active=false});
 #if TEST
             if (Environment.GetEnvironmentVariable("ORBIT_TEST_BROWSER") == "1")
                 await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                    "if(self===top && location.href==='http://127.0.0.1:4180/' && !localStorage.vira) localStorage.vira=JSON.stringify({engine:'Browser',ram:256})");
+                    "if(self===top && location.href==='" + Home + "' && !localStorage.vira) localStorage.vira=JSON.stringify({engine:'Browser',ram:256})");
 #endif
             core.Navigate(Home);
         }

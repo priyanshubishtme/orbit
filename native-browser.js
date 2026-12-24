@@ -215,12 +215,14 @@ export function nativeBrowser(
     arrange();
   }
   function select(tab) {
+    if (active !== tab) host.classList.remove("theater");
     active = tab;
     address.value = tab.url;
     draw();
     if (!tab.url) address.focus();
   }
   function newTab(url) {
+    if (url) destination(url);
     if (list.length >= 24) throw Error("Close a tab to open another.");
     const tab = { id: ++serial, url: "" };
     list.push(tab);
@@ -367,13 +369,37 @@ export function nativeBrowser(
       last = key;
     }
   }
-  function tick() {
-    if (!signal.aborted) {
-      arrange();
-      requestAnimationFrame(tick);
-    }
+  let scheduled = false;
+  function schedule() {
+    if (scheduled || signal.aborted) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      if (!signal.aborted) arrange();
+    });
   }
+  const bounds = new ResizeObserver(schedule);
+  bounds.observe(surface);
+  const changes = new MutationObserver((records) => {
+    if (
+      records.some(({ target }) =>
+        target.matches("main,.window,aside,#toast,#dock-tip"),
+      )
+    )
+      schedule();
+  });
+  changes.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["class", "hidden", "style", "data-snap"],
+  });
+  window.addEventListener("resize", schedule, { signal });
+  document.addEventListener("animationend", schedule, { signal });
+  document.addEventListener("transitionend", schedule, { signal });
   signal.addEventListener("abort", () => {
+    bounds.disconnect();
+    changes.disconnect();
     for (const t of list) send("close", { id: t.id });
     send("layout", { id: 0 });
   });
@@ -397,5 +423,5 @@ export function nativeBrowser(
     suspend: arrange,
   });
   newTab();
-  tick();
+  schedule();
 }

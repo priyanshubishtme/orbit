@@ -73,7 +73,7 @@ run(
     "/codepage:65001",
     "/out:" + exe,
     "/win32icon:" + resolve(out, "Orbit.ico"),
-    "/win32manifest:"+resolve("native/app.manifest"),
+    "/win32manifest:" + resolve("native/app.manifest"),
     "/r:System.Web.Extensions.dll",
     "/r:System.Net.Http.dll",
     "/r:Microsoft.CSharp.dll",
