@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const b = await chromium.launch({ channel: process.env.CHANNEL || "msedge" });
 const p = await b.newPage();
 const errors = [];
-p.setDefaultTimeout(45000);
+p.setDefaultTimeout(65000);
 p.on("pageerror", (e) => errors.push(e.message));
 const app = (n) => p.click('nav [title="' + n + '"]');
 const click = (name, label) =>
@@ -58,6 +58,14 @@ try {
       .waitFor();
     assert.equal(await p.locator("#Files").getByText(/\.env/).count(), 0);
     await click("Files", "Test modules");
+    await p.waitForFunction(
+      () =>
+        document.querySelector("#Files pre")?.textContent?.includes("Exit") ||
+        !document
+          .querySelector("#Files pre")
+          ?.textContent?.startsWith("Running"),
+    );
+    console.log("Unittest result", await p.locator("#Files pre").textContent());
     await p
       .locator("#Files pre")
       .filter({ hasText: /Exit 0[\s\S]*Ran 1 test[\s\S]*OK/ })

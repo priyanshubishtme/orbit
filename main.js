@@ -1,3 +1,4 @@
+import { fileView, codeSurface } from "./workspace.js";
 import { monitor, fileDrive } from "./system.js";
 import { Archive } from "lucide";
 import { validApps, runApp } from "./my-apps.js";
@@ -749,6 +750,7 @@ function editor(p) {
       await save();
       p.dirty = false;
       $("#Editor .bar b").textContent = "Editor";
+      p.remember(path.value);
       notice("Saved ~/" + path.value);
     },
     null,
@@ -872,6 +874,7 @@ function editor(p) {
       .find((b) => b.textContent === "Run tests")
       ?.click();
   });
+  codeSurface(p, box, path, row, foot, tools);
   box.spellcheck = false;
   box.setAttribute("aria-label", "Code");
   box.oninput = path.oninput = () => {
@@ -892,7 +895,12 @@ async function edit(name, starter = "") {
     : starter;
   if (data.includes("\0")) throw Error("Only UTF-8 text can be edited");
   p.querySelector("input").value = name;
-  p.querySelector("textarea").value = data;
+  const editor = p.querySelector("textarea");
+  editor.value = data;
+  editor.setSelectionRange(0, 0);
+  editor.scrollTop = editor.scrollLeft = 0;
+  if (Object.hasOwn(home, name)) p.remember(name);
+  p.highlight();
   p.querySelector("output").textContent = "";
   p.dirty = false;
   $("#Editor .bar b").textContent = "Editor";
@@ -1041,12 +1049,6 @@ async function files(p) {
       }
     });
   }
-  filter.oninput = () => {
-    for (const r of list.children)
-      r.hidden = !r.dataset.path
-        .toLowerCase()
-        .includes(filter.value.toLowerCase());
-  };
   for (const name of Object.keys(home).sort()) {
     const r = el(list, "div", null, "row entry");
     r.dataset.path = name;
@@ -1089,6 +1091,7 @@ async function files(p) {
       }
     });
   }
+  fileView(row, list, filter, home, size, live.capacity, tools);
   if (!Object.keys(home).length)
     el(p, "p", "Home is empty. Create a file or save a lesson here.");
 }
