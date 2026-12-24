@@ -40,6 +40,8 @@ export function command(value, tools) {
     )
   )
     return () => me.planSummary();
+  if (/^(?:add|install) (?:an? |new )?apps?$/i.test(text))
+    return () => launch("Store")?.addApp();
   const action = controlAction(text, tools);
   if (action) return action;
   const match = (re) => text.match(re)?.[1]?.trim();
@@ -144,6 +146,10 @@ export function command(value, tools) {
   const open = match(/^(?:open|launch|start) (.+)$/i);
   if (open) {
     const target = open.toLowerCase().replace(/^the /, "");
+    const site = apps
+      .websiteApps()
+      .find((a) => a.name.toLowerCase() === target);
+    if (site) return () => apps.openSite(site.url);
     const alias = new Map([
       ["youtube", "Player"],
       ["chrome", "Browser"],

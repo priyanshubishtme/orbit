@@ -1,3 +1,4 @@
+import { validApps, runApp } from "./my-apps.js";
 import { desktopBridge } from "./native-browser.js";
 import { store } from "./store.js";
 import { memoryReport } from "./commands.js";
@@ -190,6 +191,8 @@ const icons = {
   Focus: Timer,
   Board: ListChecks,
 };
+if (!validApps(state.myApps, icons)) state.myApps = [];
+const websiteApps = () => state.myApps?.filter((a) => a.url) || [];
 const packs = import.meta.glob(
   "./apps/{Calculator,Focus,Board,Sketch,Soundscape,Keys}.js",
 );
@@ -200,9 +203,16 @@ const names = () => [
     .filter((n) => n !== "Assistant" || hostServer),
   ...(linux.enabled ? ["Display"] : []),
   ...state.apps,
+  ...(state.myApps || []).filter((a) => a.file).map((a) => a.name),
 ];
 const tools = {
   state,
+  icons,
+  edit,
+  openSite(url) {
+    if (window.orbitDesktop) return me.open(url);
+    launch("Browser")?.navigate(url);
+  },
   focus,
   el,
   btn,
@@ -225,7 +235,12 @@ const tools = {
     persist();
     library(panel, tools, edit, () => academy(panel), me);
   },
-  apps: { names, lesson: (n) => lessons[n - 1]?.title },
+  apps: {
+    names,
+    websiteApps,
+    openSite: (url) => tools.openSite(url),
+    lesson: (n) => lessons[n - 1]?.title,
+  },
   live,
 };
 const linux = linuxApps(tools);
@@ -368,7 +383,9 @@ function launch(name) {
     Settings: settings,
     Store: (panel) => store(panel, tools, { me, linux, packs, dock }),
   };
-  if (actions[name])
+  const mine = state.myApps?.find((a) => a.name === name && a.file);
+  if (mine) runApp(p, mine, tools).catch((e) => notice(e.message));
+  else if (actions[name])
     Promise.resolve(actions[name](p)).catch((e) => notice(e.message));
   else
     packs["./apps/" + name + ".js"]()
@@ -452,6 +469,14 @@ function results() {
         .includes(q)
     )
       btn(list, name, () => launch(name)).prepend(appIcon(name));
+  for (const app of websiteApps())
+    if (app.name.toLowerCase().includes(q))
+      btn(
+        list,
+        app.name + " · " + new URL(app.url).hostname,
+        () => tools.openSite(app.url),
+        Globe,
+      );
   linux.shortcuts(list, q);
   for (const l of lessons)
     if (q && (l.day + " " + l.course + " " + l.title).toLowerCase().includes(q))
@@ -752,6 +777,13 @@ function editor(p) {
     } catch (e) {
       log.textContent = e.message;
     }
+  });
+  btn(foot, "Add as app", async () => {
+    if (p.dirty || !Object.hasOwn(await save(), path.value))
+      throw Error("Save your file first.");
+    if (!/\.(py|sh|html)$/.test(path.value))
+      throw Error("Choose a .py, .sh or .html file.");
+    return launch("Store")?.addApp(path.value);
   });
   btn(foot, "Find", () => {
     const q = prompt("Find in this file");
@@ -1266,6 +1298,7 @@ function settings(panel) {
       const b = JSON.parse(await file.files[0].text());
       if (
         b.version !== 1 ||
+        !validApps(b.state.myApps, icons) ||
         !b.files ||
         !Array.isArray(b.state.apps) ||
         !b.state.apps.every((a) =>

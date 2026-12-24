@@ -140,9 +140,7 @@ h1 { font: 3rem Georgia; margin: .4em 0 }
   let timer;
   function render() {
     if (!wrap.open) return;
-    frame.srcdoc =
-      '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src data:; base-uri &apos;none&apos;; form-action &apos;none&apos;">' +
-      box.value;
+    sandbox(frame, box.value);
   }
   wrap.ontoggle = render;
   box.addEventListener("input", () => {
@@ -166,4 +164,12 @@ export function contents(p, el, btn, label) {
   );
   toggle.setAttribute("aria-expanded", "false");
   return el(p, "div", null, "side");
+}
+
+export function sandbox(frame, source) {
+  frame.setAttribute("sandbox", "");
+  frame.referrerPolicy = "no-referrer";
+  frame.srcdoc =
+    '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src data:; base-uri &apos;none&apos;; form-action &apos;none&apos;">' +
+    source;
 }

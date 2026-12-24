@@ -104,7 +104,13 @@ const paint = {
 };
 let uid = 0;
 export function appIcon(name) {
-  const [top, bottom, shape] = paint[name];
+  const [top, bottom, shape] = Object.hasOwn(paint, name)
+    ? paint[name]
+    : [
+        "#29c8ad",
+        "#225caa",
+        '<rect x="12" y="15" width="40" height="34" rx="7" stroke="white" stroke-width="3" fill="none"/><path d="M13 24H51M25 30L20 35L25 40M39 30L44 35L39 40M34 29L30 42" fill="none" stroke="white" stroke-width="3"/>',
+      ];
   const id = "ic" + uid++;
   const t = document.createElement("template");
   t.innerHTML = `<svg class="appIcon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="16" fill="url(#${id})" stroke="#ffffffad" stroke-width="1.3"/>${shape}</svg>`;

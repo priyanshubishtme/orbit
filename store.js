@@ -1,3 +1,4 @@
+import { installs } from "./my-apps.js";
 import { appIcon } from "./art.js";
 import { LayoutGrid, Monitor, Check, ExternalLink } from "lucide";
 
@@ -10,11 +11,8 @@ const catalog = [
   ["Keys", "Practice typing code against the clock"],
 ];
 
-export function store(
-  p,
-  { el, btn, state, windows, launch, hide, persist, hostServer },
-  { me, linux, packs, dock },
-) {
+export function store(p, tools, { me, linux, packs, dock }) {
+  const { el, btn, state, windows, launch, hide, persist, hostServer } = tools;
   const heading = el(p, "div", null, "shop-heading row");
   heading.append(appIcon("Store"));
   const title = el(heading, "div");
@@ -39,6 +37,7 @@ export function store(
     Monitor,
   );
 
+  installs(p, toolbar, desktop, tools, dock);
   function jump(target) {
     const top =
       p.scrollTop +

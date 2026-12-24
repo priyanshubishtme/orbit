@@ -235,3 +235,12 @@ main{top:42px}
 .assistant-plan{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;padding:10px}
 .assistant-plan small{flex:1;min-width:170px;letter-spacing:0}
 .assistant-plan .row:empty{display:none}
+
+.my-apps{scroll-margin-top:105px;border:1px solid var(--line);padding:4px 14px;margin-bottom:15px;border-radius:14px}
+.my-apps :is(input,select){flex:1;min-width:min(180px,100%);max-width:100%}
+.my-apps .row{margin-block:10px}
+.my-apps .appIcon{width:36px;height:36px}
+.my-apps .entry div{flex:1}
+.my-apps small{display:block;letter-spacing:0}
+.my-apps [role=status]{color:var(--green)}
+@container(max-width:510px){.shop-toolbar{flex-wrap:wrap}.shop-toolbar button{padding:6px}}
