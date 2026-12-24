@@ -94,7 +94,7 @@ try {
       await click("Meet Nora");
       await click("Take a note");
       await p
-        .locator("textarea")
+        .getByLabel("Preview note")
         .pressSequentially("Today I’ll build my first shell.", {
           delay: demo ? 50 : 0,
         });
@@ -107,11 +107,11 @@ try {
       );
       await click("Pause");
       await click("Notes");
-      assert.match(await p.locator("textarea").inputValue(), /shell/);
+      assert.match(await p.getByLabel("Preview note").inputValue(), /shell/);
       await p.click("#reset");
       assert.equal(await mode(), "Light");
       await click("Notes");
-      assert.equal(await p.locator("textarea").inputValue(), "");
+      assert.equal(await p.getByLabel("Preview note").inputValue(), "");
       await p.keyboard.press("Escape");
       await p.waitForSelector(".demo-panel", { state: "hidden" });
       await p.keyboard.press("Escape");
@@ -134,6 +134,23 @@ try {
       assert.deepEqual(await p.evaluate(() => ({ ...localStorage })), {
         vira: "existing",
       });
+      if(!demo){
+        await p.click('[data-setup="phone"]');
+        assert.ok(await p.locator("#phone-setup").isVisible());
+        await p.click('[data-setup="pc"]');
+        assert.ok(await p.locator("#pc-setup").isVisible());
+        await p.click('nav [href="#feedback"]');
+        await p.selectOption("#feedback [name=rating]","4");
+        await p.fill("#feedback [name=experience]","Testing <em>offline</em> notes");
+        await p.fill("#feedback [name=suggestion]","Add shortcuts & examples");
+        await p.click("#feedback button");
+        const review=new URL(await p.getAttribute("[data-review]","href"));
+        assert.equal(review.origin,"https://github.com");
+        assert.ok(review.searchParams.get("body").includes("shortcuts & examples"));
+        assert.equal(await p.locator("#feedback output em").count(),0);
+        await p.fill("#feedback [name=suggestion]","Something else");
+        assert.equal(await p.locator("[data-review]").isVisible(),false);
+      }
       for (const a of await p.locator("[data-download]").all())
         assert.equal(await a.getAttribute("href"), defaults.url);
       await p.click('footer a:not(.skip)[href="#top"]');

@@ -2,6 +2,7 @@ import {createElement,ArrowUpRight,ArrowDownToLine,CirclePlay,SlidersHorizontal,
 import {appIcon} from "../art.js";
 import {sky} from "../sky.js";
 import "./demo.css";
+import "./feedback.js";
 
 const icons={external:ArrowUpRight,download:ArrowDownToLine,play:CirclePlay,sliders:SlidersHorizontal,book:BookOpen,terminal:SquareTerminal,monitor:Monitor,sparkles:Sparkles,disk:HardDrive,close:X,arrow:ArrowRight};
 const $=s=>document.querySelector(s);

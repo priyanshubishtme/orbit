@@ -17,6 +17,7 @@
     <a href="#install">Installation</a>
     <a href="#requirements">Requirements</a>
     <a href="#developers">Developers</a>
+    <a href="#feedback">Feedback</a>
   </nav>
   <a class="github" href="https://github.com/priyanshubishtme/orbit">GitHub <i data-icon="external"></i></a>
 </header>
@@ -27,7 +28,7 @@
       <h1>A desktop<br>for <em>learning.</em></h1>
       <p>Write code, run Linux apps and study alongside Nora, your local AI companion. Keep your lessons, notes and goals in one place.</p>
       <div class="buttons">
-        <a class="cta" href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip" data-download><i data-icon="download"></i>Download Orbit</a>
+        <a class="cta" href="#install"><i data-icon="monitor"></i>Set up Orbit</a>
         <a class="try" href="#preview"><i data-icon="play"></i>Web preview</a>
       </div>
       <div class="fine">Source ZIP with Windows setup script <span>·</span> <a href="#requirements">Check your PC</a></div>
@@ -46,12 +47,29 @@
   <section class="setup" id="install">
     <div>
       <div class="tag">Installation</div>
-      <h2>From download to desktop</h2>
+      <h2>Install Orbit</h2>
+      <p>Orbit runs on your existing Windows desktop. Setup builds the app on your PC. It leaves Windows installed and creates no disk partitions.</p>
+      <div class="install-choice" role="group" aria-label="Installation path">
+        <button type="button" aria-pressed="true" data-setup="pc">Windows desktop</button>
+        <button type="button" aria-pressed="false" data-setup="phone">Add Android</button>
+      </div>
+      <div id="pc-setup">
       <ol>
         <li><h3>Check the requirements</h3><p>Install the tools listed in <a href="#requirements">Device requirements</a>. Close Orbit before updating an existing installation.</p></li>
         <li><h3>Extract the entire ZIP</h3><p>Choose <b>Extract All</b> in File Explorer. Keep the resulting <code>orbit-main</code> folder in a permanent location you can write to. Your shortcuts depend on it.</p></li>
         <li><h3>Run <code>Install Orbit.cmd</code></h3><p>Double-click the script inside the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
       </ol>
+      <p>Start Orbit, wait for <b>Linux online</b>, then open Terminal and run <code>uname -m</code>. The default Windows server reports <code>x86_64</code>. Press F11 to switch between a full desktop and a window.</p>
+      <p><a href="https://github.com/priyanshubishtme/orbit/blob/main/INSTALL.md">Step-by-step setup, updates and repairs ↗</a></p>
+      </div>
+      <div id="phone-setup" hidden>
+        <ol>
+          <li><h3>Start with Orbit for Windows</h3><p>This optional mode opens a separate virtual phone. Windows, Linux and Android use separate memory. For modest hardware, use Orbit alone.</p></li>
+          <li><h3>Set up a virtual device</h3><p>Install <a href="https://developer.android.com/studio">Android Studio</a> and the emulator and platform tools in SDK Manager. In <a href="https://developer.android.com/studio/run/managing-avds">Device Manager</a> create a phone with an appropriate image. Select a Play Store image if needed.</p></li>
+          <li><h3>Open Store → Android</h3><p>Choose the phone, start it and refresh devices after boot. Install a trusted Android APK or copy a file to Downloads. Back up files before deleting the virtual device.</p></li>
+        </ol>
+      </div>
+      <p class="kit-note">Windows source kit · unsigned · requires internet on first setup</p>
       <a class="cta" data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip"><i data-icon="download"></i>Download source ZIP</a>
     </div>
     <aside id="requirements">
@@ -99,7 +117,7 @@
       <summary><i data-icon="terminal"></i>Install and run Linux apps</summary>
       <p>Wait for <b>Linux online</b>. Set <b>Settings → System</b> to Server with at least 1 GiB of guest RAM. Try XCalc from Display offline. In <b>Store → Linux packages</b>, search for <code>xeyes</code>. Allow guest networking and reboot if prompted. Install the package and choose <b>Open in X11</b>.</p>
       <p>In <b>Display → Apps</b>, choose a size before opening another program. Switch between two sessions at 1 GiB or three from 1.5 GiB. Use <b>Actual size</b> for small text. Save work before ending a session or closing Display.</p>
-      <p>Open <b>Import packages</b> in Display or Store to choose a signed Alpine 3.25 x86-64 <code>.apk</code> up to 4 MiB. It lasts until reboot. For repeat installs, upload a <code>.txt</code> list of up to 24 Alpine package names. Review the names before installing. Android and Windows packages are unsupported.</p>
+      <p>Open <b>Import packages</b> in Display or Store to choose a signed Alpine 3.25 x86-64 <code>.apk</code> up to 4 MiB. It lasts until reboot. For repeat installs, upload a <code>.txt</code> list of up to 24 Alpine package names. Review the names before installing. Use Store → Android for Android apps. Windows installers cannot run inside Alpine.</p>
       <p>Networking also allows guest programs to reach your local network. Install trusted packages only. Some programs require unsupported hardware or system services. Selected packages download again on networked boots.</p>
     </details>
     <details id="nora">
@@ -108,12 +126,29 @@
       <p>For answers on your CPU, open <b>Local AI · scheduled study</b> and choose <b>Install local AI</b>. Orbit downloads and verifies the 491 MB model. No hosted AI key is needed. The PowerShell alternative in your Orbit folder is</p>
       <pre><code>npm run model</code></pre>
       <p>Try <b>Explain day</b> or <b>Quiz me</b> and press Enter. You can stop a reply while it’s being written. For direct commands, try “Find Linux package xeyes” or “Open XTerm”. Check proposed actions before running them. Follow-up questions can use the last two local answers. Use <b>Clear chat</b> or close Nora to forget them.</p>
+      <p>With the small model ready, choose <b>Get 1.5B</b> for a second, larger model (1.12 GB). Select it in Local answer model. For your own compatible endpoint, choose Optional AI provider. Only Ask provider sends that question after confirmation. Provider fees may apply.</p>
       <p>Scheduled questions require a running server on an awake PC. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md#windows-startup">sign-in setup</a> for background operation.</p>
+    </details>
+    <details id="media">
+      <summary><i data-icon="play"></i>Build a study playlist and type along</summary>
+      <p>In Player choose Local files and pick a video or song. Select Keep offline to store a separate copy in this Orbit profile. Jump to a saved time with Mark point or write a timestamp note. Offline recordings need separate exports before reset. YouTube links remain online.</p>
+      <p>Install Keys from Store. Choose Song lines and press Play for a practice loop, or import music, choose My text and paste your own material. To work through a project, open Academy → Study library and choose Take notes.</p>
     </details>
     <details id="backup">
       <summary><i data-icon="disk"></i>Protect your work</summary>
       <p>Use <b>Settings → Save now → Export</b> for a private backup of your profile, notes and synced Home. Keep this file private. Restore replaces the current workspace. A separate virtual drive needs its <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md">own offline backup</a>.</p>
     </details>
+  </section>
+  <section id="architecture">
+    <div class="tag">Architecture</div>
+    <h2>Inside a study session</h2>
+    <p>Follow the work from a keystroke to a saved file. Your desktop runs on your PC. Only the download page and the small preview run on GitHub Pages.</p>
+    <div class="architecture-flow">
+      <div><i data-icon="monitor"></i><h3>Workspace</h3><b>C# · WebView2 · JavaScript</b><p>Windows hosts the desktop and isolated web tabs. Settings and progress stay in your local profile.</p></div>
+      <div><i data-icon="terminal"></i><h3>Execution</h3><b>Node.js · QEMU · Python</b><p>The local server starts Alpine Linux. A serial connection carries terminal input and test results. Browser mode runs a smaller guest with v86.</p></div>
+      <div><i data-icon="disk"></i><h3>Storage</h3><b>IndexedDB · optional drive</b><p>Home files sync every four seconds. Media, the Linux drive and the Android phone keep independent copies.</p></div>
+    </div>
+    <a href="https://github.com/priyanshubishtme/orbit/blob/main/ARCHITECTURE.md">Read the engineering guide ↗</a>
   </section>
   <section id="developers">
     <div>
@@ -133,6 +168,30 @@ npm run desktop</code></pre>
     <pre><code>npm ci
 npm run build:site
 npm run site:preview</code></pre>
+  </section>
+  <section id="feedback">
+    <div>
+      <div class="tag">Feedback</div>
+      <h2>What would help you study?</h2>
+      <p>Describe one moment when Orbit helped or got in the way. A concrete example helps me decide what to work on next.</p>
+      <a class="author" href="https://github.com/priyanshubishtme"><span aria-hidden="true">PB</span><div><strong>Priyanshu Bisht ↗</strong><small>Creator and developer of Orbit</small></div></a>
+      <a data-google hidden class="cta" target="_blank" rel="noreferrer">Share feedback in Google Forms ↗</a>
+      <p>Prefer a public discussion? Preview an issue here, then review it on GitHub before posting. Leave out names, keys, account details and private links.</p>
+    </div>
+    <form autocomplete="off">
+      <div class="pair">
+        <label>Where did you use Orbit?<select name="edition"><option>Windows desktop</option><option>Web preview</option><option>Local browser</option><option>Setup only</option></select></label>
+        <label>What’s on your mind?<select name="kind"><option>Suggestion</option><option>Bug report</option><option>Course request</option><option>Accessibility</option></select></label>
+        <label>Area<select name="area"><option>Installation</option><option>Performance</option><option>Linux</option><option>Android</option><option>Nora</option><option>Browser</option><option>Academy</option><option>Focus</option><option>Keys</option><option>Player</option><option>Notes</option><option>Other</option></select></label>
+        <label>Ease of use<select name="rating" required><option value="">Choose a rating</option><option value="1">1 · Stuck</option><option value="2">2 · Difficult</option><option value="3">3 · Okay</option><option value="4">4 · Easy</option><option value="5">5 · Effortless</option></select></label>
+      </div>
+      <label>What did you try?<textarea name="experience" required rows="3" maxlength="480" placeholder="I tried to open my first Python project…"></textarea></label>
+      <label>What would you like to see?<textarea name="suggestion" required rows="3" maxlength="480" placeholder="It would help if…"></textarea></label>
+      <button class="cta" type="submit">Preview feedback</button>
+      <small>The preview stays on this page. Opening GitHub shares the draft with GitHub. A posted issue is public.</small>
+      <output hidden></output>
+      <a data-review hidden target="_blank" rel="noreferrer">Review on GitHub ↗</a>
+    </form>
   </section>
 </main>
 <footer><a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>

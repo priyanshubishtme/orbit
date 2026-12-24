@@ -41,6 +41,7 @@ try {
     "--library": ["library"],
     "--study": ["study-path"],
     "--labs": ["linux"],
+    "--lessons": ["linux"],
     "--imports": ["package-import"],
     "--gui": ["gui"],
     "--studios": ["studio"],
@@ -62,7 +63,7 @@ try {
   const key = process.argv[2] || "--native";
   if (!Object.hasOwn(suites, key)) throw Error("Unknown test suite");
   const site = await fetch(env.URL + "/download");
-  if (!site.ok || !(await site.text()).includes("Download Orbit"))
+  if (!site.ok || !(await site.text()).includes("data-download"))
     throw Error("Build the Orbit download page before running desktop tests");
   for (const name of suites[key]) {
     const args = [name + "-test.mjs"];
