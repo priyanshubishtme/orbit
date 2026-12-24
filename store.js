@@ -38,6 +38,7 @@ export function store(p, tools, { me, linux, packs, dock }) {
   );
 
   installs(p, toolbar, desktop, tools, dock);
+  p.showLinux = () => requestAnimationFrame(() => jump(guest));
   function jump(target) {
     const top =
       p.scrollTop +
@@ -114,7 +115,7 @@ export function store(p, tools, { me, linux, packs, dock }) {
     }
     highlight();
   }
-  el(guest, "h2", "Linux packages");
+  el(guest, "h2", "Linux Store");
   if (linux.enabled) {
     linux.store(guest);
     p.redrawPackages = () => guest.redrawPackages();

@@ -211,6 +211,18 @@ const tools = {
   state,
   icons,
   edit,
+  async reboot(query) {
+    if (!online) throw Error("Wait for Linux to finish starting.");
+    if (windows.get("Editor")?.panel.dirty)
+      throw Error("Save your editor changes first.");
+    await save();
+    sessionStorage.orbitPackage = query;
+    sessionStorage.orbitShop = "1";
+    state.network = true;
+    state.engine = "Server";
+    persist();
+    location.reload();
+  },
   openSite(url) {
     if (window.orbitDesktop) return me.open(url);
     launch("Browser")?.navigate(url);
@@ -1397,6 +1409,10 @@ btn(
   LayoutGrid,
   "session",
 );
+if (sessionStorage.orbitShop) {
+  sessionStorage.removeItem("orbitShop");
+  launch("Store")?.showLinux?.();
+}
 const startApp = new URL(location.href).searchParams.get("app");
 if (["Me", "Academy", "Browser", "Terminal"].includes(startApp)) {
   history.replaceState(null, "", location.pathname);

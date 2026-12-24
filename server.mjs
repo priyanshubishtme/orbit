@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { prepare } from "./drive.mjs";
 import { assistant } from "./assistant.mjs";
 import { reference } from "./reader.mjs";
@@ -22,6 +23,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
 };
+let packages;
 const tutor = process.argv.includes("--test-workspace")
   ? assistant("cache/desktop-test-" + port)
   : assistant();
@@ -38,6 +40,40 @@ const app = createServer((req, res) => {
   )
     return res.writeHead(400).end();
   const path = new URL(req.url, origin).pathname;
+  if (
+    path === "/catalog" &&
+    req.method === "GET" &&
+    req.headers["sec-fetch-site"] === "same-origin"
+  ) {
+    const query = (new URL(req.url, origin).searchParams.get("q") || "")
+      .slice(0, 80)
+      .toLowerCase()
+      .trim();
+    try {
+      packages ??= JSON.parse(
+        readFileSync("cache/server/catalog.json", "utf8"),
+      );
+      const terms = query.split(/\s+/);
+      const hits = query
+        ? packages.filter(([name, desc]) =>
+            terms.every((t) => (name + " " + desc).toLowerCase().includes(t)),
+          )
+        : [];
+      const rank = ([n]) =>
+        n === query ? 0 : n.startsWith(query) ? 1 : n.includes(query) ? 2 : 3;
+      hits.sort((a, b) => rank(a) - rank(b) || a[0].length - b[0].length);
+      res.setHeader("Content-Type", "application/json");
+      return res.end(
+        JSON.stringify({
+          total: packages.length,
+          count: hits.length,
+          rows: hits.slice(0, 40),
+        }),
+      );
+    } catch {
+      return res.writeHead(503).end();
+    }
+  }
   if (
     (path === "/reference" || path === "/assistant") &&
     req.method === "POST" &&

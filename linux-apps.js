@@ -1,3 +1,20 @@
+import {
+  createElement,
+  Calculator,
+  Clock,
+  Terminal,
+  Search,
+  Package,
+  Boxes,
+  ChartNoAxesCombined,
+  CodeXml,
+  SquarePen,
+  Image,
+  Download,
+  Power,
+  Database,
+} from "lucide";
+import "./shop.css";
 import { request, online } from "./machine.js";
 const programs = {
   xcalc: "Graphical calculator",
@@ -20,6 +37,7 @@ export function linuxApps({
   state,
   persist,
   notice,
+  reboot,
 }) {
   const builtins = ["xterm", "xcalc", "xclock"];
   const valid = (name) =>
@@ -116,18 +134,32 @@ export function linuxApps({
     }
   }
   function packages(p) {
+    const banner = el(p, "div", null, "linux-banner");
+    const info = el(banner, "div");
+    el(info, "small", "ALPINE LINUX   /   x86-64");
+    const intro = el(info, "h2", "Find a Linux app");
+    const badge = el(banner, "span");
+    badge.append(createElement(Boxes));
     const gallery = el(p, "div", null, "linux-grid");
     for (const name of builtins) {
       const b = btn(gallery, programs[name], () => open(name));
+      b.prepend(
+        createElement(
+          { xterm: Terminal, xclock: Clock, xcalc: Calculator }[name],
+        ),
+      );
       el(b, "small", name + "  ·  Built in");
       b.disabled = !online;
     }
     const status = el(p, "p");
-    const form = el(p, "div", null, "row");
+    const form = el(p, "div", null, "row package-query");
     const query = el(form, "input");
-    query.placeholder = "Package name, e.g. xeyes";
+    query.placeholder = "Find a package or describe a tool";
+    query.type = "search";
+    query.maxLength = 80;
     query.setAttribute("aria-label", "Alpine package");
-    const result = el(p, "div");
+    const suggestions = el(p, "div", null, "package-suggest");
+    const result = el(p, "div", null, "package-results");
     const list = el(p, "div");
     const term = () => {
       const name = query.value.trim().toLowerCase();
@@ -138,35 +170,118 @@ export function linuxApps({
       if (!online || !live.network)
         throw Error("Enable guest internet and reboot");
       if (installed.has(name)) return notice("Already installed");
+      generation++;
       result.replaceChildren();
       await change(name, true);
     };
-    const search = btn(form, "Search", async () => {
-      const name = term();
-      result.textContent = "Searching Alpine…";
+    let generation = 0,
+      debounce;
+    async function lookup() {
+      clearTimeout(debounce);
+      const id = ++generation;
+      const text = query.value.trim();
+      result.textContent = text ? "Looking through Alpine…" : "";
       try {
-        const rows = await request("search", name);
+        const res = await fetch("/catalog?q=" + encodeURIComponent(text));
+        if (!res.ok) throw Error();
+        const { total, count, rows } = await res.json();
+        if (id !== generation) return;
+        intro.textContent = total.toLocaleString() + " packages";
         result.replaceChildren();
-        const seen = new Set();
-        for (const line of rows) {
-          const match = line.match(
-            /^([a-z0-9][a-z0-9.+_-]*)-[0-9][^\s]*-r\d+\b/,
+        if (!text) return;
+        el(
+          result,
+          "small",
+          count
+            ? "Showing " + rows.length + " of " + count + " matches"
+            : "No packages found. Try a shorter name.",
+        );
+        for (const [name, desc, version, bytes, repo] of rows) {
+          const r = el(result, "div", null, "row entry");
+          const cover = el(r, "div", null, "pkg-art");
+          cover.append(createElement(Package));
+          const body = el(r, "div");
+          el(body, "strong", name + "-" + version);
+          el(body, "span", desc);
+          el(
+            body,
+            "small",
+            repo +
+              " · " +
+              Math.ceil(bytes / 1024).toLocaleString() +
+              " KiB before dependencies",
           );
-          if (!match || seen.has(match[1])) continue;
-          seen.add(match[1]);
+          if (installed.has(name)) el(r, "small", "Installed");
+          else if (!live.network) btn(r, "Enable downloads", enable, Power);
+          else {
+            const b = btn(r, "Install", () => install(name), Download);
+            b.disabled = !online || jobs.has(name);
+          }
+        }
+      } catch {
+        if (id !== generation || !text) return;
+        if (!online || !live.network) {
+          result.textContent =
+            "Offline catalog unavailable. Run npm run catalog and reopen Store.";
+          return;
+        }
+        const rows = await request("search", term());
+        if (id !== generation) return;
+        result.replaceChildren();
+        for (const line of rows) {
+          const name = line.match(
+            /^([a-z0-9][a-z0-9.+_-]*)-[0-9][^ ]*-r\d+\b/,
+          )?.[1];
+          if (!name) continue;
           const r = el(result, "div", null, "row entry");
           el(r, "span", line);
-          if (!installed.has(match[1]))
-            btn(r, "Install", () => install(match[1]));
+          if (!installed.has(name)) btn(r, "Install", () => install(name));
         }
-        if (!seen.size)
-          result.textContent =
-            "No matching names. Try a shorter search or install by exact name.";
-      } catch (e) {
-        result.textContent = e.message;
+        if (!result.childElementCount)
+          result.textContent = "No matching packages.";
       }
-    });
-    btn(form, "Install by name", () => install(term()), null, "primary");
+    }
+    async function enable() {
+      if (
+        !confirm(
+          "Reboot with internet and local network access for Linux? Orbit will reopen the store. Choose Install after the reboot.",
+        )
+      )
+        return;
+      await reboot(query.value.trim());
+    }
+    const search = btn(form, "Search", lookup, Search, "primary");
+    const byName = btn(form, "Install by name", () => install(term()));
+    if (!live.network) btn(form, "Turn on downloads", enable, Power);
+    query.oninput = () => {
+      clearTimeout(debounce);
+      generation++;
+      result.replaceChildren();
+      debounce = setTimeout(() => search.click(), 330);
+    };
+    for (const [name, key, icon] of [
+      ["Data science", "py3-numpy", ChartNoAxesCombined],
+      ["Databases", "sqlite", Database],
+      ["Editors", "editor", SquarePen],
+      ["Graphics", "image viewer", Image],
+      ["Development", "git", CodeXml],
+      ["X11", "xeyes", Boxes],
+    ]) {
+      btn(
+        suggestions,
+        name,
+        () => {
+          query.value = key;
+          search.click();
+        },
+        icon,
+      );
+    }
+    if (p.closest("#Store") && sessionStorage.orbitPackage) {
+      query.value = sessionStorage.orbitPackage;
+      sessionStorage.removeItem("orbitPackage");
+    }
+    search.click();
     query.onkeydown = (e) => {
       if (e.key === "Enter") search.click();
     };
@@ -178,7 +293,8 @@ export function linuxApps({
         : live.network
           ? "Search official Alpine packages. Selections reinstall on networked boots. Some apps require more memory, services or graphics support."
           : "Built-in windows work offline. Enable Internet access in Settings and reboot for more packages.";
-      form.hidden = !online || !live.network;
+      byName.hidden = !live.network;
+      byName.disabled = !online;
       list.replaceChildren();
       if (!live.network)
         btn(list, "Open Settings", () => launch("Settings")?.system?.());
@@ -255,7 +371,7 @@ export function linuxApps({
   }
   function home(p) {
     p.replaceChildren();
-    el(p, "h1", "Linux apps");
+    el(p, "h1", "Linux Store");
     packages(p);
   }
   function display(p) {

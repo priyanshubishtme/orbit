@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "smoke": "node smoke.mjs",
     "server": "node server.mjs",
-    "build:server": "python guest/server.py cache/server",
+    "build:server": "python guest/server.py cache/server && npm run catalog",
+    "catalog": "python guest/catalog.py",
     "model": "node model.mjs",
     "gui": "node gui-test.mjs",
     "import:courses": "node import-courses.mjs"
