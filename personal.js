@@ -862,6 +862,7 @@ export function personal({
     visit,
     siteBlocked,
     today,
+    studyTime,
     session,
     tasks,
     changed,

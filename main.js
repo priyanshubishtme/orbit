@@ -1,3 +1,4 @@
+import { overview } from "./overview.js";
 import { fileView, codeSurface } from "./workspace.js";
 import { monitor, fileDrive } from "./system.js";
 import { FileText, Archive, Layers, ChartColumn } from "lucide";
@@ -294,6 +295,7 @@ function refreshDesk() {
 }
 refreshDesk();
 const walkthrough = tour(tools);
+overview(tools, me, economical, refreshDesk);
 const chip = $("#status");
 chip.title = "View Linux resources";
 chip.role = "button";
@@ -1212,6 +1214,7 @@ function settings(panel) {
         const row = el(p, "label", label, "row preference");
         const check = el(row, "input");
         check.type = "checkbox";
+        check.dataset.setting = key;
         check.checked = key === "lowPower" ? economical() : !!state[key];
         check.onchange = () => {
           state[key] = check.checked;

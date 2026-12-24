@@ -60,7 +60,7 @@ try {
   bytes.writeUInt16LE(16, 34);
   bytes.write("data", 36);
   bytes.writeUInt32LE(16000, 40);
-  await p.setInputFiles("#Player input", {
+  await p.setInputFiles("#Player input[type=file]", {
     name: "sample.wav",
     mimeType: "audio/wav",
     buffer: bytes,
@@ -92,13 +92,22 @@ try {
     stream.getTracks().forEach((t) => t.stop());
     return Array.from(new Uint8Array(await new Blob(chunks).arrayBuffer()));
   });
-  await p.setInputFiles("#Player input", {
+  await p.setInputFiles("#Player input[type=file]", {
     name: "lecture.webm",
     mimeType: "video/webm",
     buffer: Buffer.from(recording),
   });
+  assert.ok(recording.length > 0, "Could not create the VP8 sample");
   await p.waitForFunction(
-    () => document.querySelector("video").videoWidth === 96,
+    () =>
+      document.querySelector("video").videoWidth === 96 ||
+      document.querySelector("video").error,
+    null,
+    { timeout: 20000 },
+  );
+  assert.equal(
+    await p.locator("video").evaluate((v) => v.error?.message || v.videoWidth),
+    96,
   );
   await p.locator("video").evaluate((v) => {
     v.muted = true;
@@ -126,7 +135,10 @@ try {
       await click(name, "Pause");
     }
     if (name === "Keys") {
-      await p.fill("#Keys input", "return input.trim()");
+      await p.fill(
+        '#Keys input[aria-label="Type the line"]',
+        "return input.trim()",
+      );
       await p
         .getByText(/WPM   ·/)
         .waitFor({ timeout: 1500 })

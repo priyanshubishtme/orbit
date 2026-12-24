@@ -1,0 +1,42 @@
+header #orbit-menu{display:flex;align-items:center;color:white;font-weight:700;letter-spacing:-.025em;font-size:1.1rem;gap:6px;padding:2px 6px;background:transparent;border:0}
+header #orbit-menu:is(:hover,[aria-expanded=true]){background:#ffffff1f}
+header #orbit-menu svg{width:14px;opacity:.8}
+dialog.orbit-overview{position:fixed;top:48px;left:clamp(8px,1.2vw,18px);margin:0;padding:20px;width:min(430px,calc(100vw - 20px));max-height:calc(100dvh - 64px);overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:24px;box-shadow:0 26px 90px #0c112866;text-align:left}
+.orbit-overview::backdrop{background:#0d112930}
+.orbit-overview[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.orbit-overview>*{min-width:0}
+.orbit-overview button span{overflow-wrap:anywhere}
+.orbit-overview .overview-links button{padding:6px 3px;gap:4px}
+.orbit-overview>.row:first-child{flex-wrap:nowrap;gap:12px}
+.orbit-overview>.row:first-child div{flex:1;min-width:0}
+.orbit-overview img{width:42px}
+.orbit-overview h2{font-size:1.23rem;letter-spacing:-.035em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:0}
+.orbit-overview small{font-size:.78rem;color:var(--muted);font-weight:550}
+.overview-metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4px;border-block:1px solid var(--line)}
+.overview-metrics div{display:grid;gap:2px;text-align:center;align-content:start}
+.overview-metrics div+div{border-left:1px solid var(--line)}
+.overview-metrics strong{font-size:1.2rem;letter-spacing:-.04em}
+.overview-metrics progress{width:100%;grid-column:1/-1;accent-color:var(--green);height:7px;margin-top:12px}
+.orbit-overview button{border-radius:12px;gap:10px;font-weight:580;min-width:0;white-space:normal;text-align:left}
+.orbit-overview button span{display:grid;gap:4px;flex:1;min-width:0}
+.orbit-overview button svg{flex-shrink:0}
+.orbit-overview .overview-next{background:linear-gradient(130deg,#272c58,#394986);color:white;padding:16px;gap:14px}
+.overview-next small{color:#bdf4da;font-size:.74rem;letter-spacing:.055em}
+.overview-next strong{font-size:1.02rem;line-height:1.3}
+.overview-next>svg:first-child{width:28px;height:28px}
+.orbit-overview .overview-next:hover{filter:brightness(1.12)}
+.overview-tools,.overview-machine{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.overview-tools button,.overview-machine button{padding:12px;font-size:.88rem;justify-content:start}
+.overview-tools button svg,.overview-machine button svg{color:var(--green)}
+.overview-machine{border-top:1px solid var(--line);padding-top:14px}
+.overview-machine button:first-child{background:transparent;padding-inline:4px}
+.overview-machine button[aria-pressed=true]{background:var(--high);color:var(--green);outline:1px solid currentColor}
+.overview-links{justify-content:space-between;gap:4px}
+.overview-links button{font-size:.8rem;color:var(--muted);background:transparent;padding:6px}
+.overview-links button:hover,.overview-machine button:first-child:hover{background:var(--shade)}
+@media(max-width:460px){dialog.orbit-overview{padding:14px;gap:10px}.overview-machine,.overview-tools{grid-template-columns:1fr}.overview-tools button,.overview-machine button{padding:9px}header #orbit-menu{font-size:0;gap:0;padding:0}header #orbit-menu svg,header #orbit-menu span{display:none}
+body header{gap:5px;padding-inline:8px}
+body header .session{padding-inline:4px;white-space:nowrap}
+body header #status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:36px}
+body header .search-trigger{padding-inline:5px}
+.orbit-overview h2{white-space:normal;overflow-wrap:anywhere;font-size:1rem}}

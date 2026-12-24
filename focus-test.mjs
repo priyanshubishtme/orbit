@@ -22,6 +22,26 @@ try {
   await p.waitForSelector(".today-focus");
   assert.equal(await p.locator("body").getAttribute("data-efficient"), "true");
   const app = (name) => p.click('nav [title="' + name + '"]');
+  await p.getByLabel("Open Orbit overview").click();
+  const menu = p.getByRole("dialog", { name: "Orbit overview" });
+  await menu.getByText("Server · 512 MiB").waitFor();
+  await menu.getByText("Reduce effects").click();
+  assert.equal(await p.locator("body").getAttribute("data-efficient"), "false");
+  await menu.getByText("Reduce effects").click();
+  await p.screenshot({ path: "cache/overview.png" });
+  for (const width of [320, 390, 768, 1366]) {
+    await p.setViewportSize({ width, height: 768 });
+    if(width===320) await p.screenshot({path:"cache/overview-narrow.png"});
+    assert.ok(
+      await menu.evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+      "Overview width " + width,
+    );
+  }
+  await menu.getByText("Watch & write").click();
+  await p.waitForSelector("#Player[data-snap]");
+  await p.waitForSelector("#Notes[data-snap]");
+  await p.click("#Notes [title=Close]");
+  await p.click("#Player [title=Close]");
   await app("Settings");
   await p.getByLabel("Reduce effects and Linux refresh rate").uncheck();
   await p.click("#Settings [title=Close]");
@@ -40,6 +60,10 @@ try {
   await p.screenshot({ path: "cache/orbit-updated.png" });
   await p.locator(".today-focus").getByText("Start focus").click();
   await p.getByText("Mark done", { exact: true }).waitFor();
+  await p.getByLabel("Open Orbit overview").click();
+  assert.equal(await menu.getByText("Read & write").count(), 0);
+  assert.equal(await menu.getByText("Share feedback").count(), 0);
+  await p.keyboard.press("Escape");
   await p.reload();
   await p.waitForSelector(".focus-face");
   assert.equal(await p.locator("body").getAttribute("data-efficient"), "false");

@@ -23,7 +23,7 @@ try {
   await p.goto(process.env.URL || "http://localhost:4173");
   await ready();
   assert.equal(await p.title(), "Orbit");
-  assert.equal(await p.innerText("header b"), "Orbit");
+  assert.equal(await p.getByLabel("Open Orbit overview").innerText(), "Orbit");
   console.log("online");
   await app("Terminal");
   await click("#Terminal .xterm");
