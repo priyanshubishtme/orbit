@@ -1,3 +1,4 @@
+import { webProjects } from "./web-projects.js";
 import { science } from "./science.js";
 import WebSocket from "ws";
 import { lessons } from "./courses.js";
@@ -44,7 +45,9 @@ try {
   );
   assert.equal(await read(), "READY");
   console.log("Server boot in ms", Date.now() - started);
-  for (const l of process.argv.includes("--labs") ? science : lessons) {
+  for (const l of process.argv.includes("--labs")
+    ? [...science, ...webProjects]
+    : lessons) {
     await request("write", [l.filename, l.starter || "exit 1"]);
     const [bad] = await request("test", l.test);
     await request("write", [l.filename, l.solution]);
