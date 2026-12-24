@@ -166,6 +166,9 @@ export function study(
         : []),
       "Play Linux",
       "Check RAM",
+      ...(live.engine === "Server" && live.ram >= 1024
+        ? ["Open XTerm", "Find Linux package ", "List Linux apps"]
+        : []),
       "Day ",
       "Focus 25 min",
       "Note ",
@@ -217,7 +220,27 @@ export function study(
     btn(controls, "Save note", () => note(value(), ""));
     reader(extras, controls, q);
     if (hostServer)
-      tutor(p, { el, btn, notice, form, response, remember }, value, note);
+      tutor(
+        p,
+        {
+          el,
+          btn,
+          notice,
+          form,
+          response,
+          remember,
+          reset() {
+            history.replaceChildren();
+            answer.textContent = "";
+            result.replaceChildren();
+            q.value = "";
+            q.dispatchEvent(new Event("input"));
+            q.focus();
+          },
+        },
+        value,
+        note,
+      );
     form.onsubmit = async (e) => {
       e.preventDefault();
       try {

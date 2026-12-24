@@ -253,6 +253,11 @@ export function linuxApps({
     const search = btn(form, "Search", lookup, Search, "primary");
     const byName = btn(form, "Install by name", () => install(term()));
     if (!live.network) btn(form, "Turn on downloads", enable, Power);
+    p.searchLinux = (text) => {
+      query.value = text;
+      search.click();
+      query.focus();
+    };
     query.oninput = () => {
       clearTimeout(debounce);
       generation++;
@@ -406,6 +411,17 @@ export function linuxApps({
     );
     packages(library);
     p.redrawPackages = library.redrawPackages;
+    p.searchLinux = (text) => {
+      select(0);
+      library.searchLinux(text);
+    };
+    p.linuxSessions = () =>
+      Array.from(sessions, ([id, item]) => [id, item.name]);
+    p.switchLinux = (id) => {
+      if (!sessions.has(id))
+        throw Error("Use “List Linux apps” to check open sessions.");
+      select(id);
+    };
     p.launchX11 = (name) => {
       if (!enabled || !online)
         return notice("Start the Linux server with at least 1 GB of RAM.");
@@ -427,7 +443,7 @@ export function linuxApps({
         select([...sessions.keys()].at(-1) || 0);
         if (online) await request("display", [slot, "close"]);
       };
-      sessions.set(slot, { pane, tab });
+      sessions.set(slot, { pane, tab, name });
       select(slot);
       show(pane, name, slot, size.value, dimensions[size.value], end);
     };

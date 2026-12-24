@@ -59,9 +59,12 @@ function source(prompt) {
     .sort((a, b) => b.score - a.score);
   return rank[0].score >= 2 ? rank[0].l : null;
 }
-async function generate(prompt, plan = false) {
+async function generate(prompt, plan = false, history = []) {
   if (plan && commonAction(prompt)) return commonAction(prompt);
-  const lesson = plan ? null : source(prompt);
+  const lesson = plan
+    ? null
+    : source(prompt) ||
+      (history.length ? source(history.at(-1).question) : null);
   const reference = lesson
     ? "Day " + lesson.day + " · " + lesson.title + "\n" + lesson.explanation
     : "";
@@ -101,8 +104,17 @@ async function generate(prompt, plan = false) {
     const session = new LlamaChatSession({
       contextSequence: context.getSequence(),
       systemPrompt:
-        "You are Orbit, a concise study tutor. Give one clear explanation and a short worked example. If uncertain say so.",
+        "You are Nora, the Orbit study tutor. Give one clear explanation and a short worked example. If uncertain say so.",
     });
+    if (history.length) {
+      session.setChatHistory([
+        ...session.getChatHistory(),
+        ...history.flatMap(({ question, answer }) => [
+          { type: "user", text: question },
+          { type: "model", response: [answer] },
+        ]),
+      ]);
+    }
     const answer = await session.prompt(
       reference
         ? "Use this course passage as the factual basis for your answer.\n" +
@@ -137,10 +149,12 @@ export function assistant(
   let pending = 0,
     queue = Promise.resolve(),
     running = false;
-  const ask = (prompt, plan = false) => {
+  const ask = (prompt, plan = false, history = []) => {
     if (pending >= 4) throw Error("Assistant busy. Try again shortly.");
     pending++;
-    const task = queue.then(() => infer(prompt, plan)).finally(() => pending--);
+    const task = queue
+      .then(() => infer(prompt, plan, history))
+      .finally(() => pending--);
     queue = task.catch(() => {});
     return task;
   };
@@ -176,7 +190,7 @@ export function assistant(
       save();
     }
   }
-  async function handle({ action, prompt, at, daily, id }) {
+  async function handle({ action, prompt, at, daily, id, history = [] }) {
     if (action === "installModel") {
       installer.install().catch(() => {}); // status() reports failure; closing the window does not cancel setup
       return installer.status();
@@ -184,7 +198,15 @@ export function assistant(
     if (action === "stopModel") installer.cancel();
     if (action === "model" || action === "stopModel") return installer.status();
     if (action === "plan") return { choice: await ask(text(prompt), true) };
-    if (action === "ask") return { answer: await ask(text(prompt)) };
+    if (action === "ask") {
+      if (!Array.isArray(history) || history.length > 2)
+        throw Error("Use at most two recent answers");
+      const turns = history.map((entry) => ({
+        question: text(entry?.question).slice(0, 220),
+        answer: text(entry?.answer).slice(0, 420),
+      }));
+      return { answer: await ask(text(prompt), false, turns) };
+    }
     if (action === "schedule") {
       if (jobs.length >= 24) throw Error("Remove an existing schedule first");
       if (

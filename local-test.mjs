@@ -24,6 +24,49 @@ try {
   assert.ok(reply.length > 15);
   assert.equal(await p.inputValue("#Notes textarea"), reply);
   await p.click("#Notes [title=Close]");
+  const next = p.waitForRequest(
+    (r) => r.url().endsWith("/assistant") && r.postDataJSON().action === "ask",
+  );
+  await input.fill("How does that compare with disk storage? Answer briefly.");
+  await input.press("Enter");
+  const body = (await next).postDataJSON();
+  assert.equal(body.history.length, 1);
+  assert.match(body.history[0].question, /RAM/);
+  await p.getByText("Read 1 recent answer on this PC.").waitFor();
+  assert.ok(
+    (await p.locator("#Assistant .local-response p").innerText()).length > 10,
+  );
+  await p.getByText("Clear chat", { exact: true }).click();
+  assert.equal(await input.inputValue(), "");
+  assert.equal(await p.locator("#Assistant .chat-turns span").count(), 0);
+  assert.equal(await p.locator("#Assistant .local-response p").innerText(), "");
+  console.log("Follow-up question ran through local Qwen and chat cleared");
+  const run = async (text) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await run("Open XCalc");
+  await p.locator("#Display canvas[data-rendered]").waitFor();
+  await p.click("nav [title=Assistant]");
+  await run("Find Linux package xeyes");
+  await p
+    .locator("#Display .package-results")
+    .getByText(/^xeyes-/)
+    .first()
+    .waitFor();
+  await p.click("nav [title=Assistant]");
+  await run("List Linux apps");
+  await p
+    .locator(".action-result")
+    .getByText(/1 · xcalc/)
+    .waitFor();
+  await run("Switch to Linux app 1");
+  await p.locator("#Display canvas[data-rendered]").waitFor();
+  await p.click("#Display [title=Close]");
+  await p.click("nav [title=Assistant]");
+  console.log(
+    "Nora launched XCalc, found Xeyes, listed sessions and switched back",
+  );
   await input.fill("process");
   await p.getByText("Find in notes & lessons", { exact: true }).click();
   await p

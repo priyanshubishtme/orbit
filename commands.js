@@ -42,6 +42,33 @@ export function command(value, tools) {
     return () => me.planSummary();
   if (/^(?:add|install) (?:an? |new )?apps?$/i.test(text))
     return () => launch("Store")?.addApp();
+  const app = /^(?:open|launch|start) (?:linux )?(xterm|xcalc|xclock)$/i.exec(
+    text,
+  );
+  const pkg =
+    /^(?:find|search)(?: for)? (?:linux|alpine) (?:package |app )?([a-z0-9][a-z0-9.+_ -]{0,79})$/i.exec(
+      text,
+    );
+  const slot = /^(?:switch to|show) linux (?:app|session) ([123])$/i.exec(text);
+  if (/^list (?:open )?linux apps$/i.test(text))
+    return () =>
+      tools.windows
+        .get("Display")
+        ?.panel.linuxSessions?.()
+        .map(([id, name]) => id + " · " + name)
+        .join("\n") || "No Linux apps are open. Try “Open XCalc”.";
+  if (app || pkg || slot)
+    return () => {
+      if (live.engine !== "Server" || live.ram < 1024)
+        throw Error(
+          "Select Server and at least 1 GiB of RAM in Settings, then reboot.",
+        );
+      const panel = launch("Display");
+      if (!panel) throw Error("Check your focus settings and app limits.");
+      if (app) panel.launchX11(app[1].toLowerCase());
+      else if (pkg) panel.searchLinux(pkg[1]);
+      else panel.switchLinux(Number(slot[1]));
+    };
   const action = controlAction(text, tools);
   if (action) return action;
   if (/^(?:study now|start studying|let.s study|start my lesson)$/i.test(text))

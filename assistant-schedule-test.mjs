@@ -9,6 +9,34 @@ const realNow = Date.now;
 let clock = realNow();
 Date.now = () => clock;
 try {
+  const messages = [];
+  const chat = assistant(dir, async (...args) => {
+    messages.push(args);
+    return "result";
+  });
+  const history = [{ question: "Explain memory", answer: "RAM" }];
+  await chat.handle({ action: "ask", prompt: "Why?", history });
+  await chat.handle({ action: "ask", prompt: "New topic" });
+  await chat.handle({ action: "plan", prompt: "Open Files", history });
+  assert.deepEqual(messages, [
+    ["Why?", false, history],
+    ["New topic", false, []],
+    ["Open Files", true, []],
+  ]);
+  await assert.rejects(
+    chat.handle({
+      action: "ask",
+      prompt: "Too many",
+      history: [...history, ...history, ...history],
+    }),
+  );
+  await assert.rejects(
+    chat.handle({
+      action: "ask",
+      prompt: "Bad",
+      history: [{ type: "system" }],
+    }),
+  );
   let calls = 0;
   const slow = assistant(dir, async () => {
     calls++;

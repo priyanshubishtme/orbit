@@ -1,6 +1,6 @@
 export async function tutor(
   p,
-  { el, btn, notice, form, response, remember },
+  { el, btn, notice, form, response, remember, reset },
   value,
   note,
 ) {
@@ -81,6 +81,26 @@ export async function tutor(
     answer.setAttribute("role", "status");
     response.hidden = true;
     let currentPrompt;
+    const turns = [];
+    const memory = el(
+      pane,
+      "label",
+      "Use the last two local answers for follow-up questions in this window ",
+    );
+    const keep = el(memory, "input");
+    keep.type = "checkbox";
+    keep.checked = true;
+    keep.onchange = () => {
+      turns.length = 0;
+    };
+    const clear = btn(response, "Clear chat", () => {
+      turns.length = 0;
+      currentPrompt = undefined;
+      answer.textContent = "";
+      response.hidden = true;
+      reset();
+    });
+    const source = el(response, "small");
     const saveReply = btn(response, "Save answer in Notes", () =>
       note(currentPrompt, answer.textContent),
     );
@@ -95,16 +115,37 @@ export async function tutor(
         currentPrompt = prompt;
         response.hidden = false;
         saveReply.hidden = true;
-        ask.disabled = true;
+        clear.disabled = ask.disabled = true;
+        source.textContent = "";
         answer.textContent = "Thinking on this computer…";
         try {
-          answer.textContent = (await api("ask", { prompt })).answer;
+          const history = keep.checked ? turns.slice() : [];
+          const { answer: text } = await api("ask", { prompt, history });
+          if (!response.isConnected) return;
+          answer.textContent = text;
+          if (keep.checked && text.trim()) {
+            turns.push({
+              question: prompt.slice(0, 220),
+              answer:
+                text.split("\n\nAcademy source · ")[0].trim().slice(0, 420) ||
+                text.trim().slice(0, 420),
+            });
+            if (turns.length > 2) turns.shift();
+          }
+          source.textContent = history.length
+            ? "Read " +
+              history.length +
+              " recent answer" +
+              (history.length > 1 ? "s" : "") +
+              " on this PC."
+            : "Answered on this PC.";
+          response.hidden = false;
           response.scrollIntoView({ block: "nearest" });
           saveReply.hidden = false;
         } catch (e) {
           answer.textContent = e.message;
         } finally {
-          ask.disabled = false;
+          clear.disabled = ask.disabled = false;
         }
       },
       null,
