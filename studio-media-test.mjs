@@ -63,7 +63,24 @@ try {
   assert.equal((await exported).suggestedFilename(), "test.wav");
   await p.screenshot({ path: "cache/offline.png" });
   await p.click("#Player [title=Close]");
-  // MUSIC
+  await app("Keys");
+  await p.getByLabel("Typing exercise").selectOption({ index: 1 });
+  await click("Play");
+  await p
+    .getByLabel("Type the line")
+    .fill("Street lights swim in silver lanes");
+  await p.getByText(/Line 2 of 4/).waitFor();
+  await click("Stop");
+  await p
+    .getByLabel("Backing track")
+    .selectOption({ label: "Offline · test.wav" });
+  await p.getByLabel("Practice text").fill("one\ntwo");
+  await click("Play");
+  await p.getByLabel("Type the line").fill("one");
+  await p.getByText(/Line 2 of 2/).waitFor();
+  await p.screenshot({ path: "cache/keys-music.png" });
+  await p.click("#Keys [title=Close]");
+  console.log("Keys song, stored recording and custom lines passed");
   await app("Player");
   p.once("dialog", (d) => d.accept());
   await click("Remove test.wav");

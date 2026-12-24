@@ -1,0 +1,17 @@
+.key-room{display:grid;gap:16px;max-width:800px;margin:auto}
+.key-room p{margin:0 0 0 auto;font-size:.83rem;font-weight:650;color:var(--green)}
+.key-room .row{gap:10px}
+.key-card{display:grid;gap:18px;background:var(--shade);padding:clamp(14px,4cqw,32px);border-radius:20px}
+.key-card progress{width:100%;height:6px;accent-color:var(--green)}
+.key-card pre{color:var(--fg);font:500 clamp(18px,3.1cqw,28px)/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:none;padding:0;margin:0}
+.key-card mark{background:#ffce87;border-radius:4px}
+.key-card .good{color:var(--green)}
+.key-card .miss{color:#dd4444;text-decoration:underline}
+.key-card input{min-width:0;width:100%;font:1.15rem Consolas,monospace;background:var(--bg)}
+.key-card small{margin-right:auto}
+.key-room textarea{min-height:85px}
+.key-sound{display:grid;gap:10px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#171d37,#35306a);color:white}
+.key-sound.playing{background:linear-gradient(120deg,#123244,#146960)}
+.key-sound input{max-width:130px;accent-color:#84e4cb;margin-left:auto}
+.key-sound select{max-width:100%;min-width:0;flex:1 0 144px}
+.key-sound small{color:#d9ddff}
