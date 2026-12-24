@@ -1,6 +1,6 @@
 import { fileView, codeSurface } from "./workspace.js";
 import { monitor, fileDrive } from "./system.js";
-import { Archive } from "lucide";
+import { Archive, Layers, ChartColumn } from "lucide";
 import { validApps, runApp } from "./my-apps.js";
 import { desktopBridge } from "./native-browser.js";
 import { store } from "./store.js";
@@ -195,11 +195,13 @@ const icons = {
   Calculator,
   Focus: Timer,
   Board: ListChecks,
+  Flashcards: Layers,
+  DataLab: ChartColumn,
 };
 if (!validApps(state.myApps, icons)) state.myApps = [];
 const websiteApps = () => state.myApps?.filter((a) => a.url) || [];
 const packs = import.meta.glob(
-  "./apps/{Calculator,Focus,Board,Sketch,Soundscape,Keys}.js",
+  "./apps/{Calculator,Focus,Board,Sketch,Soundscape,Keys,Flashcards,DataLab}.js",
 );
 const windows = new Map();
 const names = () => [
@@ -423,6 +425,8 @@ function launch(name) {
     packs["./apps/" + name + ".js"]()
       .then((m) =>
         m.default(p, {
+          el,
+          btn,
           initial: state.data[name],
           daily: me,
           store: (v) => {
@@ -1374,6 +1378,8 @@ function settings(panel) {
             "Board",
             "Sketch",
             "Keys",
+            "Flashcards",
+            "DataLab",
             "Soundscape",
           ].includes(a),
         ) ||

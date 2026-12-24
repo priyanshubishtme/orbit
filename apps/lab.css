@@ -1,0 +1,11 @@
+.recall{background:radial-gradient(ellipse at bottom left,#683d44,#17203d);color:white;border-radius:20px;padding:24px;min-height:160px;overflow-wrap:anywhere}
+.recall p{white-space:pre-wrap;color:#fff0cd}
+.new-card{margin:18px 0;display:grid;gap:5px}
+.new-card textarea,#DataLab textarea{min-height:110px;width:100%;margin:8px 0}
+#Flashcards .entry strong{overflow-wrap:anywhere}
+.lab-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0}
+.lab-stats>div{background:var(--high);border-radius:14px;padding:12px}
+.lab-stats strong{display:block;color:var(--green);font-size:1.3rem;overflow-wrap:anywhere}
+.lab-bar{display:grid;grid-template-columns:105px 1fr 36px;gap:12px;align-items:center;margin:10px 0}
+.lab-bar div{height:23px;border-radius:5px;background:linear-gradient(100deg,#326aab,#28b894)}
+#DataLab .row{margin-bottom:10px}

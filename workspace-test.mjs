@@ -27,7 +27,7 @@ try {
   };
   await app("Store");
   const cards = p.locator("#Store .shop-grid .entry");
-  assert.equal(await cards.count(), 6);
+  assert.equal(await cards.count(), 8);
   await p.screenshot({ path: "cache/shop.png" });
   const board = cards.filter({ hasText: "Board" });
   await board.getByText("Install", { exact: true }).click();
@@ -41,7 +41,7 @@ try {
   await board.getByText("Remove", { exact: true }).click();
   assert.equal(await cards.count(), 0);
   await click("Store", "Desktop apps");
-  assert.equal(await cards.count(), 6);
+  assert.equal(await cards.count(), 8);
   await click("Store", "Linux packages");
   await p.waitForFunction(
     () => document.querySelector("#Store .panel").scrollTop > 40,

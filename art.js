@@ -55,6 +55,16 @@ const paint = {
     "#182136",
     '<rect x="13" y="10" width="38" height="12" rx="3" fill="#cceae5"/><path d="M14 32h9m-9 13h9m4-13h9m-9 13h9" stroke="white" stroke-width="6"/><rect x="41" y="28" width="10" height="21" rx="4" fill="#ffb346"/>',
   ],
+  Flashcards: [
+    "#ffcd76",
+    "#e14d49",
+    '<rect x="10" y="14" width="39" height="31" rx="5" fill="#feecad" transform="rotate(-14 32 32)"/><rect x="15" y="19" width="39" height="30" rx="5" fill="white" transform="rotate(9 32 32)"/><path fill="#f37945" d="m35 22 3 8 9 4-9 3-3 9-4-9-8-3 8-4Z"/>',
+  ],
+  DataLab: [
+    "#47d9c0",
+    "#2554c0",
+    '<path stroke="white" stroke-width="9" stroke-linecap="round" d="M15 47V33m16 14V16m16 31V25"/>',
+  ],
   Keys: [
     "#88acf5",
     "#4b52bb",
