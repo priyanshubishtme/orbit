@@ -25,3 +25,6 @@
 .site-limit{grid-column:1/-1;font-size:.85rem}
 .site-limit input{margin-left:12px}
 @container(max-width:480px){#Me .goal-ring{width:96px}#Me .goal-ring strong{font-size:1rem}#Me .goal-ring small{font-size:.68rem}#Me .pulse{padding:14px;gap:6px}#Me .pulse h1{font-size:1.55rem}#Me .metrics>div{padding:10px;flex-basis:42%}}
+
+.pulse button:not(:first-child),.studio-grid button{color:var(--fg)}
+#Flashcards .recall button:not(.primary){color:var(--fg)}

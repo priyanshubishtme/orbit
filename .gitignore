@@ -4,3 +4,4 @@ cache
 dist
 *.log
 /.studio-history/
+__pycache__/

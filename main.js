@@ -121,7 +121,7 @@ const state = Object.assign(
 );
 const memory = {
   Browser: [192, 256, 384, 512],
-  Server: [512, 1024, 1536, 2048],
+  Server: [512, 1024, 1536, 2048, 4096],
 };
 if (!hostServer || state.engine !== "Server") state.engine = "Browser";
 if (!memory[state.engine].includes(state.ram))
@@ -1242,7 +1242,7 @@ function settings(panel) {
     p,
     "p",
     hostServer
-      ? "512 MiB uses a lightweight shell and Python. Select at least 1024 MiB for X11 apps. Each drive size selects a separate disk at /mnt/drive. Reboot to apply changes. Zero disconnects it. Network access allows the guest to reach the internet and local network."
+      ? "512 MiB uses a lightweight shell and Python. Select at least 1024 MiB for X11 apps. Reserve enough memory for Windows and Browser before selecting 4096 MiB. Each drive size selects a separate disk at /mnt/drive. Reboot to apply changes. Zero disconnects it. Network access allows the guest to reach the internet and local network."
       : "Start npm run server to use 64-bit Linux with 1–2 GiB RAM, a persistent disk and Alpine packages.",
   );
   btn(p, "Save and reboot", async () => {
@@ -1397,7 +1397,7 @@ function settings(panel) {
           ].includes(a),
         ) ||
         !lessons[b.state.day - 1] ||
-        ![192, 256, 384, 512, 1024, 1536, 2048].includes(b.state.ram)
+        ![192, 256, 384, 512, 1024, 1536, 2048, 4096].includes(b.state.ram)
       )
         throw Error("Invalid backup");
       let size = 0;

@@ -220,7 +220,7 @@ app.on("upgrade", (req, socket, head) => {
       try {
         const { ram, drive, network } = JSON.parse(input);
         if (
-          ![512, 1024, 1536, 2048].includes(ram) ||
+          ![512, 1024, 1536, 2048, 4096].includes(ram) ||
           ![0, 256, 1024, 2048, 4096].includes(drive)
         )
           return ws.close(4001, "Invalid machine size");

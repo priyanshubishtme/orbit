@@ -157,7 +157,8 @@ export async function boot(ram, status, options = {}) {
   if (options.engine === "Server") {
     // A reload can reach the listener while the previous QEMU is exiting.
     // Kernel console output can precede an early boot failure. Only retry
-    // that failure before control traffic and without a disk or network.
+    // a diskless boot before control traffic. No saved commands, restored files
+    // or package requests have reached the guest at that point.
     let socket,
       sent = false;
     const handlers = [];
@@ -184,12 +185,11 @@ export async function boot(ram, status, options = {}) {
         for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
       };
       socket.onclose = (e) => {
-        const earlyBoot =
-          !sent && !controlStarted && !options.drive && !options.network;
+        const earlyBoot = !sent && !controlStarted && !options.drive;
         if (
           attempt < 4 &&
           ((!opened && e.code === 1006) ||
-            (earlyBoot && [1005, 1006, 4011].includes(e.code)))
+            (earlyBoot && [1005, 1006, 4005, 4011].includes(e.code)))
         ) {
           status("Connecting to Linux…");
           setTimeout(() => connect(attempt + 1), 300 * (attempt + 1));

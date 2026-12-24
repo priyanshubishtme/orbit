@@ -55,13 +55,14 @@ for (const drive of [2048, 4096]) {
     }
     try {
       await once(ws, "open");
-      ws.send(JSON.stringify({ ram: 512, drive, network: false }));
+      const ram = round && drive === 4096 ? 4096 : 512;
+      ws.send(JSON.stringify({ ram, drive, network: false }));
       await ready;
       const metrics = await run("monitor");
       console.log(drive, round, metrics, log.slice(-400));
       assert.ok(
-        metrics.total > 390 &&
-          metrics.total < 512 &&
+        metrics.total > ram * 0.75 &&
+          metrics.total < ram &&
           metrics.disk[1] > drive * 1e6,
       );
       if (!round) {

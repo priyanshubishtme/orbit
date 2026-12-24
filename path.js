@@ -236,7 +236,7 @@ export function roadmap(p, tools) {
     panel.scrollIntoView({ block: "start" });
   };
   if (!goal) {
-    btn(p, "Choose my goals and learning path", p.openPlan, null, "primary");
+    btn(p, "Explore project paths", () => tools.studios());
     return;
   }
   const { name, description, order, count, next, video, course } =
