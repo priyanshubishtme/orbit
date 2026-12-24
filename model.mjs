@@ -14,14 +14,19 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const file = resolve("cache/assistant.gguf");
-const url =
+const smallUrl =
   "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf";
-export async function verify(path = file) {
+export const largeFile = resolve("cache/assistant-1.5b.gguf");
+const largeUrl =
+  "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf";
+export async function verify(path = file, large = path === largeFile) {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   if (
     hash.digest("hex") !==
-    "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    (large
+      ? "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+      : "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db")
   )
     throw Error("Model checksum mismatch");
 }
@@ -29,9 +34,10 @@ export async function verify(path = file) {
 export function modelInstaller(
   target = file,
   request = fetch,
-  validate = verify,
+  validate = (path) => verify(path, target === largeFile),
 ) {
-  const size = 491400032;
+  const size = target === largeFile ? 1117320736 : 491400032;
+  const url = target === largeFile ? largeUrl : smallUrl;
   let progress = { phase: "idle", received: 0 };
   let running, controller;
   const status = () => ({
@@ -111,6 +117,8 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  await modelInstaller().install();
+  await modelInstaller(
+    process.argv.includes("--large") ? largeFile : file,
+  ).install();
   console.log("Orbit model verified");
 }

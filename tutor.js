@@ -101,6 +101,56 @@ export async function tutor(
       initial = await api("list");
     }
     status.textContent = "Qwen 0.5B · CPU · Verify answers before using them.";
+    const options = el(pane, "div", null, "row nora-models");
+    const model = el(options, "select");
+    model.ariaLabel = "Local answer model";
+    model.add(new Option("Qwen 0.5B · low memory", "light"));
+    const big = new Option("Qwen 1.5B · deeper answers", "large");
+    big.disabled = true;
+    model.add(big);
+    const more = btn(options, "Get 1.5B · 1.12 GB", () =>
+      upgrade("installLarger"),
+    );
+    const cancelLarge = btn(options, "Cancel upgrade", () =>
+      upgrade("stopLarger"),
+    );
+    cancelLarge.hidden = more.hidden = true;
+    const hint = el(pane, "small");
+    let upgradeTimer;
+    async function upgrade(action) {
+      clearTimeout(upgradeTimer);
+      more.disabled = true;
+      try {
+        const info = await api(action);
+        if (info.size !== 1117320736 || !pane.isConnected) return;
+        big.disabled = !info.available;
+        more.hidden = info.available || info.busy;
+        cancelLarge.hidden = !info.busy;
+        hint.textContent = info.busy
+          ? info.phase +
+            " · " +
+            Math.floor((info.received * 100) / info.size) +
+            "%"
+          : info.error ||
+            "Large answers need more RAM. Scheduled work always uses the small model.";
+        if (info.busy) upgradeTimer = setTimeout(() => upgrade("larger"), 1000);
+      } catch {
+        hint.textContent = "The larger model is unavailable on this server.";
+      } finally {
+        more.disabled = false;
+      }
+    }
+    windowSignal?.addEventListener("abort", () => clearTimeout(upgradeTimer), {
+      once: true,
+    });
+    upgrade("larger");
+    model.onchange = () => {
+      status.textContent =
+        "Qwen " +
+        (model.value === "large" ? "1.5B" : "0.5B") +
+        " · CPU · Verify answers before using them.";
+      turns.length = 0;
+    };
     const question = el(response, "div", null, "nora-question");
     const answer = el(response, "p");
     const actions = el(response, "div", null, "row nora-actions");
@@ -150,7 +200,7 @@ export async function tutor(
         response.setAttribute("aria-busy", "true");
         response.hidden = false;
         saveReply.hidden = true;
-        clear.disabled = ask.disabled = true;
+        model.disabled = clear.disabled = ask.disabled = true;
         source.textContent = "";
         answer.textContent = "Thinking on this computer…";
         try {
@@ -158,7 +208,7 @@ export async function tutor(
           let draft = "";
           const { answer: text } = await api(
             "ask",
-            { prompt, history, stream: true },
+            { prompt, history, stream: true, large: model.value === "large" },
             controller.signal,
             (part) => {
               draft += part;
@@ -194,7 +244,7 @@ export async function tutor(
           controller = null;
           stop.hidden = true;
           response.setAttribute("aria-busy", "false");
-          clear.disabled = ask.disabled = false;
+          model.disabled = clear.disabled = ask.disabled = false;
         }
       },
       null,

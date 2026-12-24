@@ -8,15 +8,15 @@ import {
   writeFileSync,
   mkdirSync,
 } from "node:fs";
-import { file, verify, modelInstaller } from "./model.mjs";
+import { file, largeFile, verify, modelInstaller } from "./model.mjs";
 import { randomUUID } from "node:crypto";
 
-let model;
-async function load() {
-  await verify();
+let model, activePath;
+async function load(path) {
+  await verify(path);
   const { getLlama } = await import("node-llama-cpp");
   const engine = await getLlama({ gpu: false, build: "never" });
-  return engine.loadModel({ modelPath: file });
+  return engine.loadModel({ modelPath: path });
 }
 function source(prompt) {
   const words = new Set(
@@ -72,7 +72,13 @@ async function generate(prompt, plan = false, history = [], stream) {
     : "";
 
   const { LlamaChatSession } = await import("node-llama-cpp");
-  model ??= load().catch((e) => {
+  const chosen = stream?.large ? largeFile : file;
+  if (activePath !== chosen && model) {
+    await (await model).dispose();
+    model = undefined;
+  }
+  activePath = chosen;
+  model ??= load(chosen).catch((e) => {
     model = undefined;
     throw e;
   });
@@ -149,6 +155,7 @@ export function assistant(
   installer = modelInstaller(),
 ) {
   mkdirSync(dir, { recursive: true });
+  const advanced = modelInstaller(largeFile);
   const path = dir + "/schedule.json";
   const jobs = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
   const save = () => {
@@ -204,9 +211,18 @@ export function assistant(
     }
   }
   async function handle(
-    { action, prompt, at, daily, id, history = [] },
+    { action, prompt, at, daily, id, history = [], large },
     stream,
   ) {
+    if (
+      action === "larger" ||
+      action === "installLarger" ||
+      action === "stopLarger"
+    ) {
+      if (action === "installLarger") advanced.install().catch(() => {});
+      if (action === "stopLarger") advanced.cancel();
+      return advanced.status();
+    }
     if (action === "installModel") {
       installer.install().catch(() => {}); // status() reports failure; closing the window does not cancel setup
       return installer.status();
@@ -221,6 +237,11 @@ export function assistant(
         question: text(entry?.question).slice(0, 220),
         answer: text(entry?.answer).slice(0, 420),
       }));
+      if (large === true) {
+        if (!stream || !advanced.status().available)
+          throw Error("Install Qwen 1.5B first.");
+        stream = { ...stream, large: true };
+      }
       return { answer: await ask(text(prompt), false, turns, stream) };
     }
     if (action === "schedule") {

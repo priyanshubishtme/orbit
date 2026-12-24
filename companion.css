@@ -20,7 +20,11 @@
 }
 .summon:hover > span:first-child { background:#243450 }
 @media(max-width:960px) { .summon > span:first-child{display:none} .summon .nori{width:72px} }
-@media(max-width:760px) { .summon{position:static;order:2} .summon .nori{width:62px} }
+@media(max-width:760px) { .provider label{display:grid;gap:4px;margin:12px 0;font-size:.87rem;font-weight:600}
+.provider input,.nora-models select{min-width:0;max-width:100%}
+.nora-models{margin-block:12px}
+.api-output:not(:empty){padding:14px;margin-top:14px;border-radius:12px;background:var(--shade);line-height:1.65;overflow-wrap:anywhere}
+.summon{position:static;order:2} .summon .nori{width:62px} }
 #Assistant.window:not(.full):not([data-snap]){
  left:max(2%,calc(98% - 464px));top:max(2%,calc(98% - 680px));width:min(96%,464px);height:min(96%,680px);
  border-radius:26px 26px 6px 26px

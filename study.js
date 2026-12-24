@@ -5,6 +5,7 @@ import { nativeBrowser } from "./native-browser.js";
 import { command } from "./commands.js";
 import { browser } from "./browser.js";
 import { player, videos } from "./player.js";
+import { provider } from "./provider.js";
 import { tutor } from "./tutor.js";
 import { lessons } from "./courses.js";
 const catalog = "https://app.codecrafters.io/catalog";
@@ -265,6 +266,16 @@ export function study(
         value,
         note,
       );
+    if (hostServer)
+      provider(p, {
+        el,
+        btn,
+        notice,
+        question: value,
+        signal: windows.get("Assistant").controller.signal,
+        me,
+        note,
+      });
     form.onsubmit = async (e) => {
       e.preventDefault();
       try {
