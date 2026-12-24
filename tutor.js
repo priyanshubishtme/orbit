@@ -19,11 +19,62 @@ export async function tutor(
     return data;
   };
   try {
-    const initial = await api("list");
+    let initial = await api("list");
     if (!initial.available) {
-      status.textContent =
-        "Run npm run model on this machine to enable local answers.";
-      return;
+      pane.open = true;
+      const setup = el(pane, "div", null, "nora-setup");
+      el(
+        setup,
+        "p",
+        "Optional · Download Qwen 2.5 0.5B from Hugging Face once (491 MB). Questions run on your CPU. Direct commands work without the model.",
+      );
+      const bar = el(setup, "progress");
+      bar.ariaLabel = "Local model download";
+      const row = el(setup, "div", null, "row");
+      const start = btn(
+        row,
+        "Install local AI",
+        () => act("installModel"),
+        null,
+        "primary",
+      );
+      const cancel = btn(row, "Cancel download", () => act("stopModel"));
+      const retry = btn(row, "Check again", () => act("model"));
+      let timer, ready;
+      async function act(action) {
+        clearTimeout(timer);
+        start.disabled = cancel.disabled = retry.disabled = true;
+        try {
+          const result = await api(action);
+          if (result.available && !result.busy) return ready();
+          const done = Math.floor(result.received / 1e6);
+          bar.max = result.size;
+          bar.value = result.received;
+          start.hidden = !result.size || result.busy;
+          bar.hidden = cancel.hidden = !result.busy;
+          retry.hidden = !!result.size;
+          status.textContent = result.busy
+            ? result.phase + " · " + done + " / 491 MB"
+            : result.error ||
+              (result.size
+                ? "Local answers are off."
+                : "Restart your updated Orbit server to install Nora here.");
+          if (result.busy && pane.isConnected)
+            timer = setTimeout(() => act("model"), 850);
+        } catch (err) {
+          status.textContent = err.message;
+          retry.hidden = false;
+        } finally {
+          start.disabled = cancel.disabled = retry.disabled = false;
+        }
+      }
+      await new Promise((resolve) => {
+        ready = resolve;
+        act("model");
+      });
+      if (!pane.isConnected) return;
+      setup.remove();
+      initial = await api("list");
     }
     status.textContent = "Qwen 0.5B · CPU · Verify answers before using them.";
     const answer = el(response, "p");

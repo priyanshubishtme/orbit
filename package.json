@@ -30,7 +30,8 @@
     "verify:site": "npm run build:site && node download-test.mjs",
     "verify:nora": "node native/verify.mjs --nora",
     "verify:gui": "node native/verify.mjs --gui",
-    "verify:linux": "node native/verify.mjs --linux"
+    "verify:linux": "node native/verify.mjs --linux",
+    "verify:model": "node model-test.mjs && node nora-setup-test.mjs"
   },
   "keywords": [],
   "author": "",

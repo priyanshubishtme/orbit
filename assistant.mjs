@@ -7,7 +7,7 @@ import {
   writeFileSync,
   mkdirSync,
 } from "node:fs";
-import { file, verify } from "./model.mjs";
+import { file, verify, modelInstaller } from "./model.mjs";
 import { randomUUID } from "node:crypto";
 
 let model;
@@ -122,7 +122,11 @@ async function generate(prompt, plan = false) {
   }
 }
 
-export function assistant(dir = "cache/personal", infer = generate) {
+export function assistant(
+  dir = "cache/personal",
+  infer = generate,
+  installer = modelInstaller(),
+) {
   mkdirSync(dir, { recursive: true });
   const path = dir + "/schedule.json";
   const jobs = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : [];
@@ -173,6 +177,12 @@ export function assistant(dir = "cache/personal", infer = generate) {
     }
   }
   async function handle({ action, prompt, at, daily, id }) {
+    if (action === "installModel") {
+      installer.install().catch(() => {}); // status() reports failure; closing the window does not cancel setup
+      return installer.status();
+    }
+    if (action === "stopModel") installer.cancel();
+    if (action === "model" || action === "stopModel") return installer.status();
     if (action === "plan") return { choice: await ask(text(prompt), true) };
     if (action === "ask") return { answer: await ask(text(prompt)) };
     if (action === "schedule") {
@@ -196,7 +206,7 @@ export function assistant(dir = "cache/personal", infer = generate) {
       jobs.splice(index, 1);
       save();
     } else if (action !== "list") throw Error("Unknown assistant action");
-    return { available: existsSync(file), jobs, pending };
+    return { available: installer.status().available, jobs, pending };
   }
   return { handle, tick };
 }
