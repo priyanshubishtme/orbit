@@ -247,8 +247,22 @@ export function browser(
     }
     const page = el(surface, "div", null, "web-home");
     if (query) return results(page, query);
-    el(page, "small", "ORBIT BROWSER");
-    el(page, "h1", "What are you studying?");
+    const hero = el(page, "div", null, "web-hero");
+    el(hero, "small", "ORBIT  /  READER");
+    el(hero, "h1", "What are you studying?");
+    const search = el(hero, "form", null, "web-launch");
+    const field = el(search, "input");
+    field.placeholder = "Find a topic or paste an address";
+    field.setAttribute("aria-label", "Search the reader");
+    el(search, "button", "Search", "primary");
+    search.onsubmit = (e) => {
+      e.preventDefault();
+      try {
+        navigate(field.value);
+      } catch (err) {
+        notice(err.message);
+      }
+    };
     el(
       page,
       "p",
@@ -274,6 +288,18 @@ export function browser(
       quick,
       "CodeCrafters ↗",
       () => me.open("https://app.codecrafters.io/catalog"),
+      ExternalLink,
+    );
+    btn(
+      quick,
+      "DataCamp ↗",
+      () => me.open("https://www.datacamp.com/"),
+      ExternalLink,
+    );
+    btn(
+      quick,
+      "Master.dev ↗",
+      () => me.open("https://master.dev/"),
       ExternalLink,
     );
     favorites(page);

@@ -7,6 +7,18 @@ using Microsoft.Web.WebView2.WinForms;
 
 sealed partial class Orbit
 {
+    FormWindowState priorState;
+    bool expanded;
+    void Expand(bool next)
+    {
+        if (next == expanded) return;
+        expanded = next;
+        if(next) priorState = WindowState;
+        WindowState = FormWindowState.Normal;
+        FormBorderStyle = next ? FormBorderStyle.None : FormBorderStyle.Sizable;
+        WindowState = next ? FormWindowState.Maximized : priorState;
+    }
+
     LayoutInfo layout = new LayoutInfo();
     public class Rect { public int x {get;set;} public int y {get;set;} public int w {get;set;} public int h {get;set;} }
     public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public string text {get;set;} public Rect[] holes {get;set;} }
@@ -76,6 +88,12 @@ sealed partial class Orbit
             core.ContainsFullScreenElementChanged += (s,e) => Post(new {op="theater",id,active=core.ContainsFullScreenElement});
             view.Enter += (s,e) => Post(new {op="focus",id});
             view.KeyDown += (s,e) => {
+                if (e.KeyCode == Keys.F11 || (expanded && e.KeyCode == Keys.Escape && !core.ContainsFullScreenElement))
+                {
+                    e.Handled = true;
+                    Post(new {op="shortcut",key=e.KeyCode.ToString()});
+                    return;
+                }
                 if (e.Alt && e.KeyCode == Keys.O)
                 {
                     e.Handled = true;
@@ -113,6 +131,7 @@ sealed partial class Orbit
             if (saved != null && (msg.op == "saved" || msg.op == "failed"))
             { saved.TrySetResult(msg.op == "saved"); return; }
             if (msg.op == "layout") { layout = msg; Arrange(); return; }
+            if (msg.op == "expand" || msg.op == "shrink") { Expand(msg.op == "expand"); return; }
             if (msg.id < 1) return;
             WebView2 view;
             if (!tabs.TryGetValue(msg.id, out view) && msg.op == "navigate" && Website(msg.url))

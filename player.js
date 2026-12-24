@@ -1,4 +1,11 @@
-import { Play, ExternalLink, NotebookPen, ListVideo, Music2 } from "lucide";
+import {
+  PictureInPicture2,
+  Play,
+  ExternalLink,
+  NotebookPen,
+  ListVideo,
+  Music2,
+} from "lucide";
 import { youtubeId, youtubeStart } from "./youtube.js";
 import "./player.css";
 
@@ -194,8 +201,9 @@ export function player(
     hint.textContent = "Loading YouTube…";
     clearTimeout(timer);
     const fallback = () =>
-      (hint.textContent =
-        "Press play in the video. If it’s blocked, choose Open on YouTube.");
+      (hint.textContent = window.orbitDesktop
+        ? "For full YouTube controls choose Watch in Browser."
+        : "Press play in the video. If it’s blocked, choose Open on YouTube.");
     timer = setTimeout(fallback, 10000);
     frame.onload = () => {
       if (active) {
@@ -224,6 +232,17 @@ export function player(
     ExternalLink,
   );
   external.type = "button";
+  if (window.orbitDesktop)
+    btn(
+      actions,
+      "Open full video",
+      () => {
+        const link = activeLink;
+        stopYoutube();
+        me.open(link);
+      },
+      Play,
+    );
   btn(actions, "Stop YouTube", stopYoutube);
   btn(
     actions,
@@ -298,6 +317,18 @@ export function player(
         Math.max(0, video.currentTime + s),
       );
     });
+  if (document.pictureInPictureEnabled)
+    btn(
+      tools,
+      "Picture in picture",
+      async () => {
+        if (document.pictureInPictureElement === video)
+          return document.exitPictureInPicture();
+        if (!video.videoWidth) throw Error("Choose a playable video first.");
+        await video.requestPictureInPicture();
+      },
+      PictureInPicture2,
+    );
   const speed = el(tools, "select");
   speed.setAttribute("aria-label", "Playback rate");
   for (const v of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2])

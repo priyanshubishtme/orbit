@@ -58,6 +58,15 @@ try {
   await p.locator("#Assistant").waitFor({ state: "hidden" });
   await app("Browser");
   const root = p.locator("#Browser");
+  await root.getByLabel("Search with YouTube").click();
+  assert.match(
+    await root
+      .getByLabel("Search the web", { exact: true })
+      .getAttribute("placeholder"),
+    /YouTube/,
+  );
+  await root.getByLabel("Search with Google").click();
+  await p.screenshot({ path: "cache/browser-home.png" });
   const address = root.getByLabel("Website or search");
   const navigate = async (url) => {
     await address.fill(url);
@@ -70,6 +79,10 @@ try {
     pages().find((page) => page.url().includes("developer.mozilla.org")),
   );
   await first.locator("body").waitFor({ timeout: 20000 });
+  await root.getByRole("button", { name: "Full screen", exact: true }).click();
+  await p.waitForSelector("#Browser.immersive");
+  await root.getByText("Exit full screen", { exact: true }).click();
+  await p.waitForSelector("#Browser.immersive", { state: "detached" });
   console.log("Native page", await first.title(), first.url());
   assert.equal(await first.evaluate(() => Boolean(window.orbitDesktop)), false);
   await root.getByRole("button", { name: "New tab" }).click();

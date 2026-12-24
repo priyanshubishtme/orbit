@@ -15,6 +15,12 @@ import {
   BookOpen,
   PanelRight,
   Sparkles,
+  Maximize,
+  Minimize,
+  CodeXml,
+  ChartColumn,
+  Layers,
+  Hammer,
 } from "lucide";
 import { destination } from "./browser.js";
 
@@ -138,6 +144,12 @@ export function nativeBrowser(
       panel.querySelector("form input")?.focus();
     },
     Sparkles,
+    Maximize,
+    Minimize,
+    CodeXml,
+    ChartColumn,
+    Layers,
+    Hammer,
   );
   const mute = btn(
     actions,
@@ -145,12 +157,66 @@ export function nativeBrowser(
     () => control(active.muted ? "unmute" : "mute"),
     Volume2,
   );
+  const expand = btn(actions, "Full screen", () => immersive(true), Maximize);
+  expand.title = "Full screen · F11";
+  const exit = btn(
+    p,
+    "Exit full screen",
+    () => immersive(false),
+    Minimize,
+    "web-exit",
+  );
+  exit.hidden = true;
+  function immersive(on) {
+    if (host.classList.contains("immersive") === on) return;
+    host.classList.toggle("immersive", on);
+    exit.hidden = !on;
+    send(on ? "expand" : "shrink");
+  }
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (!host.classList.contains("active") || host.hidden) return;
+      if (e.key === "F11") {
+        e.preventDefault();
+        immersive(exit.hidden);
+      }
+      if (e.key === "Escape") immersive(false);
+    },
+    { signal },
+  );
   const home = el(surface, "div", null, "web-home");
-  el(home, "small", "ORBIT BROWSER  /  DESKTOP");
-  el(home, "h1", "Where to next?");
-  const search = el(home, "form", null, "row web-launch");
+  const engines = {
+    Google: "https://www.google.com/search?q=",
+    YouTube: "https://www.youtube.com/results?search_query=",
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Wikipedia: "https://en.wikipedia.org/wiki/Special:Search?search=",
+  };
+  let engine = Object.hasOwn(engines, localStorage.orbitEngine)
+    ? localStorage.orbitEngine
+    : "Google";
+  const hero = el(home, "div", null, "web-hero");
+  el(hero, "small", "ORBIT   /   BROWSER");
+  el(hero, "h1", "What are you curious about?");
+  const choices = el(hero, "div", null, "web-choice");
+  for (const name of Object.keys(engines)) {
+    const b = btn(choices, name, () => {
+      engine = name;
+      localStorage.orbitEngine = name;
+      syncEngine();
+      input.focus();
+    });
+    b.setAttribute("aria-label", "Search with " + name);
+  }
+  function syncEngine() {
+    for (const b of choices.children)
+      b.setAttribute("aria-pressed", String(engine === b.textContent));
+    input.placeholder = "Search " + engine + " or paste an address";
+    address.placeholder = input.placeholder;
+  }
+  const search = el(hero, "form", null, "row web-launch");
   const input = el(search, "input");
-  input.placeholder = "Search the web";
+  syncEngine();
   input.setAttribute("aria-label", "Search the web");
   el(search, "button", "Search", "primary");
   search.onsubmit = (e) => {
@@ -168,8 +234,10 @@ export function nativeBrowser(
     ["Google", "https://www.google.com/", Search],
     ["Wikipedia", "https://en.wikipedia.org/", Globe],
     ["Python docs", "https://docs.python.org/3/", BookOpen],
-    ["MDN guides", "https://developer.mozilla.org/", Globe],
-    ["CodeCrafters", "https://app.codecrafters.io/catalog", BookOpen],
+    ["MDN guides", "https://developer.mozilla.org/", CodeXml],
+    ["CodeCrafters", "https://app.codecrafters.io/catalog", Hammer],
+    ["DataCamp", "https://www.datacamp.com/", ChartColumn],
+    ["Master.dev", "https://master.dev/", Layers],
   ])
     btn(quick, name, () => navigate(url), shape);
   const favorites = el(home, "div", null, "web-saved");
@@ -221,7 +289,10 @@ export function nativeBrowser(
     active = tab;
     address.value = tab.url;
     draw();
-    if (!tab.url) address.focus();
+    if (!tab.url) {
+      input.value = "";
+      input.focus();
+    }
   }
   function newTab(url) {
     if (url) destination(url);
@@ -234,8 +305,7 @@ export function nativeBrowser(
   function navigate(value) {
     const target = destination(value);
     const url =
-      target.url ||
-      "https://www.google.com/search?q=" + encodeURIComponent(target.query);
+      target.url || engines[engine] + encodeURIComponent(target.query);
     const u = new URL(url);
     if (
       ["localhost", "[::1]"].includes(u.hostname) ||
@@ -289,6 +359,8 @@ export function nativeBrowser(
     send(op, { id: active.id, text: arg });
   }
   function shortcut(key) {
+    if (key === "F11") return immersive(exit.hidden);
+    if (key === "Escape") return immersive(false);
     if (key === "L") {
       address.focus();
       address.select();
@@ -367,6 +439,7 @@ export function nativeBrowser(
   // WebView2 controls have their own native window. Clip areas obscured by
   // floating apps, search, and desktop notifications, including during drag.
   function arrange() {
+    if (!host.classList.contains("active") || host.hidden) immersive(false);
     const shown =
       active?.url &&
       !host.hidden &&
@@ -418,6 +491,7 @@ export function nativeBrowser(
   document.addEventListener("animationend", schedule, { signal });
   document.addEventListener("transitionend", schedule, { signal });
   signal.addEventListener("abort", () => {
+    immersive(false);
     bounds.disconnect();
     changes.disconnect();
     for (const t of list) send("close", { id: t.id });
