@@ -35,16 +35,22 @@ try {
     throw Error("Could not start the isolated Orbit test server");
   const file = process.argv.includes("--storage")
     ? "storage-test.mjs"
-    : process.argv.includes("--library")
-      ? "library-test.mjs"
-      : process.argv.includes("--study")
-        ? "study-path-test.mjs"
-        : "native-test.mjs";
-  const test = spawn(process.execPath, [file], {
-    env,
-    stdio: "inherit",
-    windowsHide: true,
-  });
+    : process.argv.includes("--nano")
+      ? "nano-test.mjs"
+      : process.argv.includes("--library")
+        ? "library-test.mjs"
+        : process.argv.includes("--study")
+          ? "study-path-test.mjs"
+          : "native-test.mjs";
+  const test = spawn(
+    process.execPath,
+    process.argv.includes("--labs") ? ["linux-test.mjs", "--labs"] : [file],
+    {
+      env,
+      stdio: "inherit",
+      windowsHide: true,
+    },
+  );
   const [code] = await once(test, "exit");
   process.exitCode = code ?? 1;
 } finally {

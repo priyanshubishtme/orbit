@@ -1,8 +1,9 @@
+import { science } from "./science.js";
 import WebSocket from "ws";
 import { lessons } from "./courses.js";
 import { once } from "node:events";
 import assert from "node:assert/strict";
-const origin = "http://127.0.0.1:4180";
+const origin = process.env.URL || "http://127.0.0.1:4180";
 const socket = new WebSocket(origin.replace("http", "ws") + "/linux", {
   origin,
 });
@@ -34,17 +35,27 @@ async function request(action, data) {
 try {
   await once(socket, "open");
   const started = Date.now();
-  socket.send(JSON.stringify({ ram: 1024, network: false, drive: 0 }));
+  socket.send(
+    JSON.stringify({
+      ram: process.argv.includes("--labs") ? 512 : 1024,
+      network: false,
+      drive: 0,
+    }),
+  );
   assert.equal(await read(), "READY");
   console.log("Server boot in ms", Date.now() - started);
-  for (const l of lessons) {
+  for (const l of process.argv.includes("--labs") ? science : lessons) {
     await request("write", [l.filename, l.starter || "exit 1"]);
     const [bad] = await request("test", l.test);
     await request("write", [l.filename, l.solution]);
     const [code, text] = await request("test", l.test);
-    assert.notEqual(bad, 0, "Accepted incorrect solution on " + l.day);
-    assert.equal(code, 0, "Day " + l.day + " " + text);
-    console.log(l.day, bad, code);
+    assert.notEqual(
+      bad,
+      0,
+      "Accepted incorrect solution on " + (l.day || l.title),
+    );
+    assert.equal(code, 0, "Day " + (l.day || l.title) + " " + text);
+    console.log(l.day || l.title, bad, code);
   }
   await request("baseline");
   assert.deepEqual(await request("sync"), [[], null]);

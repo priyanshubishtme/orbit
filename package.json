@@ -10,6 +10,8 @@
     "desktop:build": "vite build && node native/build.mjs",
     "desktop": "node native/start.mjs",
     "desktop:install": "npm run desktop:build && cache\\desktop\\Orbit.exe --install-shortcuts",
+    "verify:labs": "node native/verify.mjs --labs",
+    "verify:tools": "node tools-test.mjs",
     "verify:storage": "node native/verify.mjs --storage",
     "verify:study": "node native/verify.mjs --study",
     "verify:native": "node native/build.mjs --test && node native/verify.mjs",

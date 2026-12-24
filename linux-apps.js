@@ -407,6 +407,7 @@ export function linuxApps({
     let typing = false;
     const events = [];
     const input = (...args) => {
+      c.ariaBusy = "true";
       if (events.length >= 80)
         return notice("Wait for Linux to finish typing.");
       const last = events.at(-1);
@@ -489,11 +490,13 @@ export function linuxApps({
           c.focus();
         };
       }
-      status.textContent = "Connected";
+      status.textContent = "Waiting for the first Linux window…";
       c.focus();
       while (c.isConnected) {
         if (c.offsetWidth && !document.hidden) {
-          while (events.length && c.isConnected) await send(...events.shift());
+          while (c.dataset.rendered && events.length && c.isConnected)
+            await send(...events.shift());
+          if (!events.length) c.ariaBusy = "false";
           if (!c.isConnected) return;
           const data = await send("frame");
           if (data) {
@@ -511,7 +514,15 @@ export function linuxApps({
               a[i + 3] = 255;
             }
             ctx.putImageData(new ImageData(a, 680, 420), 0, 0);
-            c.dataset.rendered = "true";
+            if (!c.dataset.rendered) {
+              let lit = 0;
+              for (let j = 0; j < a.length && lit < 120; j += 4)
+                if (a[j] || a[j + 1] || a[j + 2]) lit++;
+              if (lit >= 120) {
+                c.dataset.rendered = "true";
+                status.textContent = "Connected";
+              }
+            }
           }
         }
         await new Promise((r) => setTimeout(r, 180));

@@ -21,7 +21,7 @@ try {
   });
   const app = (name) => p.click("nav [title=" + name + "]");
   const close = (name) => p.click("#" + name + " [title=Close]");
-  await p.goto("http://127.0.0.1:4180");
+  await p.goto(process.env.URL || "http://127.0.0.1:4180");
   await app("Store");
   await p.getByText("Linux online", { exact: true }).waitFor();
   console.log("Server online");
@@ -48,13 +48,14 @@ try {
   await p.getByText("Ctrl+O", { exact: true }).click();
   await type("nano-study.txt");
   await p.keyboard.press("Enter");
-  await p.waitForTimeout(4200);
+  await p.waitForSelector("#Display canvas[aria-busy=false]");
+  await p.waitForTimeout(1800);
   await canvas.screenshot({ path: "cache/nano.png" });
   await app("Files");
   await p
     .locator("#Files")
     .getByText("nano-study.txt", { exact: true })
-    .click({ timeout: 15000 });
+    .click();
   assert.equal(
     (await p.inputValue("#Editor textarea")).trim(),
     "Orbit on Alpine Linux",
