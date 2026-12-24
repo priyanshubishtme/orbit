@@ -185,7 +185,7 @@ app.on("upgrade", (req, socket, head) => {
         const { ram, drive, network } = JSON.parse(input);
         if (
           ![512, 1024, 1536, 2048].includes(ram) ||
-          ![0, 256, 1024, 2048].includes(drive)
+          ![0, 256, 1024, 2048, 4096].includes(drive)
         )
           return ws.close(4001, "Invalid machine size");
         const flags = [
@@ -210,12 +210,15 @@ app.on("upgrade", (req, socket, head) => {
           "-kernel",
           "cache/server/vmlinuz-virt",
           "-initrd",
-          "cache/server/root-v2.gz",
+          ram === 512 ? "cache/server/lean.gz" : "cache/server/root-v2.gz",
         ];
         if (binary === local) args.push("-L", resolve("cache/qemu/share"));
         if (drive) {
-          mkdirSync("cache/drives", { recursive: true });
-          const file = "cache/drives/home-" + drive + ".raw";
+          const root = process.argv.includes("--test-workspace")
+            ? "cache/desktop-test-" + port + "/drives"
+            : "cache/drives";
+          mkdirSync(root, { recursive: true });
+          const file = root + "/home-" + drive + ".raw";
           if (prepare(file, drive)) flags.push("fresh");
           flags.push("drive");
           args.push(

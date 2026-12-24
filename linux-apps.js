@@ -28,7 +28,7 @@ export function linuxApps({
   const wanted = new Set(
     (state.packages || []).filter((n) => valid(n) && !builtins.includes(n)),
   );
-  const enabled = live.engine === "Server";
+  const enabled = live.engine === "Server" && live.ram !== 512;
   const jobs = new Set();
   const cli = (name) => (name === "sqlite" ? "sqlite3" : name);
   function shortcuts(parent, q) {

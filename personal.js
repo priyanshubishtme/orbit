@@ -104,7 +104,7 @@ export function personal({
   const options = [
     "Files",
     "Notes",
-    live.engine === "Server" ? "Display" : "Terminal",
+    live.engine === "Server" && live.ram !== 512 ? "Display" : "Terminal",
     "Browser",
   ];
   for (const key of options) {

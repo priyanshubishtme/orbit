@@ -123,7 +123,7 @@ export function store(p, tools, { me, linux, packs, dock }) {
       guest,
       "p",
       hostServer
-        ? "Choose Server in System, then save and reboot for X11 and Alpine packages."
+        ? "Choose Server with at least 1024 MiB in System, then save and reboot for X11 and Alpine packages."
         : "Use the local edition for X11 and Alpine packages. Start the server on your computer, then open http://127.0.0.1:4180.",
     );
     if (hostServer)

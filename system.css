@@ -1,0 +1,8 @@
+.telemetry{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:10px;margin:16px 0 10px}
+.telemetry>div{display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:17px;background:var(--shade);border:1px solid var(--line)}
+.telemetry small{display:flex;align-items:center;color:var(--green);gap:6px}
+.telemetry strong{font-size:1.24rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.telemetry span{font-size:.8rem;color:var(--muted);margin-top:auto}
+.telemetry progress{width:100%;margin:0;height:6px}
+.system-info{display:block;letter-spacing:0;overflow-wrap:anywhere}
+.drive-choices{margin:12px 0}

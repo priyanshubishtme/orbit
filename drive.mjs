@@ -71,8 +71,8 @@ export function prepare(file, size) {
   throw Error("Unrecognized disk. Preserve the image and restore a backup.");
 }
 export function manage(root, op, size, copy) {
-  if (![256, 1024, 2048].includes(size))
-    throw Error("Choose 256, 1024 or 2048 MiB");
+  if (![256, 1024, 2048, 4096].includes(size))
+    throw Error("Choose 256, 1024, 2048 or 4096 MiB");
   mkdirSync(root, { recursive: true });
   const file = join(root, "home-" + size + ".raw");
   if (op === "check") {

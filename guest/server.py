@@ -1,7 +1,11 @@
 """Build a transient Linux teaching image without mount privileges."""
 from pathlib import Path
-import gzip, hashlib, stat, tarfile, sys, urllib.request
+import subprocess, gzip, hashlib, stat, tarfile, sys, urllib.request
 
+lite = "--lite" in sys.argv
+if not lite:
+    subprocess.run([sys.executable, __file__, sys.argv[1], "--lite"], check=True)
+image = "lean.gz" if lite else "root-v2.gz"
 src = Path(__file__).parent
 dest = Path(sys.argv[1])
 dest.mkdir(exist_ok=True, parents=True)
@@ -9,7 +13,7 @@ base = "https://dl-cdn.alpinelinux.org/alpine/v3.25/"
 files = {}
 bundled = set()
 
-for line in (src / "server.sha256").read_text().splitlines() + (src / "graphics.sha256").read_text().splitlines():
+for line in (src / "server.sha256").read_text().splitlines() + ([] if lite else (src / "graphics.sha256").read_text().splitlines()):
     digest, relative = line.split()
     name = relative.split("/")[-1]
     path = dest / name
@@ -64,11 +68,11 @@ for path in [src / "init", src / "bridge.py",src/"display.py"]:
 files["init"]=(0o100755,files["init"][1].replace(b'cd /home/student', (src/'server-init').read_text().encode()+b'\ncd /home/student'))
 files["TRAILER!!!"] = (0, b"")
 
-with gzip.open(dest / "root-v2.gz.tmp", "wb", compresslevel=2) as out:
+with gzip.open(dest / (image+".tmp"), "wb", compresslevel=2) as out:
     for index, (name, (mode, body)) in enumerate(files.items(), 1):
         filename = name.encode() + b"\0"
         fields = [index, mode, 0, 0, 1, 0, len(body), 0, 0, 0, 0, len(filename), 0]
         for block in (b"070701" + "".join("%08x" % n for n in fields).encode() + filename, body):
             out.write(block + bytes(-len(block) % 4))
 
-(dest / "root-v2.gz.tmp").replace(dest / "root-v2.gz")
+(dest / (image+".tmp")).replace(dest / image)

@@ -1,3 +1,5 @@
+import { monitor, fileDrive } from "./system.js";
+import { Archive } from "lucide";
 import { validApps, runApp } from "./my-apps.js";
 import { desktopBridge } from "./native-browser.js";
 import { store } from "./store.js";
@@ -106,7 +108,7 @@ const state = Object.assign(
     size: 15,
     engine: hostServer ? "Server" : "Browser",
     ram: hostServer ? 1024 : 256,
-    capacity: 4,
+    capacity: hostServer ? 16 : 4,
     drive: 0,
     network: false,
     key: "Ctrl + K",
@@ -117,7 +119,7 @@ const state = Object.assign(
 );
 const memory = {
   Browser: [192, 256, 384, 512],
-  Server: [1024, 1536, 2048],
+  Server: [512, 1024, 1536, 2048],
 };
 if (!hostServer || state.engine !== "Server") state.engine = "Browser";
 if (!memory[state.engine].includes(state.ram))
@@ -893,6 +895,7 @@ async function files(p) {
   const row = el(p, "div", null, "row");
   el(row, "strong", "/home/student");
   btn(row, "New file", () => edit("untitled.txt"));
+  fileDrive(p, row, tools, () => files(p));
   btn(row, "Refresh", () => files(p));
   if (waitingForLinux(p, files)) return;
   const picker = el(p, "input");
@@ -1032,6 +1035,16 @@ async function files(p) {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     });
+    if (live.engine === "Server" && live.drive)
+      btn(
+        r,
+        "Archive",
+        async () => {
+          await request("drive", ["archive", name]);
+          notice("Copied to /mnt/drive/" + name);
+        },
+        Archive,
+      );
     btn(r, "Move", async () => {
       const dest = prompt("New relative path, including any folders", name);
       if (!dest || dest === name) return;
@@ -1102,11 +1115,11 @@ function settings(panel) {
     ["Success sound", "sound", [true, false]],
     ["Launcher shortcut", "key", ["Ctrl + K", "Ctrl + J"]],
     ["Guest RAM · MiB", "ram", memory[state.engine]],
-    ["Home limit · MiB", "capacity", [1, 4, 8, 16]],
+    ["Synced home · MiB", "capacity", [1, 4, 8, 16]],
     ...(hostServer ? [["Linux runtime", "engine", ["Browser", "Server"]]] : []),
     ...(state.engine === "Server"
       ? [
-          ["Virtual drive · MiB", "drive", [0, 256, 1024, 2048]],
+          ["Virtual drive · MiB", "drive", [0, 256, 1024, 2048, 4096]],
           ["Internet access", "network", [false, true]],
         ]
       : []),
@@ -1114,6 +1127,7 @@ function settings(panel) {
     if (key === "sound") section("Sound & keys");
     if (key === "ram") {
       section("System");
+      monitor(p, tools);
       const machine = el(p, "div", null, "row ram-report");
       const message = el(
         machine,
@@ -1159,7 +1173,7 @@ function settings(panel) {
     p,
     "p",
     hostServer
-      ? "Apply machine changes with a reboot. Each drive size selects a separate disk at /mnt/drive. Zero disconnects it. Network access allows the guest to reach the internet and local network."
+      ? "512 MiB uses a lightweight shell and Python. Select at least 1024 MiB for X11 apps. Each drive size selects a separate disk at /mnt/drive. Reboot to apply changes. Zero disconnects it. Network access allows the guest to reach the internet and local network."
       : "Start npm run server to use 64-bit Linux with 1–2 GiB RAM, a persistent disk and Alpine packages.",
   );
   btn(p, "Save and reboot", async () => {

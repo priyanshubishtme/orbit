@@ -1,5 +1,5 @@
 """Second serial port. Run with the same uid as the interactive shell."""
-import sys,json,base64,subprocess,termios,re
+import os,shutil,sys,json,base64,subprocess,termios,re
 from pathlib import Path
 home = Path.cwd()
 def path(name):
@@ -14,6 +14,39 @@ chunks=None
 limit=4*1048576
 def dispatch(action, data):
     global previous,limit,transfer,chunks
+    if action=='monitor':
+        mem={row.split(':')[0]:int(row.split()[1])//1024 for row in Path('/proc/meminfo').read_text().splitlines()}
+        disk=shutil.disk_usage('/mnt/drive') if os.path.ismount('/mnt/drive') else None
+        return dict(total=mem['MemTotal'],free=mem['MemAvailable'],load=os.getloadavg()[0],
+                    kernel=os.uname().release,uptime=int(float(Path('/proc/uptime').read_text().split()[0])),
+                    processes=sum(p.name.isdigit() for p in Path('/proc').iterdir()),
+                    disk=[disk.used,disk.total] if disk else None)
+    if action=='drive':
+        root=Path('/mnt/drive')
+        if not os.path.ismount(root): raise ValueError('No mounted drive. Check Settings and reboot.')
+        op,name=data
+        if not isinstance(name,str) or name.startswith('/') or '..' in Path(name).parts:
+            raise ValueError('Choose a path on this drive')
+        target=root/name
+        if not target.resolve().is_relative_to(root) or target.is_symlink():
+            raise ValueError('Choose a regular path')
+        if op=='list':
+            return [[p.name,p.is_dir(),p.stat().st_size] for p in sorted(target.iterdir(),key=lambda p:(not p.is_dir(),p.name.lower()))][:300]
+        if op not in ('archive','retrieve'): raise ValueError('Unknown drive operation')
+        source,dest=(path(name),target) if op=='archive' else (target,path(name))
+        if not source.is_file(): raise ValueError('Select a regular file')
+        if op=='retrieve' and source.stat().st_size+sum(f.stat().st_size for f in home.rglob('*') if f.is_file())>limit:
+            raise ValueError('Not enough space in home')
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        with source.open('rb') as src,dest.open('xb') as out:
+            try:
+                shutil.copyfileobj(src,out)
+                out.flush()
+                os.fsync(out.fileno())
+            except Exception:
+                dest.unlink(missing_ok=True)
+                raise
+        return name
     if action=='limit':
         if data not in (1,4,8,16): raise ValueError('Unknown home limit')
         limit=data*1048576
