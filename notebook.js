@@ -16,6 +16,12 @@ import {
   Code,
   Eye,
   Quote,
+  FileUp,
+  BookOpen,
+  CheckSquare,
+  GraduationCap,
+  ListTodo,
+  Copy,
 } from "lucide";
 import "./notebook.css";
 
@@ -30,6 +36,24 @@ export function notebook(
   const side = el(layout, "section");
   const top = el(side, "div", null, "row");
   btn(top, "New note", () => note("Untitled", ""), FilePlus2, "primary");
+  const picker = el(top, "input");
+  picker.type = "file";
+  picker.hidden = true;
+  picker.accept = ".md,.txt,.markdown";
+  picker.ariaLabel = "Import study note";
+  btn(top, "Import", () => picker.click(), FileUp);
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    picker.value = "";
+    try {
+      if (!/\.(md|markdown|txt)$/i.test(file.name) || file.size > 524288)
+        throw Error("Choose a Markdown or text file up to 512 KiB.");
+      note(file.name.replace(/\.[^.]+$/, ""), await file.text());
+    } catch (e) {
+      notice(e.message);
+    }
+  };
   const q = el(side, "input");
   q.placeholder = "Find a note";
   q.ariaLabel = q.placeholder;
@@ -59,6 +83,27 @@ export function notebook(
   show();
   const paper = el(layout, "div", null, "paper");
   const n = notes[index];
+  const templates = [
+    [
+      "Lecture",
+      BookOpen,
+      "Topic and date\n\n## Main idea\n\n## Evidence and examples\n\n## Summary in three sentences\n",
+    ],
+    [
+      "Recall",
+      GraduationCap,
+      "## Question\n\n## My answer from memory\n\n## Check against the source\n\n## Try again on\n",
+    ],
+    [
+      "Project",
+      ListTodo,
+      "## Goal\n\n- [ ] Define the smallest working example\n- [ ] Test a failure\n- [ ] Explain what changed\n\n## What I learned\n",
+    ],
+  ];
+  const templateBar = el(paper, "div", null, "templates");
+  el(templateBar, "small", "Start with a template");
+  for (const [label, icon, text] of templates)
+    btn(templateBar, label, () => note(label, text), icon);
   if (!n) {
     el(paper, "h1", "Your study notebook");
     el(
@@ -76,8 +121,12 @@ export function notebook(
         ),
       NotebookTabs,
     );
+    paper.append(templateBar);
     return;
   }
+  const choices = el(paper, "details", null, "template-picker");
+  el(choices, "summary", "New from template");
+  choices.append(templateBar);
   const title = el(paper, "input");
   title.value = n.title;
   title.ariaLabel = "Note title";
@@ -112,6 +161,7 @@ export function notebook(
     ["Bold", Bold, "**", "**"],
     ["Italic", Italic, "_", "_"],
     ["List", List, "- "],
+    ["Checklist", CheckSquare, "- [ ] "],
     ["Quote", Quote, "> "],
     ["Inline code", Code, "`", "`"],
   ]) {
@@ -120,7 +170,7 @@ export function notebook(
       "",
       () => {
         const { selectionStart: a, selectionEnd: z } = box;
-        const start = suffix ? a : box.value.lastIndexOf("\n", a - 1) + 1;
+        const start = suffix || !a ? a : box.value.lastIndexOf("\n", a - 1) + 1;
         box.setRangeText(prefix + box.value.slice(start, z) + suffix, start, z);
         box.focus();
         box.setSelectionRange(a + prefix.length, z + prefix.length);
@@ -136,6 +186,14 @@ export function notebook(
     "Preview",
     () => {
       if (preview.hidden) {
+        // Keep line numbers outside the HTML sanitizer. Render checkboxes
+        // only for actual Markdown tasks that matched the parsed output.
+        const tasks = [];
+        let fenced = false;
+        for (const [i, line] of box.value.split("\n").entries()) {
+          if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+          if (!fenced && /^ {0,3}[-*+] \[[ xX]\] /.test(line)) tasks.push(i);
+        }
         preview.innerHTML = DOMPurify.sanitize(marked.parse(box.value), {
           ALLOWED_TAGS: [
             "p",
@@ -164,7 +222,32 @@ export function notebook(
             "td",
           ],
           ALLOWED_ATTR: [],
+          ADD_TAGS: ["input"],
+          ADD_ATTR: ["type", "checked", "disabled"],
         });
+        const inputs = [...preview.querySelectorAll("input")];
+        const mapped =
+          inputs.length === tasks.length &&
+          inputs.every((input) => input.type === "checkbox" && input.disabled);
+        for (const [i, input] of inputs.entries()) {
+          if (!mapped) {
+            input.remove();
+            continue;
+          }
+          const lines = box.value.split("\n");
+          input.checked = /\[[xX]\]/.test(lines[tasks[i]].split("] ")[0] + "]");
+          input.disabled = false;
+          input.ariaLabel = "Complete task " + (i + 1);
+          input.onchange = () => {
+            const current = box.value.split("\n");
+            current[tasks[i]] = current[tasks[i]].replace(
+              /\[[ xX]\]/,
+              input.checked ? "[x]" : "[ ]",
+            );
+            box.value = current.join("\n");
+            update();
+          };
+        }
       }
       preview.hidden = !preview.hidden;
       box.hidden = !preview.hidden;
@@ -191,6 +274,12 @@ export function notebook(
       notice("Added to My day");
     },
     ListChecks,
+  );
+  btn(
+    footer,
+    "Duplicate",
+    () => note((n.title || "Untitled") + " · copy", box.value),
+    Copy,
   );
   btn(
     footer,

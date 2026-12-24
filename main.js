@@ -606,6 +606,17 @@ function academy(p) {
     ChartColumn,
     "project-link",
   );
+  btn(
+    side,
+    "Study library",
+    async () => {
+      const { readingRoom } = await import("./reading-room.js");
+      if (p.isConnected)
+        readingRoom(p, tools, () => academy(p), studyApps.note);
+    },
+    BookOpen,
+    "project-link",
+  );
   el(side, "strong", "90-day path");
   el(side, "small", state.completed.length + " of 90 complete");
   const progress = el(side, "progress");

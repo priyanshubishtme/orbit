@@ -37,6 +37,37 @@ try {
     bytes.writeUInt16LE(value, pos);
   bytes.write("data", 36);
   bytes.writeUInt32LE(bytes.length - 44, 40);
+  await app("Academy");
+  await click("Study library");
+  await click("Web");
+  await p.getByLabel("Find a teacher or subject").fill("odin");
+  await click("Mark done");
+  await p.getByText("1 / 7 exercises").waitFor();
+  await click("Take notes");
+  assert.match(await p.inputValue("#Notes textarea"), /theodinproject/);
+  await p.click("#Notes [title=Close]");
+  await p.click("#Academy [title=Close]");
+  await app("Notes");
+  await p.locator(".template-picker summary").click();
+  await click("Project");
+  await click("Preview");
+  await p.getByLabel("Complete task 2").check();
+  await click("Write");
+  assert.match(await p.inputValue("#Notes textarea"), /\[x\] Test a failure/);
+  await p.setInputFiles("#Notes input[type=file]", {
+    name: "chapter.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from("## Outline\n\nOne idea"),
+  });
+  await p.waitForFunction(() =>
+    document.querySelector("#Notes textarea")?.value.includes("One idea"),
+  );
+  await click("Duplicate");
+  assert.equal(await p.getByLabel("Note title").inputValue(), "chapter · copy");
+  await p.click("#Notes [title=Close]");
+  console.log(
+    "Note templates, interactive checklist, import and duplicate passed",
+  );
   await app("Player");
   await p.setInputFiles("#Player input[type=file]", {
     name: "test.wav",

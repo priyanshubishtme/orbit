@@ -3,6 +3,16 @@
 .notebook{height:100%;display:grid;grid-template-columns:minmax(185px,27%) minmax(0,1fr);overflow:hidden}
 .notebook section{display:flex;flex-direction:column;gap:10px;padding:15px;background:var(--shade);min-height:0}
 .notebook section input{min-width:0;width:100%;background:var(--bg)}
+.templates{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.templates button{border:1px solid var(--line);border-radius:10px;gap:6px}
+.templates button:hover{background:var(--high)}
+.templates small{color:var(--muted);font-weight:600}
+.template-picker summary{cursor:pointer;color:var(--green);font-size:.82rem;font-weight:600}
+.template-picker[open] .templates{padding:10px 0}
+.note-preview li:has(>input){list-style:none;line-height:2}
+.note-preview input[type=checkbox]{width:18px;height:18px;margin:0 8px 0 -23px;vertical-align:middle;accent-color:var(--green)}
+.note-preview li:has(>input:checked){text-decoration:line-through;color:var(--muted)}
+.notebook section>.row button{padding:8px;font-size:.84rem;gap:4px}
 .paper-list{overflow:auto}
 .paper-list button{display:flex;gap:9px;text-align:left;width:100%;background:none;align-items:start;padding:13px 9px;border-radius:13px;overflow:hidden}
 .paper-list button div{display:grid;overflow:hidden;gap:6px}

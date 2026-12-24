@@ -35,7 +35,14 @@ export function study(
   const saved = (state.bookmarks ??= []);
   function note(title, text) {
     notes.unshift({ title, text });
-    persist();
+    try {
+      persist();
+    } catch {
+      notes.shift();
+      throw Error(
+        "Notebook storage full. Export and remove a note before adding another.",
+      );
+    }
     const p = launch("Notes");
     if (p) Notes(p);
   }
@@ -429,5 +436,5 @@ export function study(
       );
     }
   }
-  return { Notes, Browser, Player, Assistant, resources };
+  return { Notes, Browser, Player, Assistant, resources, note };
 }

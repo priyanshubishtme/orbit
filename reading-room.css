@@ -1,0 +1,14 @@
+#Academy .reading-room{grid-column:1/-1;width:100%;overflow:auto;padding:clamp(15px,4cqw,40px)}
+.reading-room h1{margin:18px 0 4px;letter-spacing:-.04em}
+.reading-room>p{max-width:65ch;margin:0 0 18px;color:var(--muted)}
+.reading-room small{font-weight:600;color:var(--muted)}
+.reading-room .row>small{margin-right:auto}
+.shelf-filter{margin:0 0 16px}
+.shelf-filter input{flex:1;min-width:min(200px,100%)}
+.reading-room button[aria-pressed=true]{color:var(--green);background:var(--high)}
+.source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:14px}
+.source-card{display:flex;flex-direction:column;border:1px solid var(--line);padding:20px;border-radius:18px;background:linear-gradient(150deg,var(--shade),var(--bg) 70%)}
+.source-card h2{margin:18px 0 4px;letter-spacing:-.025em;line-height:1.12;font-size:1.28rem}
+.source-card p{line-height:1.6;font-size:.95rem;margin:16px 0}
+.source-card .row:last-child{margin-top:auto}
+.source-card .row:first-child button{font-size:.78rem;padding:5px 8px}
