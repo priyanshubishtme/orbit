@@ -133,7 +133,29 @@ export function study(
     const q = el(form, "input");
     q.placeholder = "Ask a question or type an action…";
     q.required = true;
+    q.autocomplete = "off";
+    q.maxLength = 1000;
     q.setAttribute("aria-label", "Question");
+    const ideas = el(p, "div", null, "nora-prompts");
+    const day = me.next() || state.day || 1;
+    for (const [label, phrase] of [
+      ["Explain day " + day, "Explain day " + day + " with one short example."],
+      [
+        "Quiz me",
+        "Ask one practice question about day " +
+          day +
+          " without giving the answer.",
+      ],
+      ["Plan my day", "Daily brief"],
+      ...(live.engine === "Server" && live.ram >= 1024
+        ? [["Linux apps", "List Linux apps"]]
+        : []),
+    ])
+      btn(ideas, label, () => {
+        q.value = phrase;
+        q.dispatchEvent(new Event("input"));
+        q.focus();
+      });
     const response = el(p, "div", null, "local-response");
     const action = document.createElement("button");
     action.type = "submit";
@@ -229,6 +251,7 @@ export function study(
           form,
           response,
           remember,
+          windowSignal: windows.get("Assistant").controller.signal,
           reset() {
             history.replaceChildren();
             answer.textContent = "";

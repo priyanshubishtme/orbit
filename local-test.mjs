@@ -30,6 +30,7 @@ try {
   await input.fill("How does that compare with disk storage? Answer briefly.");
   await input.press("Enter");
   const body = (await next).postDataJSON();
+  assert.equal(body.stream, true);
   assert.equal(body.history.length, 1);
   assert.match(body.history[0].question, /RAM/);
   await p.getByText("Read 1 recent answer on this PC.").waitFor();
@@ -41,6 +42,12 @@ try {
   assert.equal(await p.locator("#Assistant .chat-turns span").count(), 0);
   assert.equal(await p.locator("#Assistant .local-response p").innerText(), "");
   console.log("Follow-up question ran through local Qwen and chat cleared");
+  await p.getByText("Quiz me", { exact: true }).click();
+  assert.match(await input.inputValue(), /practice question/);
+  await input.press("Enter");
+  await p.getByText("Stop generating", { exact: true }).click();
+  await p.getByText(/Generation stopped/).waitFor();
+  await p.getByText("Clear chat", { exact: true }).click();
   const run = async (text) => {
     await input.fill(text);
     await input.press("Enter");

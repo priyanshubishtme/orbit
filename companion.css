@@ -66,3 +66,40 @@
 .summon[hidden],.clock[hidden]{display:none}
 .preference{padding:6px 0;justify-content:space-between}
 .preference input{flex:none;width:18px;height:18px;accent-color:var(--green)}
+
+#Assistant.window:not(.full):not([data-snap]){left:max(2%,calc(98% - 512px));width:min(96%,512px);top:max(2%,calc(98% - 730px));height:min(96%,730px)}
+#Assistant .panel .nori-welcome{
+ position:relative;isolation:isolate;display:flex;min-height:135px;padding:18px 16px;gap:18px;
+ color:#eef4ff;background:radial-gradient(ellipse at 5% 100%,#ed9f70,transparent 50%),radial-gradient(ellipse at 100% 0,#444081,transparent 55%),#172342;
+ overflow:hidden;border-radius:22px
+}
+.nori-welcome:before,.nori-welcome:after{content:"";position:absolute;z-index:-1;border-radius:50%}
+.nori-welcome:before{left:-54px;bottom:-18px;width:220px;height:117px;transform:rotate(-33deg);border:1px solid #ffebcf60}
+.nori-welcome:after{right:40px;top:20px;width:3px;height:3px;background:#fff3c7;box-shadow:-44px 10px #fff8,18px 42px #ffefc690,-115px -10px #fff8,-320px 46px #ffe5bd,-350px -8px 0 3px #ffcfa0}
+#Assistant .panel .nori-welcome .nori{width:100px;align-self:end;transform:translateY(16px)}
+#Assistant .nori-welcome h1{font:italic 1.9rem Georgia,serif;margin-block:3px}
+#Assistant .nori-welcome small{color:#ffe1ac;font-size:.7rem;letter-spacing:.14em;font-weight:600}
+#Assistant .nori-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#Assistant .nori-choices button{flex-direction:column;padding:10px 4px;font-size:.81rem;gap:6px;border-radius:14px}
+#Assistant .nori-choices svg{width:21px;height:21px}
+#Assistant .nori-choices button:nth-child(2) svg{color:#279474}
+#Assistant .nori-choices button:nth-child(3) svg{color:#dd5b55}
+#Assistant .nori-choices button:nth-child(4) svg{color:#cd8831}
+#Assistant form:focus-within{box-shadow:0 0 0 2px var(--green)}
+#Assistant .nora-prompts{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}
+#Assistant .nora-prompts button{margin:0;font-size:.8rem;background:var(--bg);border:1px solid var(--line);color:var(--green);padding:6px 10px;border-radius:20px}
+#Assistant .nora-prompts button:hover{background:var(--high)}
+#Assistant .local-response{border-radius:18px;background:var(--shade);margin:8px 0;padding:12px 15px;overflow-wrap:anywhere}
+#Assistant .nora-question{border-radius:14px 14px 3px 14px;background:var(--high);padding:9px 12px;max-width:90%;width:fit-content;margin-left:auto;font-size:.9rem}
+#Assistant .local-response p{margin:12px 0;line-height:1.55}
+#Assistant .nora-actions{gap:6px;margin:5px 0}
+#Assistant .nora-actions button{padding:8px 11px;font-size:.84rem;background:var(--bg);border:1px solid var(--line)}
+#Assistant .nora-actions button[hidden],#Assistant .nora-setup button[hidden]{display:none}
+#Assistant .local-response[aria-busy=true] p:after{content:"";display:inline-block;background:var(--green);height:.95em;width:5px;margin-left:5px}
+#Assistant .reading>small{display:block;margin:10px 0}
+#Assistant .nora-setup progress{width:100%;accent-color:var(--green)}
+@container(max-width:360px){
+ #Assistant .nori-choices{grid-template-columns:1fr 1fr}
+ #Assistant .nori-choices button{flex-direction:row}
+ #Assistant .panel .nori-welcome .nori{width:70px}
+}

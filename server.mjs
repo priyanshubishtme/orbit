@@ -92,6 +92,32 @@ const app = createServer((req, res) => {
         res.setHeader("Cache-Control", "no-store");
         const body = JSON.parse(input);
         if (path === "/assistant") {
+          if (body?.action === "ask" && body.stream === true) {
+            const controller = new AbortController();
+            res.on("close", () => controller.abort());
+            res.setHeader(
+              "Content-Type",
+              "application/x-ndjson; charset=utf-8",
+            );
+            res.flushHeaders();
+            const send = (data) => {
+              if (!res.destroyed && !res.writableEnded)
+                res.write(JSON.stringify(data) + "\n");
+            };
+            try {
+              send(
+                await tutor.handle(body, {
+                  signal: controller.signal,
+                  send: (part) => send({ part }),
+                }),
+              );
+            } catch (error) {
+              send({ error: error.message.slice(0, 180) });
+            } finally {
+              res.end();
+            }
+            return;
+          }
           try {
             res.end(JSON.stringify(await tutor.handle(body)));
           } catch (e) {
@@ -106,10 +132,13 @@ const app = createServer((req, res) => {
     });
     return;
   }
-  if (path === "/download") return res.writeHead(302,{Location:"/download/"}).end();
+  if (path === "/download")
+    return res.writeHead(302, { Location: "/download/" }).end();
   if (
     req.headers.host !== new URL(origin).host ||
-    !/^\/(?:|download\/(?:index\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(path)
+    !/^\/(?:|download\/(?:index\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(
+      path,
+    )
   )
     return res.writeHead(404).end();
   if (req.url === "/vm/server.json") return res.end('{"available":true}');

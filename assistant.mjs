@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { choices, commonAction } from "./control-actions.js";
 import { lessons } from "./courses.js";
 import {
@@ -59,7 +60,8 @@ function source(prompt) {
     .sort((a, b) => b.score - a.score);
   return rank[0].score >= 2 ? rank[0].l : null;
 }
-async function generate(prompt, plan = false, history = []) {
+async function generate(prompt, plan = false, history = [], stream) {
+  stream?.signal.throwIfAborted();
   if (plan && commonAction(prompt)) return commonAction(prompt);
   const lesson = plan
     ? null
@@ -76,7 +78,10 @@ async function generate(prompt, plan = false, history = []) {
   });
   const context = await (
     await model
-  ).createContext({ contextSize: 2048, threads: 4 });
+  ).createContext({
+    contextSize: 2048,
+    threads: Math.min(4, Math.max(1, availableParallelism() - 1)),
+  });
   try {
     if (plan) {
       const session = new LlamaChatSession({
@@ -101,10 +106,11 @@ async function generate(prompt, plan = false, history = []) {
       ).trim();
       return choices.includes(choice) ? choice : "No action";
     }
+    stream?.signal.throwIfAborted();
     const session = new LlamaChatSession({
       contextSequence: context.getSequence(),
       systemPrompt:
-        "You are Nora, the Orbit study tutor. Give one clear explanation and a short worked example. If uncertain say so.",
+        "You are Nora, the Orbit study tutor. Follow the student’s request. Explain briefly with one example unless asked for a hint or quiz. For a quiz, ask one question and wait. Never claim to have performed an action. If uncertain say so.",
     });
     if (history.length) {
       session.setChatHistory([
@@ -125,7 +131,10 @@ async function generate(prompt, plan = false, history = []) {
       {
         maxTokens: 220,
         temperature: 0.1,
-        signal: AbortSignal.timeout(120000),
+        onTextChunk: stream?.send,
+        signal: stream
+          ? AbortSignal.any([stream.signal, AbortSignal.timeout(120000)])
+          : AbortSignal.timeout(120000),
       },
     );
     return answer + (reference ? "\n\nAcademy source · " + reference : "");
@@ -149,11 +158,15 @@ export function assistant(
   let pending = 0,
     queue = Promise.resolve(),
     running = false;
-  const ask = (prompt, plan = false, history = []) => {
+  const ask = (prompt, plan = false, history = [], stream) => {
     if (pending >= 4) throw Error("Assistant busy. Try again shortly.");
     pending++;
     const task = queue
-      .then(() => infer(prompt, plan, history))
+      .then(() =>
+        stream
+          ? infer(prompt, plan, history, stream)
+          : infer(prompt, plan, history),
+      )
       .finally(() => pending--);
     queue = task.catch(() => {});
     return task;
@@ -190,7 +203,10 @@ export function assistant(
       save();
     }
   }
-  async function handle({ action, prompt, at, daily, id, history = [] }) {
+  async function handle(
+    { action, prompt, at, daily, id, history = [] },
+    stream,
+  ) {
     if (action === "installModel") {
       installer.install().catch(() => {}); // status() reports failure; closing the window does not cancel setup
       return installer.status();
@@ -205,7 +221,7 @@ export function assistant(
         question: text(entry?.question).slice(0, 220),
         answer: text(entry?.answer).slice(0, 420),
       }));
-      return { answer: await ask(text(prompt), false, turns) };
+      return { answer: await ask(text(prompt), false, turns, stream) };
     }
     if (action === "schedule") {
       if (jobs.length >= 24) throw Error("Remove an existing schedule first");

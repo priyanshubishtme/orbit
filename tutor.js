@@ -1,6 +1,6 @@
 export async function tutor(
   p,
-  { el, btn, notice, form, response, remember, reset },
+  { el, btn, notice, form, response, remember, reset, windowSignal },
   value,
   note,
 ) {
@@ -8,12 +8,36 @@ export async function tutor(
   pane.open = !window.orbitDesktop;
   el(pane, "summary", "Local AI · scheduled study");
   const status = el(pane, "small", "Connecting to Orbit server…");
-  const api = async (action, args = {}) => {
+  const api = async (action, args = {}, signal, chunk) => {
     const response = await fetch("/assistant", {
+      signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, ...args }),
     });
+    if (
+      response.headers.get("content-type")?.includes("application/x-ndjson")
+    ) {
+      const reader = response.body
+        .pipeThrough(new TextDecoderStream())
+        .getReader();
+      let rest = "",
+        result;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const rows = (rest + value).split("\n");
+        rest = rows.pop();
+        for (const row of rows) {
+          const data = JSON.parse(row);
+          if (data.error) throw Error(data.error);
+          if (data.part) chunk(data.part);
+          if (data.answer !== undefined) result = data;
+        }
+      }
+      if (!result) throw Error("Local answer interrupted. Try again.");
+      return result;
+    }
     const data = await response.json();
     if (!response.ok) throw Error(data.error || "Local assistant unavailable");
     return data;
@@ -77,7 +101,15 @@ export async function tutor(
       initial = await api("list");
     }
     status.textContent = "Qwen 0.5B · CPU · Verify answers before using them.";
+    const question = el(response, "div", null, "nora-question");
     const answer = el(response, "p");
+    const actions = el(response, "div", null, "row nora-actions");
+    let controller;
+    const stop = btn(actions, "Stop generating", () => controller?.abort());
+    stop.hidden = true;
+    windowSignal?.addEventListener("abort", () => controller?.abort(), {
+      once: true,
+    });
     answer.setAttribute("role", "status");
     response.hidden = true;
     let currentPrompt;
@@ -93,15 +125,15 @@ export async function tutor(
     keep.onchange = () => {
       turns.length = 0;
     };
-    const clear = btn(response, "Clear chat", () => {
+    const clear = btn(actions, "Clear chat", () => {
       turns.length = 0;
       currentPrompt = undefined;
-      answer.textContent = "";
+      answer.textContent = question.textContent = source.textContent = "";
       response.hidden = true;
       reset();
     });
     const source = el(response, "small");
-    const saveReply = btn(response, "Save answer in Notes", () =>
+    const saveReply = btn(actions, "Save answer in Notes", () =>
       note(currentPrompt, answer.textContent),
     );
     answer.style.whiteSpace = "pre-wrap";
@@ -112,7 +144,10 @@ export async function tutor(
         const prompt = value();
         if (currentPrompt && !saveReply.hidden)
           remember(currentPrompt, answer.textContent);
-        currentPrompt = prompt;
+        currentPrompt = question.textContent = prompt;
+        stop.hidden = false;
+        controller = new AbortController();
+        response.setAttribute("aria-busy", "true");
         response.hidden = false;
         saveReply.hidden = true;
         clear.disabled = ask.disabled = true;
@@ -120,7 +155,16 @@ export async function tutor(
         answer.textContent = "Thinking on this computer…";
         try {
           const history = keep.checked ? turns.slice() : [];
-          const { answer: text } = await api("ask", { prompt, history });
+          let draft = "";
+          const { answer: text } = await api(
+            "ask",
+            { prompt, history, stream: true },
+            controller.signal,
+            (part) => {
+              draft += part;
+              answer.textContent = draft;
+            },
+          );
           if (!response.isConnected) return;
           answer.textContent = text;
           if (keep.checked && text.trim()) {
@@ -143,8 +187,13 @@ export async function tutor(
           response.scrollIntoView({ block: "nearest" });
           saveReply.hidden = false;
         } catch (e) {
-          answer.textContent = e.message;
+          answer.textContent = controller.signal.aborted
+            ? "Generation stopped. Ask another question when you’re ready."
+            : e.message;
         } finally {
+          controller = null;
+          stop.hidden = true;
+          response.setAttribute("aria-busy", "false");
           clear.disabled = ask.disabled = false;
         }
       },
