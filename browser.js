@@ -37,7 +37,7 @@ export function destination(value) {
 
 export function browser(
   p,
-  { el, btn, launch, me, persist, notice, saved, go, play, note },
+  { el, btn, launch, me, persist, notice, saved, go, play, note, updatePlayer },
 ) {
   const tabs = el(p, "div", null, "web-tabs");
   const form = el(p, "form", null, "web-address");
@@ -78,6 +78,7 @@ export function browser(
       if (!url) throw Error("Enter an HTTPS page to bookmark");
       if (!saved.includes(url)) saved.unshift(url);
       persist();
+      updatePlayer();
       notice("Bookmark saved");
       if (!entry().url && !entry().query) paint();
       else showSaved();
@@ -135,6 +136,16 @@ export function browser(
     visit(page);
   }
   p.navigate = navigate;
+  p.refreshFavorites = () => {
+    for (const item of list) {
+      const section = item.surface.querySelector(".web-saved");
+      if (section) {
+        const parent = section.parentElement;
+        section.remove();
+        favorites(parent);
+      }
+    }
+  };
   // Only record the address opened through Orbit. Frame contents stay private.
   p.site = () => (entry().url ? new URL(entry().url).hostname : null);
   function newTab() {
@@ -193,10 +204,11 @@ export function browser(
       const row = el(section, "div", null, "row entry");
       btn(row, url + " ↗", () => navigate(url), Star);
       btn(row, "Forget", () => {
-        saved.splice(saved.indexOf(url), 1);
+        const index = saved.indexOf(url);
+        if (index >= 0) saved.splice(index, 1);
         persist();
-        section.remove();
-        favorites(parent);
+        updatePlayer();
+        p.refreshFavorites();
       });
     }
   }

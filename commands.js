@@ -103,7 +103,9 @@ export function command(value, { me, go, apps, launch, note, play, live }) {
     )
   )
     return () => memoryReport(live);
-  const video = match(/^(?:play|watch)(?: on)?(?: youtube)? (.+)$/i);
+  const video = match(
+    /^(?:open youtube and )?(?:play|watch)(?: on)?(?: youtube)? (.+?)(?: on youtube)?$/i,
+  );
   if (video || (text.startsWith("https://") && youtubeId(text)))
     return () => {
       const query = video || text;

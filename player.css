@@ -22,3 +22,7 @@
  .watch,.watch-list{overflow:visible;padding:12px}
 }
 #Player{container-type:inline-size}
+.watch-list>input{width:100%;background:var(--bg);font-size:.88rem}
+.saved-video{display:flex;align-items:center;gap:3px}
+.saved-video button:first-child{padding:6px;font-size:.87rem}
+.saved-video button:last-child{width:auto;flex:none;padding:6px 10px;font-size:1.2rem}

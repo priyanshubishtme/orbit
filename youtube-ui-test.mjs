@@ -39,6 +39,28 @@ try {
   await p.evaluate(() => {
     window.__opened = null;
   });
+  await player.getByRole("button", { name: "Save video", exact: true }).click();
+  const saved = player.locator(".saved-video");
+  assert.match(await saved.innerText(), /45s/);
+  await player.getByRole("button", { name: "Stop YouTube" }).click();
+  await saved.locator("button").first().click();
+  assert.match(await frame.getAttribute("src"), /start=45/);
+  await saved.locator("button").last().click();
+  assert.equal(await saved.count(), 0);
+  const search = player.getByLabel("Find a study video");
+  await search.fill("operating systems");
+  await search.press("Enter");
+  assert.match(await frame.getAttribute("src"), /26QPDBe-NB8/);
+  await search.fill("orbit science");
+  await player.getByText("Search YouTube", { exact: true }).click();
+  assert.match(
+    await p.evaluate(() => window.__opened[0]),
+    /search_query=orbit%20science/,
+  );
+  await p.evaluate(() => {
+    window.__opened = null;
+  });
+  await search.fill("");
   await player.getByRole("button", { name: "Stop YouTube" }).click();
   assert.equal(await frame.getAttribute("src"), "about:blank");
   assert.equal(await frame.isHidden(), true);

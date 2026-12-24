@@ -133,7 +133,19 @@ export function study(
     panel?.playYoutube(value);
   }
   function Browser(p) {
-    browser(p, { el, btn, launch, me, persist, notice, saved, go, play, note });
+    browser(p, {
+      el,
+      btn,
+      launch,
+      me,
+      persist,
+      notice,
+      saved,
+      go,
+      play,
+      note,
+      updatePlayer: () => windows.get("Player")?.panel.refreshFavorites?.(),
+    });
   }
   function Player(p) {
     player(p, {

@@ -67,6 +67,46 @@ export function player(
   hint.role = "status";
   const history = (state.media ??= {});
   const files = el(side, "div");
+  const library = el(side, "div", null, "saved-videos");
+  const filter = el(side, "input");
+  filter.placeholder = "Search lessons or YouTube";
+  filter.type = "search";
+  filter.setAttribute("aria-label", "Find a study video");
+  const searchVideos = btn(
+    side,
+    "Search YouTube",
+    () => {
+      const query = filter.value.trim();
+      if (!query) throw Error("Enter a video title first.");
+      me.open(
+        "https://www.youtube.com/results?search_query=" +
+          encodeURIComponent(query),
+      );
+    },
+    ExternalLink,
+  );
+  const results = el(side, "small");
+  function filterVideos() {
+    const words = filter.value.toLowerCase().trim().split(/\s+/);
+    let count = 0;
+    for (const [, button] of rows) {
+      button.hidden = !words.every((word) =>
+        button.textContent.toLowerCase().includes(word),
+      );
+      if (!button.hidden) count++;
+    }
+    searchVideos.hidden = results.hidden = !filter.value.trim();
+    results.textContent = count
+      ? count + " in playlist"
+      : "No matching lessons";
+  }
+  filter.oninput = filterVideos;
+  filter.onkeydown = (e) => {
+    if (e.key !== "Enter") return;
+    const first = rows.find(([, button]) => !button.hidden);
+    if (first) first[1].click();
+    else searchVideos.click();
+  };
   el(side, "small", "STUDY PLAYLIST");
   const rows = [];
   let url, key, active, activeLink, timer;
@@ -74,6 +114,32 @@ export function player(
     rows.forEach(([id, button]) =>
       button.setAttribute("aria-pressed", String(id === active)),
     );
+  function favorites() {
+    library.replaceChildren();
+    const saved = (state.bookmarks || []).filter((link) => youtubeId(link));
+    if (!saved.length) return;
+    el(library, "small", "SAVED VIDEOS");
+    for (const link of saved) {
+      const { id, start } = watch(link);
+      const title = videos.find((v) => v[1] === id)?.[0] || id;
+      const row = el(library, "div", null, "saved-video");
+      btn(
+        row,
+        title + (start ? " · " + start + "s" : ""),
+        () => playYoutube(link),
+        Play,
+      );
+      const remove = btn(row, "×", () => {
+        const index = state.bookmarks.indexOf(link);
+        if (index >= 0) state.bookmarks.splice(index, 1);
+        persist();
+        favorites();
+        windows.get("Browser")?.panel.refreshFavorites?.();
+      });
+      remove.setAttribute("aria-label", "Remove " + title + " from favorites");
+    }
+  }
+  p.refreshFavorites = favorites;
   function empty() {
     tools.hidden = actions.hidden = true;
     frame.hidden = video.hidden = true;
@@ -173,6 +239,8 @@ export function player(
       const link = activeLink;
       if (!saved.includes(link)) saved.unshift(link);
       persist();
+      favorites();
+      windows.get("Browser")?.panel.refreshFavorites?.();
       notice("Saved in Browser favorites");
     },
     ListVideo,
@@ -255,6 +323,8 @@ export function player(
     el(info, "small", source);
     rows.push([id, b]);
   }
+  favorites();
+  filterVideos();
   empty();
   w.controller.signal.addEventListener("abort", () => {
     clearTimeout(timer);
