@@ -589,6 +589,7 @@ export function personal({
   }
   function open(url) {
     if (focused()) return notice("External links pause during focus");
+    if (window.orbitDesktop) return launch("Browser")?.openTab(url);
     window.open(visit(url), "_blank", "noopener,noreferrer");
   }
   draw();

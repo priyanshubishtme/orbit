@@ -219,7 +219,7 @@ export function player(
   };
   const external = btn(
     bar,
-    "Open on YouTube",
+    window.orbitDesktop ? "Watch in Browser" : "Open on YouTube",
     () => me.open(watch(input.value).link),
     ExternalLink,
   );

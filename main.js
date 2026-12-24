@@ -1,3 +1,4 @@
+import { desktopBridge } from "./native-browser.js";
 import { store } from "./store.js";
 import { memoryReport } from "./commands.js";
 import { contents, guide, preview } from "./guide.js";
@@ -201,6 +202,7 @@ const names = () => [
 ];
 const tools = {
   state,
+  focus,
   el,
   btn,
   launch,
@@ -217,6 +219,8 @@ const tools = {
 const linux = linuxApps(tools);
 const me = personal(tools);
 const studyApps = study(tools, me);
+if (window.orbitDesktop)
+  desktopBridge({ ...tools, me, save, online: () => online });
 let z = 1,
   current;
 function focus(w) {

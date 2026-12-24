@@ -1,3 +1,4 @@
+import { nativeBrowser } from "./native-browser.js";
 import { command } from "./commands.js";
 import { browser } from "./browser.js";
 import { player, videos } from "./player.js";
@@ -17,6 +18,7 @@ export function study(
     notice,
     windows,
     studySplit,
+    focus,
     hostServer,
     apps,
     live,
@@ -133,7 +135,10 @@ export function study(
     panel?.playYoutube(value);
   }
   function Browser(p) {
-    browser(p, {
+    (window.orbitDesktop ? nativeBrowser : browser)(p, {
+      focus,
+      windows,
+      studySplit,
       el,
       btn,
       launch,

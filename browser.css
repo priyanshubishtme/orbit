@@ -26,3 +26,10 @@
 .web-quick button:first-child svg{color:#cf3049}
 .web-saved .entry button:first-child{overflow-wrap:anywhere}
 @container(max-width:560px){.web-address{flex-wrap:wrap}.web-address input{flex-basis:calc(100% - 80px);order:1}.web-address button.primary{order:2}.web-actions{flex-wrap:wrap}.web-quick{grid-template-columns:1fr 1fr}.web-quick button{padding:10px;flex-direction:column;justify-content:center}}
+.web-launch{display:flex;gap:8px;margin:6px 0 18px}
+.web-launch input{flex:1;min-width:0}
+body[data-desktop] #Browser .web-tabs>div{max-width:210px}
+body[data-desktop] #Browser .web-tabs>div button:first-child{overflow:hidden;text-overflow:ellipsis;display:block;text-align:left}
+body[data-desktop] #Browser .web-tabs>div button:first-child svg{vertical-align:middle;margin-right:5px}
+#Browser.theater{inset:0!important;width:100%!important;height:100%!important}
+#Browser.theater .web-actions,#Browser.theater .web-tabs{display:none}
