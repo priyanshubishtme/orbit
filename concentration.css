@@ -1,0 +1,66 @@
+/* The task and the remaining time share the desktop while a sprint is running. */
+.cards .today-focus{position:relative}
+.cards .sprint-presets{display:flex;gap:4px;position:absolute;right:11px;top:49%;transform:translateY(-50%)}
+.cards .sprint-presets button{padding:5px 6px;color:#f8f7ff;font-size:12px;border:1px solid #fff3;background:#171e394d}
+.cards .sprint-presets button[aria-pressed=true],.cards .sprint-presets button:hover{color:#142a2b;background:#c4f8ea}
+.desktop.deep-focus{
+  background:linear-gradient(105deg,#071127bf,#0d183870 65%,#10163370);
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 114px;overflow:auto
+}
+.deep-focus :is(.clock,.deskdate,.greeting,.today-lesson,.summon){display:none}
+.deep-focus .shortcuts{opacity:.48}
+.deep-focus .shortcuts:focus-within,.deep-focus .shortcuts:hover{opacity:1}
+.deep-focus .cards{position:static;display:block;min-width:0;width:min(100%,760px);margin:auto}
+.deep-focus .cards .today-focus{
+  width:100%;max-width:none;min-width:0;
+  display:grid;grid-template-columns:minmax(200px, .92fr) minmax(0,1fr);
+  grid-template-rows:1fr auto;gap:18px 7%;align-items:center;
+  padding:clamp(24px,4vw,54px);border-radius:38px;
+  background:radial-gradient(ellipse at 30% 8%,#31607457,transparent 65%),#0d172ddd;
+  border:1px solid #c0eafa4f;box-shadow:0 26px 85px #060b216e
+}
+.deep-focus .today-focus .caption{display:none}
+.focus-face{
+  position:relative;grid-row:1 / span 2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;isolation:isolate;
+  border-radius:50%;aspect-ratio:1;width:100%;margin:auto;
+  color:white;background:conic-gradient(#95f5dc var(--elapsed),#aacad937 0deg);
+  box-shadow:0 0 0 10px #fff1,0 0 54px #80dac635
+}
+.focus-face::after,.focus-face::before{content:"";position:absolute;z-index:-1;border-radius:50%}
+.focus-face::before{inset:5px;background:radial-gradient(circle at 50% 15%,#214450,#102039 75%)}
+.focus-face::after{inset:0;background:radial-gradient(circle at 50% 3px,#ffefc7 0 6px,transparent 8px);transform:rotate(var(--elapsed))}
+.deep-focus .focus-face span,.deep-focus .focus-goal small{color:#acefda;letter-spacing:.18em;font-weight:600;font-size:.7rem}
+.deep-focus .focus-face small{color:#c6d8e6;letter-spacing:.03em;font-size:.86rem}
+.deep-focus .focus-face .count{font:300 clamp(42px,5vw,74px)/1.3 "Segoe UI Light",sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.deep-focus .focus-goal{align-self:end}
+.deep-focus .focus-goal h2{font:clamp(1.55rem,2.5vw,2.3rem)/1.18 Georgia,serif;margin:.45em 0 .7em;overflow-wrap:anywhere;max-height:4.8em;overflow:auto}
+.focus-links{display:flex;gap:7px;flex-wrap:wrap}
+.focus-links button{background:#ffffff16;color:#fff;font-size:.8rem;border:1px solid #fff2}
+.focus-links button:hover{color:#1b2345;background:#fcf0ce}
+.focus-record{display:block;font-size:.84rem;margin-top:13px;color:#d4e4f2}
+.deep-focus .today-focus .row{align-self:start;border-top:1px solid #ffffff24;padding-top:16px}
+body[data-efficient=true] :is(.window,header,.cards section,.shortcuts button,nav,.summon span,aside,.bar){backdrop-filter:none!important;box-shadow:none}
+body[data-efficient=true] :is(.cards section,nav,header,aside){background:#11192ff5}
+body[data-efficient=true] :is(.window,nav button,.nori,.desktop,.cards,.shortcuts button,aside){animation:none!important;transition:none!important;filter:none}
+body[data-efficient=true] *{scroll-behavior:auto}
+body[data-efficient=true] nav button:hover{transform:none}
+@media(max-width:880px){
+  .desktop.deep-focus{padding:20px 18px 32px 110px}
+  .deep-focus .cards .today-focus{gap:18px 5%}
+}
+@media(max-width:680px){
+  .desktop.deep-focus{padding:16px 12px 44px;align-content:safe center}
+  body:has(.deep-focus) header .session{font-size:.75rem;white-space:nowrap;padding:4px 7px}
+  body:has(.deep-focus) header .search-trigger{font-size:0}
+  .deep-focus .shortcuts{position:static;display:flex;max-width:100%;gap:0;justify-content:center}
+  .deep-focus .shortcuts button{width:21vw}
+  .deep-focus .cards .today-focus{display:flex;align-items:center;gap:18px;padding:22px 18px}
+  .deep-focus .focus-face{width:min(205px,50vw)}
+  .deep-focus .focus-goal,.deep-focus .today-focus .row{align-self:center;text-align:center}
+  .focus-links{justify-content:center}
+}
+@media(max-height:510px){.deep-focus .focus-face{max-width:180px}.deep-focus .shortcuts{gap:0}.deep-focus .shortcuts button{padding:2px}.desktop.deep-focus{padding-block:12px}}
+@media(min-width:681px) and (max-width:760px){.desktop.deep-focus{padding:20px}.deep-focus .shortcuts{margin:0 auto}.deep-focus .cards{width:100%}}
+@media(max-height:785px) and (min-width:761px){.deep-focus .shortcuts{display:grid;left:14px;top:12px}}
+@media(max-height:530px) and (min-width:761px){.deep-focus .shortcuts{display:none}.desktop.deep-focus{padding-inline:12px}}

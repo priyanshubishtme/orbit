@@ -33,7 +33,8 @@
     "verify:linux": "node native/verify.mjs --linux",
     "verify:model": "node model-test.mjs && node nora-setup-test.mjs",
     "build:release": "node download/releases.mjs && node download/build.mjs --release",
-    "verify:imports": "node native/verify.mjs --imports"
+    "verify:imports": "node native/verify.mjs --imports",
+    "verify:focus": "node focus-test.mjs"
   },
   "keywords": [],
   "author": "",

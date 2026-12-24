@@ -5,6 +5,8 @@ import { appIcon } from "./art.js";
 import {
   createElement,
   Timer,
+  CheckCheck,
+  NotebookPen,
   ArrowUpRight,
   BookOpen,
   Play,
@@ -140,7 +142,8 @@ export function personal({
   };
   function block() {
     for (const w of windows.values())
-      if ((!w.hidden || w.id === "Browser") && !allowed(w.id)) hide(w, true);
+      if ((!w.hidden || w.id === "Browser") && !allowed(w.id))
+        hide(w, w.id !== "Display");
   }
   function session(minutes = profile.sprint || 25) {
     if (focused()) {
@@ -160,6 +163,7 @@ export function personal({
   }
   function draw() {
     window.dispatchEvent(new Event("orbit:plan"));
+    desk.classList.toggle("deep-focus", focused());
     cards.replaceChildren();
     const n = next();
     const a = el(cards, "section", null, "today-lesson");
@@ -198,6 +202,58 @@ export function personal({
       "count",
     );
     const remaining = tasks().filter((t) => !t.done).length;
+    if (!focused()) {
+      const presets = el(f, "div", null, "sprint-presets");
+      for (const duration of [15, 25, 50]) {
+        const b = btn(presets, duration + "m", () => {
+          profile.sprint = duration;
+          persist();
+          draw();
+          desk.querySelector('.sprint-presets [aria-pressed="true"]')?.focus();
+        });
+        b.ariaLabel = "Set focus to " + duration + " minutes";
+        b.setAttribute(
+          "aria-pressed",
+          String(duration === (profile.sprint || 25)),
+        );
+      }
+    } else {
+      const dial = el(f, "div", null, "focus-face");
+      el(dial, "span", "IN FOCUS");
+      dial.append(f.querySelector(".count"));
+      el(
+        dial,
+        "small",
+        "Until " +
+          new Date(profile.until).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: !!state.twelve,
+          }),
+      );
+      const info = el(f, "div", null, "focus-goal");
+      const todo = tasks().find((t) => !t.done);
+      const lesson = n
+        ? "Day " + n + " · " + apps.lesson(n)
+        : "Review your work";
+      el(info, "small", todo ? "NEXT TASK" : "YOUR LEARNING PATH");
+      el(info, "h2", todo?.text || lesson);
+      const links = el(info, "div", null, "focus-links");
+      if (todo)
+        btn(
+          links,
+          "Mark done",
+          () => {
+            todo.done = true;
+            changed();
+          },
+          CheckCheck,
+        );
+      if (n && allowed("Academy")) btn(links, "Lesson", () => go(n), BookOpen);
+      if (allowed("Notes"))
+        btn(links, "Notes", () => launch("Notes"), NotebookPen);
+      if (profile.tracking) el(info, "span", "", "focus-record");
+    }
     const r = el(f, "div", null, "row");
     btn(
       r,
@@ -224,7 +280,17 @@ export function personal({
       month: "long",
       day: "numeric",
     });
-    if (focused()) cards.querySelector(".count").textContent = countdown();
+    if (focused()) {
+      cards.querySelector(".count").textContent = countdown();
+      const fraction = Math.max(
+        0,
+        1 - (profile.until - Date.now()) / (60000 * (profile.sprint || 25)),
+      );
+      cards.style.setProperty("--elapsed", (fraction * 360).toFixed(2) + "deg");
+      const record = cards.querySelector(".focus-record");
+      if (record)
+        record.textContent = time(today().focus || 0) + " active focus today";
+    }
     clock.textContent = new Date().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",

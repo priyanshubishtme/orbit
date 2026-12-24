@@ -657,7 +657,13 @@ export function linuxApps({
             }
           }
         }
-        await new Promise((r) => setTimeout(r, 180));
+        const delay =
+          !c.offsetWidth || document.hidden
+            ? 700
+            : document.body.dataset.efficient === "true" && !events.length
+              ? 420
+              : 180;
+        await new Promise((r) => setTimeout(r, delay));
       }
     } catch (e) {
       status.textContent = e.message;

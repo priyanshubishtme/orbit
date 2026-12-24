@@ -62,6 +62,7 @@ import { tracks, lessons, reading } from "./courses.js";
 import { background, looks } from "./appearance.js";
 import { appIcon } from "./art.js";
 import "./workstation.css";
+import "./concentration.css";
 import { tour } from "./tour.js";
 import { companion } from "./companion.js";
 const $ = (s) => document.querySelector(s);
@@ -273,7 +274,17 @@ const linux = linuxApps(tools);
 const me = personal(tools);
 const studyApps = study(tools, me);
 if (hostServer) companion(tools, me);
+function economical() {
+  return (
+    state.lowPower ??
+    (live.ram <= 512 ||
+      navigator.hardwareConcurrency <= 4 ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      false)
+  );
+}
 function refreshDesk() {
+  document.body.dataset.efficient = String(economical());
   const mascot = document.querySelector(".summon");
   if (mascot) mascot.hidden = !!state.quiet;
   document.querySelector(".clock").hidden = !!state.hideClock;
@@ -1181,12 +1192,13 @@ function settings(panel) {
         ["twelve", "Use a 12-hour clock"],
         ["hideClock", "Hide desktop clock"],
         ["quiet", "Hide Nora on desktop"],
+        ["lowPower", "Reduce effects and Linux refresh rate"],
       ]) {
         if (key === "quiet" && !hostServer) continue;
         const row = el(p, "label", label, "row preference");
         const check = el(row, "input");
         check.type = "checkbox";
-        check.checked = !!state[key];
+        check.checked = key === "lowPower" ? economical() : !!state[key];
         check.onchange = () => {
           state[key] = check.checked;
           persist();
