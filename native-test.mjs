@@ -1,66 +1,184 @@
 import { chromium } from "playwright-core";
-import {spawn} from "node:child_process";
-import {createServer} from "node:net";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import assert from "node:assert/strict";
-import {setTimeout as wait} from "node:timers/promises";
-async function port(){
- const s=createServer();
- await new Promise(resolve=>s.listen(0,"127.0.0.1",resolve));
- const {port}=s.address();
- await new Promise(resolve=>s.close(resolve));
- return port;
+import { setTimeout as wait } from "node:timers/promises";
+async function port() {
+  const s = createServer();
+  await new Promise((resolve) => s.listen(0, "127.0.0.1", resolve));
+  const { port } = s.address();
+  await new Promise((resolve) => s.close(resolve));
+  return port;
 }
-const wsport=await port(),sitesport=await port();
-const child=spawn("cache/desktop/OrbitTest.exe",[],{env:{...process.env,ORBIT_TEST_Workspace:String(wsport),ORBIT_TEST_Sites:String(sitesport)}});
-const exited=new Promise(resolve=>child.once("exit",resolve));
-async function until(fn,ms=20000){
- const start=Date.now();
- while(Date.now()-start<ms){const v=await fn();if(v)return v;await wait(200)}
- throw Error("Timed out waiting for "+String(fn));
+const wsport = await port(),
+  sitesport = await port();
+const child = spawn("cache/desktop/OrbitTest.exe", [], {
+  env: {
+    ...process.env,
+    ORBIT_TEST_Workspace: String(wsport),
+    ORBIT_TEST_Sites: String(sitesport),
+  },
+});
+const exited = new Promise((resolve) => child.once("exit", resolve));
+async function until(fn, ms = 20000) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    const v = await fn();
+    if (v) return v;
+    await wait(200);
+  }
+  throw Error("Timed out waiting for " + String(fn));
 }
-async function connect(n){
- const url="http://127.0.0.1:"+n;
- await until(()=>fetch(url+"/json/version").then(r=>r.ok).catch(()=>false));
- return chromium.connectOverCDP(url);
+async function connect(n) {
+  const url = "http://127.0.0.1:" + n;
+  await until(() =>
+    fetch(url + "/json/version")
+      .then((r) => r.ok)
+      .catch(() => false),
+  );
+  return chromium.connectOverCDP(url);
 }
 let p;
-try{
- const shell=await connect(wsport);
- p=await until(()=>shell.contexts()[0]?.pages()[0]);
- p.setDefaultTimeout(12000);
- const errors=[];
- p.on("pageerror",e=>errors.push(e.message));
- await p.waitForSelector("body[data-desktop]");
- console.log("Orbit desktop launched");
- const app=name=>p.click("nav [title="+name+"]");
- await app("Browser");
- const root=p.locator("#Browser");
- const address=root.getByLabel("Website or search");
- const navigate=async url=>{await address.fill(url);await address.press("Enter")};
- await navigate("https://developer.mozilla.org/en-US/");
- const sites=await connect(sitesport);
- const pages=()=>sites.contexts().flatMap(c=>c.pages());
- const first=await until(()=>pages().find(page=>page.url().includes("developer.mozilla.org")));
- await first.locator("body").waitFor({timeout:20000});
- console.log("Native page",await first.title(),first.url());
- assert.equal(await first.evaluate(()=>Boolean(window.orbitDesktop)),false);
- await root.getByRole("button",{name:"New tab"}).click();
- await navigate("https://www.youtube.com/watch?v=sWbUDq4S6Y8");
- const yt=await until(()=>pages().find(page=>page.url().includes("youtube.com/watch")));
- await yt.locator("video").first().waitFor({timeout:25000});
- const video=yt.locator("video").first();
- await video.evaluate(v=>{v.muted=true});
- await yt.locator("body").press("k");
- await wait(1500);
- if(await video.evaluate(v=>v.paused))await yt.locator("body").press("k");
- await until(()=>video.evaluate(v=>!v.paused&&v.currentTime>1),25000);
- console.log("YouTube advanced in the desktop website tab");
- assert.equal(await root.getByTitle("Close tab").count(),2);
- assert.deepEqual(errors,[]);
-} catch(e) {
- if(p){console.log(await p.title(),await p.locator("body").innerText().then(t=>t.slice(-500)).catch(()=>""));await p.screenshot({path:"cache/native-error.png"}).catch(()=>{});}
- throw e;
-}finally{
- if(child.exitCode===null)child.kill();
- await exited;
+try {
+  const shell = await connect(wsport);
+  p = await until(() => shell.contexts()[0]?.pages()[0]);
+  p.setDefaultTimeout(12000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.waitForSelector("body[data-desktop]");
+  console.log("Orbit desktop launched");
+  const app = (name) => p.click("nav [title=" + name + "]");
+  await app("Browser");
+  const root = p.locator("#Browser");
+  const address = root.getByLabel("Website or search");
+  const navigate = async (url) => {
+    await address.fill(url);
+    await address.press("Enter");
+  };
+  await navigate("https://developer.mozilla.org/en-US/");
+  const sites = await connect(sitesport);
+  const pages = () => sites.contexts().flatMap((c) => c.pages());
+  const first = await until(() =>
+    pages().find((page) => page.url().includes("developer.mozilla.org")),
+  );
+  await first.locator("body").waitFor({ timeout: 20000 });
+  console.log("Native page", await first.title(), first.url());
+  assert.equal(await first.evaluate(() => Boolean(window.orbitDesktop)), false);
+  await root.getByRole("button", { name: "New tab" }).click();
+  await navigate("https://www.youtube.com/watch?v=sWbUDq4S6Y8");
+  const yt = await until(() =>
+    pages().find((page) => page.url().includes("youtube.com/watch")),
+  );
+  await yt.locator("video").first().waitFor({ timeout: 25000 });
+  const video = yt.locator("video").first();
+  await video.evaluate((v) => {
+    v.muted = true;
+  });
+  await yt.locator("body").press("k");
+  await wait(1500);
+  if (await video.evaluate((v) => v.paused))
+    await yt.locator("body").press("k");
+  await until(
+    () => video.evaluate((v) => !v.paused && v.currentTime > 1),
+    25000,
+  );
+  console.log("YouTube advanced in the desktop website tab");
+  assert.equal(await root.getByTitle("Close tab").count(), 2);
+  const assistant = async () => {
+    if (!(await p.locator("#Assistant.active:visible").count()))
+      await app("Assistant");
+    return p.getByLabel("Question", { exact: true });
+  };
+  const run = async (text) => {
+    const q = await assistant();
+    await q.fill(text);
+    await p.getByText("Run action", { exact: true }).waitFor();
+    await q.press("Enter");
+  };
+  await run("Stop the video for a moment please");
+  await until(() => video.evaluate((v) => v.paused));
+  await run("Resume video");
+  await until(() => video.evaluate((v) => !v.paused));
+  await run("Mute tab");
+  await root.getByText("Unmute", { exact: true }).waitFor();
+  await run("List tabs");
+  await p.locator(".action-result").filter({ hasText: /MDN/ }).waitFor();
+  await run("switch to tab 1");
+  await until(async () =>
+    (await address.inputValue()).includes("developer.mozilla.org"),
+  );
+  await run("bookmark this page");
+  await run("split browser with notes");
+  await p.waitForSelector("#Browser[data-snap=left]");
+  await p.waitForSelector("#Notes[data-snap=right]");
+  await run("maximize Browser");
+  await p.waitForSelector("#Browser.full");
+  await run("Minimize Browser");
+  await root.waitFor({ state: "hidden" });
+  await run("Restore Browser");
+  await root.waitFor();
+  console.log(
+    "Playback, mute, tab selection, favorites and app controls passed",
+  );
+  await run("Search YouTube for python classes");
+  await until(() =>
+    pages().find((page) =>
+      page.url().includes("youtube.com/results?search_query=python%20classes"),
+    ),
+  );
+  const q = await assistant();
+  await q.fill("I need my files");
+  await p.getByText("Plan with local AI", { exact: true }).click();
+  const suggestion = p.getByText("Run · Open Files", { exact: true });
+  await suggestion.waitFor({ timeout: 65000 });
+  assert.equal(await p.locator("#Files").count(), 0);
+  await suggestion.click();
+  await p.waitForSelector("#Files");
+  console.log("Local AI proposed Files and opened it after review");
+  await p
+    .getByText("Linux online", { exact: true })
+    .waitFor({ timeout: 95000 });
+  await run("Check RAM");
+  await p
+    .locator(".action-result")
+    .filter({ hasText: "MiB available" })
+    .waitFor();
+  await run("switch to tab 1");
+  await first.evaluate(() => {
+    const a = document.createElement("a");
+    a.href = "https://docs.python.org/3/";
+    a.textContent = "Open Python docs";
+    a.target = "_blank";
+    a.id = "test-nav";
+    a.style =
+      "position:fixed;top:40px;left:12px;z-index:2147483647;background:white";
+    document.body.append(a);
+  });
+  await first.locator("#test-nav").click({ timeout: 5000 });
+  await until(() =>
+    pages().find((page) => page.url().includes("docs.python.org/3")),
+  );
+  assert.equal(await root.getByTitle("Close tab").count(), 4);
+  assert.equal(shell.contexts()[0].pages().length, 1);
+  await run("Focus 5 min");
+  await root.waitFor({ state: "detached" });
+  await until(() => pages().every((page) => !page.url().startsWith("https:")));
+  console.log("Linux RAM, in-app popup handling and focus teardown passed");
+  assert.deepEqual(errors, []);
+} catch (e) {
+  if (p) {
+    console.log(
+      await p.title(),
+      await p
+        .locator("body")
+        .innerText()
+        .then((t) => t.slice(-500))
+        .catch(() => ""),
+    );
+    await p.screenshot({ path: "cache/native-error.png" }).catch(() => {});
+  }
+  throw e;
+} finally {
+  if (child.exitCode === null) child.kill();
+  await exited;
 }
