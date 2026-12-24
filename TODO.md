@@ -21,6 +21,14 @@
 - [x] Build a new browser start page, Windows full screen, Nora artwork, a graphical file manager, editor, writing tools and seven-day activity review.
 - [x] Add 12 data science labs, a 100-day web practice plan, Documents, Flashcards and DataLab.
 
+- [x] Publish a standalone download and developer page with an in-memory settings demo and validated Neon release metadata.
+- [x] Run two or three X11 sessions with selectable resolutions, fit controls and mouse dragging.
+- [x] Import a signed Alpine package through the GUI and install or export a list of repository packages.
+- [x] Install Nora from the desktop, cancel downloads, stream replies, ask follow-ups, clear chat and control Linux sessions.
+- [x] Save individual study pages in the Windows browser, mark them read and remove them.
+- [x] Add a responsive focus timer with task completion, quick study actions and reduced effects on smaller configurations.
+- [x] Remove retired OS tooling on an isolated Typo beta branch. [PR #1](https://github.com/priyanshubishtme/typo/pull/1) is separate from the game release.
+
 ## Scope and release gates
 
 - Windows shortcuts require an x64 checkout with local dependencies. There is no signed standalone installer or macOS or Linux desktop package. Some sign-ins, redirects, protected media and external protocols remain provider-dependent.
@@ -31,7 +39,7 @@
 
 - A server with power, an active login and a running process is required for continuous local work. A personal laptop cannot compute during sleep or shutdown.
 - Desktop restrictions apply inside Orbit. External tracking, OS-wide blocking and automatic Gmail or WhatsApp delivery have no implementation. Drafts require manual sending.
-- X11 offers a single active app, basic input and a fixed framebuffer. Additional Alpine packages may require unsupported services or hardware. Internet access is needed to reinstall selections.
+- X11 supports lightweight applications with software rendering. File imports are limited to signed Alpine packages up to 4 MiB and last for the current boot. Additional Alpine packages may require unsupported services or hardware. Internet access is needed to reinstall selections.
 - Interrupted transfers can resume within the running VM. New VMs start at the last committed browser snapshot. Disk checks cover headers and allocation, without filesystem repair.
 - The original path and imported MIT library have separate progress. The Redis and RPC labs cover teaching subsets. Full Redis compatibility, HTTP/2 and protobuf are outside these lessons. The twelve imported projects have local first-stage checks. Later stages use manual review. Private account materials and hosted graders are absent.
 - Before distributing VM images, collect corresponding source and remaining firmware notices. See [NOTICES.md](NOTICES.md). The source release contains no generated VM images or model weights.

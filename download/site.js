@@ -174,3 +174,19 @@ function route(){
 window.addEventListener("hashchange",route);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dialog.open&&active)open(null)});
 route();
+
+const setups = {
+  4:["512 MiB","Below the recommended 8 GB. Try the web preview first. For local shell and Python, use Server at 512 MiB, reduce effects and leave the model off. Graphical Linux apps need at least 1024 MiB."],
+  8:[$("#suggested").textContent,$("#recommend").textContent],
+  16:["2048 MiB","Choose Server in Settings → System for up to three Linux windows. Try 4096 MiB for larger projects if your PC has enough free memory. Nora and browser tabs use separate host memory."],
+};
+const memoryButtons = document.querySelectorAll("[data-gb]");
+for (const b of memoryButtons) {
+  b.setAttribute("aria-pressed",String(b.dataset.gb==="8"));
+  b.onclick=()=>{
+    for (const item of memoryButtons) item.setAttribute("aria-pressed",String(item===b));
+    const [ram,details]=setups[b.dataset.gb];
+    $("#suggested").textContent=ram;
+    $("#recommend").textContent=details;
+  };
+}

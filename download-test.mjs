@@ -126,6 +126,11 @@ try {
           await p.waitForSelector("#" + id + "[open]");
         await pause(2200);
       }
+      for (const [gb, ram] of [[4,512],[16,2048],[8,1024]]){
+        await p.click('[data-gb="'+gb+'"]');
+        assert.equal(await p.innerText("#suggested"),ram+" MiB");
+        await pause(1600);
+      }
       assert.deepEqual(await p.evaluate(() => ({ ...localStorage })), {
         vira: "existing",
       });

@@ -1,5 +1,7 @@
 # Orbit
 
+[Download and setup](https://priyanshubishtme.github.io/orbit/) · [Interactive web preview](https://priyanshubishtme.github.io/orbit/#preview) · [Windows source ZIP](https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip) · [Developer guide](https://priyanshubishtme.github.io/orbit/#developers)
+
 A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 data science labs, 10 web projects, 12 public CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 
 | Runtime | Guest RAM | Storage | Networking |
@@ -16,7 +18,21 @@ The host needs additional memory for the browser, emulator and operating system.
 1. If you have the shortcut, open **Orbit** from Start. Choose **Tour** in the top bar. Press **Alt+O** to talk to Nora. Click the Linux status for a live resource monitor.
 2. On a new x64 PC, install [Node.js 24+](https://nodejs.org/), [Python 3.11+](https://www.python.org/downloads/windows/) with `python` on PATH and [7-Zip](https://www.7-zip.org/) or QEMU. Windows needs the WebView2 Evergreen Runtime, Windows tar and the .NET Framework 4.x compiler. Edge is used for test automation.
 3. Double-click [Install Orbit.cmd](Install%20Orbit.cmd) in this checkout. Allow time for downloads. If QEMU is missing, setup checks the pinned Windows archive and extracts QEMU locally with 7-Zip. The program runs from this folder. Leave it in place.
-4. For open-ended AI answers, use `npm run model` once or run `& ".\Install Orbit.cmd" --model` in PowerShell. Direct commands work without the roughly 491 MB model. No hosted AI key is needed. Use [Windows startup](RUNBOOK.md#windows-startup) if you want scheduled questions to run when Orbit is closed. This requires an awake, signed-in computer.
+4. For open-ended AI answers, choose **Nora → Local AI · scheduled study → Install local AI**, run `npm run model` once or run `& ".\Install Orbit.cmd" --model` in PowerShell. Direct commands work without the roughly 491 MB model. No hosted AI key is needed. Use [Windows startup](RUNBOOK.md#windows-startup) if you want scheduled questions to run when Orbit is closed. This requires an awake, signed-in computer.
+
+## Choose a setup
+
+- **Try the interface.** The [preview](https://priyanshubishtme.github.io/orbit/#preview) runs in memory. Try Settings, Notes, Focus and the Nora introduction. Refresh to start over. It never boots a guest, downloads a model or accesses your installed workspace.
+- **Install the desktop.** Extract the ZIP and keep the whole folder. Run `Install Orbit.cmd` on 64-bit Windows. A first build needs internet and developer tools. Allow about 5 GB free plus any virtual drive. Start with 8 GB of host RAM, or 16 GB for larger guests and multiple active websites. The ZIP follows main and contains source and setup scripts. It is unsigned.
+- **Use fewer resources.** Choose a 512 MiB server guest for shell and Python. For the graphical store choose 1024 MiB or more. Settings → Sound & keys → Reduce effects and Linux refresh rate disables expensive effects and slows idle graphical refresh. It defaults on with a small guest or modest reported CPU or memory. It does not change guest RAM. The model and WebView2 use additional host memory.
+- **Save a page.** In the Windows Browser choose Read later. Close the tab to free memory, then use Home to open the saved page or mark it read. The entry includes the title and link. Only a YouTube video ID is retained from the query string. A page that requires other parameters may reopen at its base address.
+- **Study.** Set a task in Me. Pick 15, 25 or 50 minutes on the desktop and start Focus. Use Notes or the next lesson from the timer and mark the task done. Focus restrictions apply inside Orbit. Save site work before starting, since Focus closes Browser.
+- **Use another Linux app.** Open Display → Apps, pick a resolution, then start an app. Use **Import packages** for a signed Alpine x86-64 `.apk` up to 4 MiB or a text list of repository package names. See [Linux desktop programs](RUNBOOK.md#linux-desktop-programs).
+- **Update a checkout.** Back up Home, save work, close Orbit and stop the prior local service. Update the same folder, then rerun `Install Orbit.cmd` and launch from Start. These changes include server, guest and client updates.
+
+## Website development
+
+Run `npm ci`, `npm run build:site` and `npm run site:preview`. Open [the download guide](http://127.0.0.1:4181/). The local server also serves `/download/` after a full build. For the public build see [publishing](RUNBOOK.md#publishing-the-download-page). No database connection is needed for normal setup or local study.
 
 ## Windows desktop
 
@@ -132,10 +148,12 @@ Export makes a plaintext JSON backup including notes, activity records, tasks, p
 
 ## Development and testing
 
-The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256, guest/server.sha256 and guest/graphics.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve only dist at the origin root with WebAssembly MIME support. Keep the source and dev server private.
+After a full build, run `npm run verify:site` for the web demo, `npm run verify:focus` for responsive Focus, `npm run verify:model` for the installer, `npm run verify:nora` for CPU inference and scheduling, `npm run verify:gui` for X11 sessions and `npm run verify:imports` for an Alpine import. The native and package tests use the network. Install the Playwright browsers listed in [the publishing guide](RUNBOOK.md#publishing-the-download-page).
 
-- Run `npm run verify:storage` and `npm run verify:labs` for isolated drive and project checks. Run `npm run verify:tools` and `npm run verify:studios` with a running local server and no other VM in use.
-- After building, run `npm run verify:native` for the Windows host and live website tests. It builds an isolated test executable and uses a temporary server. Run `npm run verify:study` to test the guide, portfolio checks and custom apps in a separate guest. Run `npm run verify:desktop` for an isolated preview covering installability, the Store, split view, screen time, recovery, desktop apps, browsers and live web playback. Run `npm run verify:server` separately against an idle local server with the model installed. It exercises the assistant, Linux apps, Nano editing, installations, upgrades, files and course tests. These checks require network access and the browser engines described below. They use temporary browser profiles. Close your own VM before the server suite.
+The first build downloads pinned Alpine packages, kernel and firmware. Checksums are in guest/downloads.sha256, guest/server.sha256 and guest/graphics.sha256. Subsequent builds use cache/. The build generates public/vm and bundles the site into dist. Serve the full dist privately at the origin root with WebAssembly MIME support. Publish only dist/download for the public guide. Keep the source and dev server private.
+
+- Run `npm run verify:storage` and `npm run verify:labs` for isolated drive and project checks. Run `npm run verify:tools` and `npm run verify:studios` for the bundled apps. The verification harness uses isolated local servers. Run the heavier suites sequentially on slower PCs.
+- After building, run `npm run verify:native` for the Windows host and live website tests. It builds an isolated test executable and uses a temporary server. Run `npm run verify:study` to test the guide, portfolio checks and custom apps in a separate guest. Run `npm run verify:desktop` for an isolated preview covering installability, the Store, split view, screen time, recovery, desktop apps, browsers and live web playback. Run `npm run verify:server` separately with both guest images built and the model installed. It exercises the assistant, Linux apps, Nano editing, installations, upgrades, files and course tests. These checks require network access and the browser engines described below. They use temporary browser profiles.
 - Run npm run dev after the first build and open http://localhost:5173/. Run npm test for 90 negative and 90 positive guest checks. It starts its own loopback test server. This takes several minutes.
 - Run npm run preview and then npm run smoke in another terminal for the production desktop test. Run node desktop-test.mjs for study tools and node settings-test.mjs against the preview to check window controls, memory options and file restoration. The suites launch fresh, disposable Edge profiles with Playwright. Set CHANNEL=chrome to use installed Chrome. Keep the default ports free. Run suites one at a time to avoid competing for CPU during boot.
 - Run node server-test.mjs against the local server with the VM free and internet available for the Wikipedia check. It uses a disposable browser profile with the drive disconnected.

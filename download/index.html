@@ -65,17 +65,41 @@
       </dl>
     </aside>
   </section>
+  <section id="sizing" aria-labelledby="sizing-title">
+    <div>
+      <div class="tag">Hardware guide</div>
+      <h2 id="sizing-title">Pick a starting setup</h2>
+      <p>Choose your PC’s total RAM. This estimate stays on this page. It won’t inspect your device or change your settings.</p>
+      <div class="memory-choice" role="group" aria-label="PC memory">
+        <button type="button" data-gb="4">4 GB or less</button>
+        <button type="button" data-gb="8" aria-pressed="true">8 GB</button>
+        <button type="button" data-gb="16">16 GB+</button>
+      </div>
+    </div>
+    <div class="recommendation" role="status" aria-live="polite">
+      <i data-icon="monitor"></i>
+      <span>Suggested guest RAM</span>
+      <strong id="suggested">1024 MiB</strong>
+      <p id="recommend">Choose Server in Settings → System for up to two Linux windows. Start with a few browser tabs and open Nora as needed.</p>
+    </div>
+  </section>
   <section class="guide" id="guide">
     <div class="tag">Getting started</div>
     <h2>Make Orbit yours</h2>
     <details id="first" open>
       <summary><i data-icon="book"></i>Plan your first study session</summary>
-      <p>Open <b>Tour</b> in the top bar. In <b>Me → About me</b>, choose a path and daily target. Select <b>Study now</b> to open a lesson beside Notes. Save your answer in Editor, then run its Linux checks. Start Focus to limit apps inside Orbit.</p>
+      <p>Open <b>Tour</b> in the top bar. In <b>Me → About me</b>, choose a path and daily target. Select <b>Study now</b> to open a lesson beside Notes. Save your answer in Editor, then run its Linux checks. Pick 15, 25 or 50 minutes on the desktop. Starting Focus closes Browser and limits available apps until you end the session. Save your work first.</p>
+    </details>
+    <details id="browser">
+      <summary><i data-icon="monitor"></i>Study in the desktop browser</summary>
+      <p>Launch Browser. Choose Google, YouTube, DuckDuckGo or Wikipedia, or paste an HTTPS address. Use <b>Split with Notes</b> to write while watching a lesson. Use <b>Read later</b> to keep a page on Browser Home, then close the tab to free memory.</p>
+      <p>Use F11 for full screen. Some sign-ins and protected videos depend on the provider. The public web preview only demonstrates the desktop controls.</p>
     </details>
     <details id="linux">
       <summary><i data-icon="terminal"></i>Install and run Linux apps</summary>
       <p>Wait for <b>Linux online</b>. Set <b>Settings → System</b> to Server with at least 1 GiB of guest RAM. Try XCalc from Display offline. In <b>Store → Linux packages</b>, search for <code>xeyes</code>. Allow guest networking and reboot if prompted. Install the package and choose <b>Open in X11</b>.</p>
       <p>In <b>Display → Apps</b>, choose a size before opening another program. Switch between two sessions at 1 GiB or three from 1.5 GiB. Use <b>Actual size</b> for small text. Save work before ending a session or closing Display.</p>
+      <p>Open <b>Import packages</b> in Display or Store to choose a signed Alpine 3.25 x86-64 <code>.apk</code> up to 4 MiB. It lasts until reboot. For repeat installs, upload a <code>.txt</code> list of up to 24 Alpine package names. Review the names before installing. Android and Windows packages are unsupported.</p>
       <p>Networking also allows guest programs to reach your local network. Install trusted packages only. Some programs require unsupported hardware or system services. Selected packages download again on networked boots.</p>
     </details>
     <details id="nora">
@@ -83,7 +107,7 @@
       <p>Press <kbd>Alt</kbd> + <kbd>O</kbd>. Try “Open YouTube”, “Check RAM” or “Add task Review Python”. Direct commands work without a model.</p>
       <p>For answers on your CPU, open <b>Local AI · scheduled study</b> and choose <b>Install local AI</b>. Orbit downloads and verifies the 491 MB model. No hosted AI key is needed. The PowerShell alternative in your Orbit folder is</p>
       <pre><code>npm run model</code></pre>
-      <p>Try “Find Linux package xeyes” or “Open XTerm”. Check proposed actions before running them. Follow-up questions can use the last two local answers. Use <b>Clear chat</b> or close Nora to forget them.</p>
+      <p>Try <b>Explain day</b> or <b>Quiz me</b> and press Enter. You can stop a reply while it’s being written. For direct commands, try “Find Linux package xeyes” or “Open XTerm”. Check proposed actions before running them. Follow-up questions can use the last two local answers. Use <b>Clear chat</b> or close Nora to forget them.</p>
       <p>Scheduled questions require a running server on an awake PC. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md#windows-startup">sign-in setup</a> for background operation.</p>
     </details>
     <details id="backup">
