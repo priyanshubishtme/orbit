@@ -91,6 +91,25 @@ const wss = new WebSocketServer({
   maxPayload: 32 * 1024 * 1024,
 });
 let busy = false;
+// Windows may terminate only the PowerShell wrapper when its sign-in task
+// is stopped. Keep the listener's lifetime tied to that wrapper.
+if (process.platform === "win32" && process.argv.includes("--sign-in")) {
+  const parent = process.ppid;
+  if (parent > 0) {
+    const watch = setInterval(() => {
+      try {
+        process.kill(parent, 0);
+      } catch (error) {
+        if (error.code !== "ESRCH") return;
+        clearInterval(watch);
+        for (const socket of wss.clients) socket.terminate();
+        app.close();
+        setTimeout(() => process.exit(0), 2000).unref();
+      }
+    }, 1000);
+    watch.unref();
+  }
+}
 app.on("upgrade", (req, socket, head) => {
   if (
     busy ||
