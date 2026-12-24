@@ -95,7 +95,10 @@ export function monitor(p, { el, btn, live, launch, windows, state, persist }) {
         row,
         (live.drive === size ? "Browse " : "Attach ") + size / 1024 + " GiB",
         async () => {
+          if (!online) throw Error("Wait until Linux is online.");
           if (live.drive === size) return launch("Files")?.drive?.();
+          if (windows.get("Editor")?.panel.dirty)
+            throw Error("Save your editor changes before switching disks.");
           if (
             !confirm(
               "Save home and reboot with a separate " +

@@ -54,6 +54,7 @@ try {
   // allowed before any control traffic. Simulate an empty reset, a kernel
   // console reset, then a loss after the control channel is active.
   await page.addInitScript(() => {
+    const stopped = location.hash === "#stopped";
     window.attempts = 0;
     const Original = window.WebSocket;
     window.WebSocket = class {
@@ -68,7 +69,10 @@ try {
           this.onmessage({
             data: new Uint8Array([window.attempts - 2, 65]).buffer,
           });
-        this.onclose({ code: window.attempts === 2 ? 4011 : 1006, reason: "" });
+        this.onclose({
+          code: stopped ? 4011 : window.attempts === 2 ? 4011 : 1006,
+          reason: "",
+        });
       }
     };
   });
@@ -90,6 +94,10 @@ try {
   await page.goto(url + "?app=Terminal");
   await retry.waitFor();
   assert.equal(await page.evaluate(() => window.attempts), 1);
+  // A confirmed serial interruption before any control traffic is safe to retry.
+  await page.goto(url + "?app=Terminal&test=early#stopped");
+  await retry.waitFor();
+  assert.equal(await page.evaluate(() => window.attempts), 3);
   assert.deepEqual(errors, []);
   console.log(
     "Standalone manifest, four app shortcuts, interrupted server, recovery and retry passed",

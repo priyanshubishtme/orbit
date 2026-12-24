@@ -211,6 +211,37 @@ try {
   await run("Go forward");
   await until(async () => (await address.inputValue()).includes("/wiki/Linux"));
   console.log("Native history, page search and side-by-side assistant passed");
+  await run("maximize Browser");
+  await root.getByTitle("New tab").click();
+  const field = root.getByLabel("Search the web", { exact: true });
+  await field.fill("public Python tutorial");
+  await field.press("Enter");
+  const google = await until(() =>
+    pages().find(
+      (tab) =>
+        tab.url().includes("google.com/search?") &&
+        new URL(tab.url()).searchParams.get("q") === "public Python tutorial",
+    ),
+  );
+  await google.locator("body").waitFor();
+  console.log("Google search reached native tab", await google.title());
+  await root.getByTitle("New tab").click();
+  await root.getByRole("button", { name: "Master.dev", exact: true }).click();
+  const master = await until(() =>
+    pages().find((tab) => tab.url().includes("master.dev/")),
+  );
+  await master.locator("body").waitFor();
+  await root.getByRole("button", { name: "Full screen", exact: true }).click();
+  await p.waitForSelector("#Browser.immersive");
+  await root.getByText("Exit full screen", { exact: true }).click();
+  console.log("Master.dev full screen", await master.title());
+  await root.getByTitle("New tab").click();
+  await root.getByRole("button", { name: "DataCamp", exact: true }).click();
+  const dataCamp = await until(() =>
+    pages().find((tab) => tab.url().includes("datacamp.com/")),
+  );
+  await dataCamp.locator("body").waitFor();
+  console.log("DataCamp navigation", await dataCamp.title());
   await app("Launcher");
   await p.fill("aside input", "youtube");
   await p.press("aside input", "Enter");

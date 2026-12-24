@@ -26,4 +26,3 @@ tmp = dest.with_suffix(".tmp")
 tmp.write_text(json.dumps(rows, separators=(",",":")), encoding="utf8")
 tmp.replace(dest)
 print("Indexed",len(rows),"Alpine packages")
-

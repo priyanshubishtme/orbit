@@ -185,12 +185,15 @@ export async function boot(ram, status, options = {}) {
         for (let i = 1; i < data.length; i++) handlers[data[0]](data[i]);
       };
       socket.onclose = (e) => {
-        const earlyBoot = !sent && !controlStarted && !options.drive;
-        if (
-          attempt < 4 &&
-          ((!opened && e.code === 1006) ||
-            (earlyBoot && [1005, 1006, 4005, 4011].includes(e.code)))
-        ) {
+        // For a networked launch, retry only an explicit server report that
+        // the serial port closed. A lost socket is ambiguous.
+        const stopped = e.code === 4011;
+        const earlyBoot =
+          !sent &&
+          !controlStarted &&
+          !options.drive &&
+          (stopped || (!options.network && [1005, 1006].includes(e.code)));
+        if (attempt < 4 && ((!opened && e.code === 1006) || earlyBoot)) {
           status("Connecting to Linux…");
           setTimeout(() => connect(attempt + 1), 300 * (attempt + 1));
           return;
