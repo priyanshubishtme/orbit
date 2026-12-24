@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try the Orbit desktop, download the Windows source kit and set up your Linux study workspace with Nora.">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="icon" href="./assets/orbit-CN1o6FEj.svg">
+  <title>Orbit for Windows · Download and developer guide</title>
+  <script type="module" crossorigin src="./assets/index-T3KNeh-3.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DoCEcBE7.css">
+</head>
+<body>
+<a class="skip" href="#install">Skip to installation</a>
+<header id="top">
+  <a class="brand" href="#top"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2044%2044'%3e%3crect%20width='44'%20height='44'%20rx='13'%20fill='%23192140'/%3e%3ccircle%20cx='22'%20cy='22'%20r='12'%20fill='none'%20stroke='%23fff4dd'%20stroke-width='3'/%3e%3cellipse%20cx='22'%20cy='22'%20rx='20'%20ry='6.5'%20transform='rotate(-33%2022%2022)'%20stroke='%23ffbb87'%20fill='none'%20stroke-width='1.7'/%3e%3ccircle%20cx='35'%20cy='10'%20r='3.4'%20fill='%23ffd490'/%3e%3c/svg%3e" alt="" width="39" height="39">Orbit</a>
+  <nav aria-label="Download page">
+    <a href="#install">Installation</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#developers">Developers</a>
+  </nav>
+  <a class="github" href="https://github.com/priyanshubishtme/orbit">GitHub <i data-icon="external"></i></a>
+</header>
+<main>
+  <section class="hero">
+    <div class="intro">
+      <div class="platform"><span aria-hidden="true"></span> Orbit for Windows <b>·</b> x64</div>
+      <h1>A desktop<br>for <em>learning.</em></h1>
+      <p>Write code, run Linux apps and study alongside Nora, your local AI companion. Keep your lessons, notes and goals in one place.</p>
+      <div class="buttons">
+        <a class="cta" href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip" data-download><i data-icon="download"></i>Download Orbit</a>
+        <a class="try" href="#preview"><i data-icon="play"></i>Web preview</a>
+      </div>
+      <div class="fine">Source ZIP with Windows setup script <span>·</span> <a href="#requirements">Check your PC</a></div>
+    </div>
+    <div class="showcase">
+      <div class="orbit-line"></div><div class="orbit-line other"></div>
+      <div id="embed"></div>
+      <div class="under"><span><i class="live"></i> Interactive preview</span><button id="customize"><i data-icon="sliders"></i> Try settings</button></div>
+    </div>
+  </section>
+  <div class="quick">
+    <a href="#first"><i data-icon="book"></i><div><strong>Start a lesson</strong><small>90 days of guided practice</small></div><i data-icon="arrow"></i></a>
+    <a href="#linux"><i data-icon="terminal"></i><div><strong>Explore Linux</strong><small>Terminal and graphical apps</small></div><i data-icon="arrow"></i></a>
+    <a href="#nora"><img src="./assets/nora-Bnup1smV.png" alt="" width="47" height="51"><div><strong>Meet Nora</strong><small>Set up local AI</small></div><i data-icon="arrow"></i></a>
+  </div>
+  <section class="setup" id="install">
+    <div>
+      <div class="tag">Installation</div>
+      <h2>From download to desktop</h2>
+      <ol>
+        <li><h3>Check the requirements</h3><p>Install the tools listed in <a href="#requirements">Device requirements</a>. Close Orbit before updating an existing installation.</p></li>
+        <li><h3>Extract the entire ZIP</h3><p>Choose <b>Extract All</b> in File Explorer. Keep the resulting <code>orbit-main</code> folder in a permanent location you can write to. Your shortcuts depend on it.</p></li>
+        <li><h3>Run <code>Install Orbit.cmd</code></h3><p>Double-click the script inside the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
+      </ol>
+      <a class="cta" data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip"><i data-icon="download"></i>Download source ZIP</a>
+    </div>
+    <aside id="requirements">
+      <i data-icon="monitor"></i>
+      <h2>Device requirements</h2>
+      <dl>
+        <dt>Operating system</dt><dd>64-bit Windows on an Intel or AMD PC. Use Windows 11 with <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a>, Windows tar and the .NET Framework 4.x compiler.</dd>
+        <dt>Memory</dt><dd>8 GB host RAM recommended, 16 GB for more tabs or a 4 GiB guest. Linux starts at 1 GiB by default. Choose 512 MiB for shell and Python only.</dd>
+        <dt>Disk &amp; network</dt><dd>Allow 5 GB free for setup, plus any optional virtual drive. First setup needs internet. Nora’s optional model downloads about 491 MB.</dd>
+        <dt>Developer tools</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
+      </dl>
+    </aside>
+  </section>
+  <section class="guide" id="guide">
+    <div class="tag">Getting started</div>
+    <h2>Make Orbit yours</h2>
+    <details id="first" open>
+      <summary><i data-icon="book"></i>Plan your first study session</summary>
+      <p>Open <b>Tour</b> in the top bar. In <b>Me → About me</b>, choose a path and daily target. Select <b>Study now</b> to open a lesson beside Notes. Save your answer in Editor, then run its Linux checks. Start Focus to limit apps inside Orbit.</p>
+    </details>
+    <details id="linux">
+      <summary><i data-icon="terminal"></i>Install and run Linux apps</summary>
+      <p>Wait for <b>Linux online</b>. Set <b>Settings → System</b> to Server with at least 1 GiB of guest RAM. Try XCalc from Display offline. In <b>Store → Linux packages</b>, search for <code>xeyes</code>. Allow guest networking and reboot if prompted. Install the package and choose <b>Open in X11</b>.</p>
+      <p>In <b>Display → Apps</b>, choose a size before opening another program. Switch between two sessions at 1 GiB or three from 1.5 GiB. Use <b>Actual size</b> for small text. Save work before ending a session or closing Display.</p>
+      <p>Networking also allows guest programs to reach your local network. Install trusted packages only. Some programs require unsupported hardware or system services. Selected packages download again on networked boots.</p>
+    </details>
+    <details id="nora">
+      <summary><i data-icon="sparkles"></i>Set up Nora on your computer</summary>
+      <p>Press <kbd>Alt</kbd> + <kbd>O</kbd>. Try “Open YouTube”, “Check RAM” or “Add task Review Python”. Direct commands work without a model.</p>
+      <p>For answers on your CPU, open <b>Local AI · scheduled study</b> and choose <b>Install local AI</b>. Orbit downloads and verifies the 491 MB model. No hosted AI key is needed. The PowerShell alternative in your Orbit folder is</p>
+      <pre><code>npm run model</code></pre>
+      <p>Try “Find Linux package xeyes” or “Open XTerm”. Check proposed actions before running them. Follow-up questions can use the last two local answers. Use <b>Clear chat</b> or close Nora to forget them.</p>
+      <p>Scheduled questions require a running server on an awake PC. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md#windows-startup">sign-in setup</a> for background operation.</p>
+    </details>
+    <details id="backup">
+      <summary><i data-icon="disk"></i>Protect your work</summary>
+      <p>Use <b>Settings → Save now → Export</b> for a private backup of your profile, notes and synced Home. Keep this file private. Restore replaces the current workspace. A separate virtual drive needs its <a href="https://github.com/priyanshubishtme/orbit/blob/main/RUNBOOK.md">own offline backup</a>.</p>
+    </details>
+  </section>
+  <section id="developers">
+    <div>
+      <div class="tag">Developers</div>
+      <h2>Build from source</h2>
+      <p>Run these commands in PowerShell on an x64 Windows PC with the prerequisites above. The setup script checks the dependencies and builds both guests.</p>
+      <a href="https://github.com/priyanshubishtme/orbit#readme">Read the developer guide <i data-icon="external"></i></a>
+    </div>
+    <pre><code>git clone https://github.com/priyanshubishtme/orbit.git
+cd orbit
+&amp; ".\Install Orbit.cmd"
+npm run desktop</code></pre>
+    <div>
+      <h3>Work on the website</h3>
+      <p>With Node.js 24+ and npm, run these commands in the repository. Visit <code>http://127.0.0.1:4181/</code> for the site or append <code>#preview</code> to open the demo directly. Only <code>dist/download</code> is intended for public hosting.</p>
+    </div>
+    <pre><code>npm ci
+npm run build:site
+npm run site:preview</code></pre>
+  </section>
+</main>
+<footer><a class="brand" href="#top"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2044%2044'%3e%3crect%20width='44'%20height='44'%20rx='13'%20fill='%23192140'/%3e%3ccircle%20cx='22'%20cy='22'%20r='12'%20fill='none'%20stroke='%23fff4dd'%20stroke-width='3'/%3e%3cellipse%20cx='22'%20cy='22'%20rx='20'%20ry='6.5'%20transform='rotate(-33%2022%2022)'%20stroke='%23ffbb87'%20fill='none'%20stroke-width='1.7'/%3e%3ccircle%20cx='35'%20cy='10'%20r='3.4'%20fill='%23ffd490'/%3e%3c/svg%3e" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Orbit web preview" id="preview">
+  <div class="demo-header"><strong>Orbit <span> / Web preview</span></strong><button id="reset">Reset</button><button id="exit">Close preview <i data-icon="close"></i></button></div>
+  <div id="expanded"></div>
+  <p>Try the desktop, Settings, Notes and Focus. Changes disappear on refresh. Linux, full browsing and local AI require the desktop app.</p>
+</dialog>
+</body></html>
