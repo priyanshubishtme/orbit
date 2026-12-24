@@ -348,8 +348,18 @@ export function nativeBrowser(
   });
   Object.assign(p, {
     receive,
+    tabList: () =>
+      list
+        .map(
+          (tab, i) =>
+            (tab === active ? "• " : "") +
+            (i + 1) +
+            ". " +
+            (tab.title || (tab.url ? new URL(tab.url).hostname : "Start")),
+        )
+        .join("\n"),
     control,
-    openTab: newTab,
+    openTab: (url) => (active.url ? newTab(url) : navigate(url)),
     navigate,
     site,
     refreshFavorites: refresh,

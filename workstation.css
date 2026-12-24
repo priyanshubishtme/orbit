@@ -232,3 +232,6 @@ main{top:42px}
 .site-time{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.9rem}
 .site-time strong{overflow-wrap:anywhere}
 .site-time progress{grid-column:1/-1;width:100%;margin:0 0 10px;height:10px}
+.assistant-plan{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;padding:10px}
+.assistant-plan small{flex:1;min-width:170px;letter-spacing:0}
+.assistant-plan .row:empty{display:none}

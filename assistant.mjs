@@ -1,3 +1,4 @@
+import { choices, commonAction } from "./control-actions.js";
 import { lessons } from "./courses.js";
 import {
   existsSync,
@@ -58,8 +59,9 @@ function source(prompt) {
     .sort((a, b) => b.score - a.score);
   return rank[0].score >= 2 ? rank[0].l : null;
 }
-async function generate(prompt) {
-  const lesson = source(prompt);
+async function generate(prompt, plan = false) {
+  if (plan && commonAction(prompt)) return commonAction(prompt);
+  const lesson = plan ? null : source(prompt);
   const reference = lesson
     ? "Day " + lesson.day + " · " + lesson.title + "\n" + lesson.explanation
     : "";
@@ -73,6 +75,29 @@ async function generate(prompt) {
     await model
   ).createContext({ contextSize: 2048, threads: 4 });
   try {
+    if (plan) {
+      const session = new LlamaChatSession({
+        contextSequence: context.getSequence(),
+        systemPrompt:
+          "You control a student desktop. Identify which ONE supported action best fits the user request. Reply only with an exact action from this list. Choose No action if unrelated. Actions: " +
+          choices.join(", "),
+      });
+      const grammar = await (
+        await model
+      ).llama.createGrammar({
+        grammar:
+          "root ::= " + choices.map((c) => JSON.stringify(c)).join(" | "),
+      });
+      const choice = (
+        await session.prompt(prompt, {
+          grammar,
+          maxTokens: 24,
+          temperature: 0,
+          signal: AbortSignal.timeout(60000),
+        })
+      ).trim();
+      return choices.includes(choice) ? choice : "No action";
+    }
     const session = new LlamaChatSession({
       contextSequence: context.getSequence(),
       systemPrompt:
@@ -108,10 +133,10 @@ export function assistant(dir = "cache/personal", infer = generate) {
   let pending = 0,
     queue = Promise.resolve(),
     running = false;
-  const ask = (prompt) => {
+  const ask = (prompt, plan = false) => {
     if (pending >= 4) throw Error("Assistant busy. Try again shortly.");
     pending++;
-    const task = queue.then(() => infer(prompt)).finally(() => pending--);
+    const task = queue.then(() => infer(prompt, plan)).finally(() => pending--);
     queue = task.catch(() => {});
     return task;
   };
@@ -148,6 +173,7 @@ export function assistant(dir = "cache/personal", infer = generate) {
     }
   }
   async function handle({ action, prompt, at, daily, id }) {
+    if (action === "plan") return { choice: await ask(text(prompt), true) };
     if (action === "ask") return { answer: await ask(text(prompt)) };
     if (action === "schedule") {
       if (jobs.length >= 24) throw Error("Remove an existing schedule first");

@@ -1,3 +1,4 @@
+import { proposalUI } from "./control-actions.js";
 import { nativeBrowser } from "./native-browser.js";
 import { command } from "./commands.js";
 import { browser } from "./browser.js";
@@ -18,6 +19,8 @@ export function study(
     notice,
     windows,
     studySplit,
+    hide,
+    snap,
     focus,
     hostServer,
     apps,
@@ -193,6 +196,17 @@ export function study(
       "My tasks",
       "Add task ",
       "Open browser",
+      ...(window.orbitDesktop
+        ? [
+            "Open YouTube",
+            "Search YouTube for ",
+            "List tabs",
+            "Pause video",
+            "Next tab",
+            "Split Browser with Notes",
+            "List apps",
+          ]
+        : []),
       "Play Linux",
       "Check RAM",
       "Day ",
@@ -204,8 +218,22 @@ export function study(
         q.dispatchEvent(new Event("input"));
         q.focus();
       });
-    const parse = () =>
-      command(q.value, { me, go, apps, launch, note, play, live });
+    const parse = (value = q.value) =>
+      command(value, {
+        me,
+        go,
+        apps,
+        launch,
+        note,
+        play,
+        live,
+        windows,
+        hide,
+        snap,
+        studySplit,
+      });
+    if (window.orbitDesktop)
+      proposalUI({ p, el, btn, input: q, parse, answer });
     q.oninput = () => {
       action.hidden = !parse();
       form.classList.toggle("command", !action.hidden);

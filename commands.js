@@ -1,3 +1,4 @@
+import { controlAction } from "./control-actions.js";
 import { videos } from "./player.js";
 import { youtubeId } from "./youtube.js";
 import { online, request } from "./machine.js";
@@ -25,11 +26,14 @@ export async function memoryReport(live) {
   );
 }
 
-export function command(value, { me, go, apps, launch, note, play, live }) {
+export function command(value, tools) {
+  const { me, go, apps, launch, note, play, live } = tools;
   const text = value
     .trim()
     .replace(/^(?:please |can you |could you )/i, "")
     .trim();
+  const action = controlAction(text, tools);
+  if (action) return action;
   const match = (re) => text.match(re)?.[1]?.trim();
   if (
     /^(?:my (?:brief|screen time)|daily (?:plan|brief)|plan my day|screen time|where (?:did|does) my time go\??)$/i.test(
@@ -112,7 +116,16 @@ export function command(value, { me, go, apps, launch, note, play, live }) {
       const clip = videos.find(([title]) =>
         title.toLowerCase().includes(query.toLowerCase()),
       );
-      if (clip || youtubeId(query)) return play(clip?.[1] || query);
+      if (clip || youtubeId(query)) {
+        const link = clip?.[1] || query;
+        if (window.orbitDesktop)
+          return me.open(
+            link.startsWith("https://")
+              ? link
+              : "https://www.youtube.com/watch?v=" + link,
+          );
+        return play(link);
+      }
       if (/[:@/?#]/.test(query))
         throw Error("Use a YouTube link or a video title.");
       me.open(

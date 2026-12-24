@@ -210,6 +210,7 @@ const tools = {
   persist,
   windows,
   hide,
+  snap,
   studySplit,
   notice,
   hostServer,
