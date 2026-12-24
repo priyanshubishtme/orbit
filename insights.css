@@ -1,0 +1,27 @@
+#Me:not(.full):not([data-snap]){width:min(92%,800px);left:12%;top:4%;height:92%}
+#Me .pulse{padding:24px;display:flex;gap:18px;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at top right,#345981,transparent 70%),#17223a;color:white;border-radius:24px;overflow-wrap:anywhere}
+.pulse small,.pulse .pulse-detail{color:#96ebd3;font-size:.8rem;font-weight:600;letter-spacing:.04em}
+#Me .pulse h1{margin:5px 0;color:#fff6d9;font-size:2rem}
+#Me .pulse p{margin:0 0 10px;color:#f4f6ff}
+#Me .pulse .row{margin:15px 0 0}
+.pulse button{padding:8px 13px;border-radius:20px}
+.pulse button:first-child{background:#a5f6e2;color:#14223a}
+.goal-ring{display:grid;place-items:center;width:132px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#92f6d4 var(--progress),#ffffff22 0);flex:none}
+.goal-ring>div{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#192945;border-radius:50%;width:85%;height:85%}
+.goal-ring strong{font-size:1.25rem}
+#Me .insight-nav{position:sticky;top:-20px;z-index:1;background:var(--bg);display:flex;overflow:auto;padding:12px 0;gap:4px;border-bottom:1px solid var(--line)}
+#Me .insight-nav button{white-space:nowrap;gap:4px;font-size:.82rem;padding:9px;background:transparent}
+#Me .insight-nav button:hover{background:var(--high)}
+#Me .metrics{margin:12px 0}
+#Me .metrics>div:nth-child(2){background:#caf1e1;color:#18453b}
+#Me .metrics>div:nth-child(2) small{color:inherit}
+.focus-start{margin-top:24px;padding:12px;border-radius:15px;background:var(--shade)}
+#Me .week{overflow-x:auto;padding:6px 0}
+.week button{flex:1;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:end;font-size:.78rem;background:transparent;padding:8px;gap:6px}
+.week button[aria-pressed=true]{background:var(--high)}
+.week button>div{width:70%;border-radius:8px;background:#9ca9c5;min-width:22px;overflow:hidden;display:flex;align-items:end}
+.week button>div>div{background:#19b294;width:100%}
+.week-detail{padding:16px;border-radius:16px;background:var(--shade);line-height:1.8;font-size:.9rem;overflow-wrap:anywhere}
+.site-limit{grid-column:1/-1;font-size:.85rem}
+.site-limit input{margin-left:12px}
+@container(max-width:480px){#Me .goal-ring{width:96px}#Me .goal-ring strong{font-size:1rem}#Me .goal-ring small{font-size:.68rem}#Me .pulse{padding:14px;gap:6px}#Me .pulse h1{font-size:1.55rem}#Me .metrics>div{padding:10px;flex-basis:42%}}

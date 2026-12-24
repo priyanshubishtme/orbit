@@ -222,6 +222,7 @@ export function roadmap(p, tools) {
     project,
   } = tools;
   const { goal, tracking } = state.personal;
+  p.editPlan = () => planner(p, tools);
   p.openPlan = () => {
     if (!goal) return planner(p, tools);
     panel.open = true;

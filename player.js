@@ -183,6 +183,8 @@ export function player(
   }
   function playYoutube(value) {
     if (me.focused()) return notice("YouTube pauses during focus.");
+    if (me.siteBlocked?.("www.youtube.com"))
+      return notice("YouTube daily limit reached");
     let item;
     try {
       item = watch(value);

@@ -230,7 +230,12 @@ export function browser(
     surface.replaceChildren();
     surface.scrollTop = 0;
     if (url) {
-      me.visit(url);
+      try {
+        me.visit(url);
+      } catch (e) {
+        el(surface, "p", e.message);
+        return;
+      }
       el(
         surface,
         "small",

@@ -24,6 +24,14 @@ try {
   await capture("tour");
   for (let i = 0; i < 5; i++) await click(".tour", "Next");
   await click(".tour", "Finish");
+  await app("Me");
+  await capture("me");
+  await click("#Me","Trends");
+  await page.locator(".week button").first().click();
+  await click("#Me","Today");
+  await click("#Me","About me");
+  await page.getByLabel("What should I call you?").waitFor();
+  await close("Me");
   await app("Store");
   for (const name of ["DataLab", "Flashcards"]) {
     await page

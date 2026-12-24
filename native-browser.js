@@ -418,6 +418,10 @@ export function nativeBrowser(
     if (data.op === "state") {
       const next = new URL(data.url);
       if (next.protocol !== "https:" || next.username || next.password) return;
+      if (me.siteBlocked(next.hostname)) {
+        notice("Daily site limit reached for " + next.hostname);
+        return close(tab);
+      }
       if (tab.lastHost !== next.hostname) {
         me.visit(next.href);
         tab.lastHost = next.hostname;

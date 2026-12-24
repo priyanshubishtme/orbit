@@ -1,3 +1,4 @@
+import { insights } from "./insights.js";
 import { progress, roadmap } from "./path.js";
 import { earlierUnfinished, carryUnfinished } from "./personal-tasks.js";
 import { appIcon } from "./art.js";
@@ -45,6 +46,12 @@ export function personal({
   profile.days ??= {};
   profile.limits ??= {};
   profile.categories ??= {};
+  profile.siteLimits ??= {};
+  const siteBlocked = (host) =>
+    profile.tracking &&
+    Object.hasOwn(profile.siteLimits, host) &&
+    profile.siteLimits[host] > 0 &&
+    (today().siteSeconds?.[host] || 0) >= profile.siteLimits[host] * 60;
 
   const today = () =>
     (profile.days[day()] ??= { usage: {}, sites: {}, focus: 0 });
@@ -132,13 +139,14 @@ export function personal({
     for (const w of windows.values())
       if ((!w.hidden || w.id === "Browser") && !allowed(w.id)) hide(w, true);
   }
-  function session(minutes = 25) {
+  function session(minutes = profile.sprint || 25) {
     if (focused()) {
       if (!confirm("End this focus session early?")) return;
       profile.until = 0;
     } else {
       if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180)
         throw Error("Choose 1–180 minutes");
+      profile.sprint = minutes;
       profile.until = Date.now() + minutes * 60000;
       block();
       windows.get("Player")?.panel.suspend?.();
@@ -178,7 +186,14 @@ export function personal({
     el(focusHeader, "small", focused() ? "Focusing" : "Focus");
     const task = btn(focusHeader, "", () => launch("Me"), ListChecks);
     task.title = "Open daily plan";
-    el(f, "h2", focused() ? countdown() : "25:00", "count");
+    el(
+      f,
+      "h2",
+      focused()
+        ? countdown()
+        : String(profile.sprint || 25).padStart(2, "0") + ":00",
+      "count",
+    );
     const remaining = tasks().filter((t) => !t.done).length;
     const r = el(f, "div", null, "row");
     btn(
@@ -297,8 +312,7 @@ export function personal({
     if (focused()) result.push(countdown() + " left in focus.");
     return result.join("\n");
   }
-  function studyTime() {
-    const d = today();
+  function studyTime(d = today()) {
     let seconds = Object.entries(d.usage)
       .filter(([name]) => category(name) === "Study")
       .reduce((n, [, sec]) => n + sec, 0);
@@ -327,17 +341,19 @@ export function personal({
     p.replaceChildren();
     const d = today(),
       used = total(d);
-    el(
-      p,
-      "small",
-      "ME   /   " +
-        new Date().toLocaleDateString([], {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-        }),
-    );
-    el(p, "h1", state.name + "’s day");
+    const overview = insights(p, {
+      profile,
+      state,
+      el,
+      btn,
+      studyTime,
+      tasks,
+      day,
+      total,
+      time,
+      studyNow,
+      launch,
+    });
     const row = el(p, "div", null, "row metrics");
     const study = studyTime();
     const numbers = [];
@@ -353,6 +369,7 @@ export function personal({
     }
     p.tickStats = () => {
       if (!row.isConnected) return;
+      overview.update();
       const used = total(d),
         study = studyTime();
       [used, study, used - study, d.focus].forEach(
@@ -380,10 +397,10 @@ export function personal({
       persist,
       back: () => me(p),
     });
-    const rec = el(p, "div", null, "row");
+    const rec = el(p, "div", null, "row focus-start");
     const minutes = el(rec, "input");
     minutes.type = "number";
-    minutes.value = 25;
+    minutes.value = profile.sprint || 25;
     minutes.min = 1;
     minutes.max = 180;
     minutes.setAttribute("aria-label", "Focus minutes");
@@ -416,7 +433,7 @@ export function personal({
       };
       el(label, "span", name);
     }
-    el(p, "h2", "Today’s tasks");
+    el(p, "h2", "Today’s tasks", "task-start");
     if (earlierUnfinished(profile.tasks, day()).length)
       btn(p, "Carry unfinished tasks", () => {
         carryUnfinished(profile.tasks, day());
@@ -465,19 +482,7 @@ export function personal({
         refresh();
       });
     });
-    el(p, "h2", "Past seven days");
-    const chart = el(p, "div", null, "week");
-    const values = Array.from({ length: 7 }, (_, i) =>
-      total(profile.days[day(i - 6)]),
-    );
-    values.forEach((v, i) => {
-      const c = el(chart, "div");
-      el(c, "small", time(v));
-      el(c, "div").style.height = 3 + (70 * v) / Math.max(1, ...values) + "px";
-      const date = new Date();
-      date.setDate(date.getDate() + i - 6);
-      el(c, "span", date.toLocaleDateString([], { weekday: "short" }));
-    });
+    overview.trends();
     const ranking = Object.entries(d.usage).sort((a, b) => b[1] - a[1]);
     el(
       p,
@@ -493,7 +498,7 @@ export function personal({
               : "Keep your study streak going with the next lesson.")
         : "Open an app to start your first activity chart.",
     );
-    el(p, "h2", "App time & daily limits");
+    el(p, "h2", "App time & daily limits", "limit-start");
     el(
       p,
       "p",
@@ -531,7 +536,7 @@ export function personal({
         block();
       };
     }
-    el(p, "h2", "Website activity");
+    el(p, "h2", "Website activity", "site-start");
     el(
       p,
       "p",
@@ -540,6 +545,7 @@ export function personal({
     const sites = new Set([
       ...byTime(d.siteSeconds).map(([name]) => name),
       ...Object.keys(d.sites),
+      ...Object.keys(profile.siteLimits),
     ]);
     const seconds = Object.values(d.siteSeconds || {}).reduce(
       (a, b) => a + b,
@@ -573,9 +579,34 @@ export function personal({
           persist();
           draw();
           p.tickStats();
+          p.refreshWeek?.();
           p.tickGoal?.();
         };
       }
+      const limit = el(
+        row,
+        "label",
+        "Minutes per day · 0 unlimited ",
+        "site-limit",
+      );
+      const cap = el(limit, "input");
+      cap.type = "number";
+      cap.min = 0;
+      cap.max = 1440;
+      cap.ariaLabel = host + " daily minutes";
+      cap.value = Object.hasOwn(profile.siteLimits, host)
+        ? profile.siteLimits[host]
+        : 0;
+      cap.onchange = () => {
+        const value = Math.max(0, Math.min(1440, Math.round(+cap.value)));
+        if (value) profile.siteLimits[host] = value;
+        else delete profile.siteLimits[host];
+        cap.value = value;
+        persist();
+        if (siteBlocked(host))
+          for (const w of windows.values())
+            if (w.panel.site?.() === host) hide(w, true);
+      };
       const meter = el(row, "progress");
       meter.setAttribute("aria-label", host + " share of website time");
       meter.max = seconds || 1;
@@ -600,13 +631,23 @@ export function personal({
       refresh();
     });
     btn(p, "Clear activity history", () => {
-      if (confirm("Clear time and site counts?")) {
+      if (confirm("Clear time, site counts and website limits?")) {
+        profile.siteLimits = {};
         profile.days = {};
         profile.studySites = [];
         persist();
         refresh();
       }
     });
+    el(p, "h2", "About me", "profile-start");
+    if (profile.goal)
+      el(
+        p,
+        "p",
+        [profile.goal.about, profile.goal.aim, profile.goal.path]
+          .filter(Boolean)
+          .join(" · "),
+      );
     const bio = el(p, "textarea");
     bio.placeholder = "Portfolio · write a short bio and project links";
     bio.value = profile.bio || "";
@@ -621,6 +662,13 @@ export function personal({
           [
             state.name +
               "\n" +
+              (profile.goal
+                ? [
+                    profile.goal.about,
+                    profile.goal.aim,
+                    profile.goal.path,
+                  ].join("\n") + "\n"
+                : "") +
               bio.value +
               "\n\nLessons completed\n" +
               state.completed.map((n) => apps.lesson(n)).join("\n"),
@@ -691,6 +739,10 @@ export function personal({
       counters[host] =
         (Object.hasOwn(counters, host) ? counters[host] : 0) + delta;
     }
+    if (host && siteBlocked(host)) {
+      hide(current, true);
+      notice("Daily site limit reached for " + host);
+    }
     if (focused()) d.focus += delta;
     if (!allowed(name)) {
       block();
@@ -703,6 +755,8 @@ export function personal({
     const u = new URL(url);
     if (u.protocol !== "https:" || u.username || u.password)
       throw Error("Enter a secure HTTPS address");
+    if (siteBlocked(u.hostname))
+      throw Error("Daily site limit reached for " + u.hostname);
     if (profile.tracking) {
       const d = today();
       d.sites[u.hostname] =
@@ -725,6 +779,7 @@ export function personal({
     addTask,
     open,
     visit,
+    siteBlocked,
     today,
     session,
     tasks,
