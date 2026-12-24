@@ -140,6 +140,7 @@ export function study(
   function Browser(p) {
     (window.orbitDesktop ? nativeBrowser : browser)(p, {
       focus,
+      snap,
       windows,
       studySplit,
       el,
@@ -202,6 +203,7 @@ export function study(
             "Search YouTube for ",
             "List tabs",
             "Pause video",
+            "Find on page ",
             "Next tab",
             "Split Browser with Notes",
             "List apps",

@@ -107,6 +107,11 @@ try {
   await until(async () =>
     (await address.inputValue()).includes("developer.mozilla.org"),
   );
+  await root.getByText("Ask Orbit", { exact: true }).click();
+  await p.waitForSelector("#Assistant[data-snap=right]");
+  await run("Find on page JavaScript");
+  await p.getByText(/match(es)? on page/).waitFor();
+  await run("Close find");
   await run("bookmark this page");
   await run("split browser with notes");
   await p.waitForSelector("#Browser[data-snap=left]");
@@ -160,6 +165,15 @@ try {
   );
   assert.equal(await root.getByTitle("Close tab").count(), 4);
   assert.equal(shell.contexts()[0].pages().length, 1);
+  await navigate("https://en.wikipedia.org/wiki/Linux");
+  await until(() => pages().find((page) => page.url().includes("/wiki/Linux")));
+  await run("Go back");
+  await until(async () =>
+    (await address.inputValue()).includes("docs.python.org/3"),
+  );
+  await run("Go forward");
+  await until(async () => (await address.inputValue()).includes("/wiki/Linux"));
+  console.log("Native history, page search and side-by-side assistant passed");
   await run("Focus 5 min");
   await root.waitFor({ state: "detached" });
   await until(() => pages().every((page) => !page.url().startsWith("https:")));

@@ -27,8 +27,32 @@ sealed partial class Orbit : Form
     bool closing, waiting;
 
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--install-shortcuts")
+        {
+            dynamic shellLink = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            foreach (var folder in new[] {Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory})
+            {
+                string path = Environment.GetFolderPath(folder);
+                if (!Directory.Exists(path)) continue;
+                string file = Path.Combine(path,"Orbit.lnk");
+                dynamic shortcut = shellLink.CreateShortcut(file);
+                if (File.Exists(file) && !String.Equals(shortcut.TargetPath, Application.ExecutablePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.Error.WriteLine("Skipping existing shortcut " + file);
+                    continue;
+                }
+                shortcut.TargetPath = Application.ExecutablePath;
+                shortcut.WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory;
+                shortcut.IconLocation = Application.ExecutablePath + ",0";
+                shortcut.Description = "Orbit study desktop";
+                shortcut.Save();
+                if (!File.Exists(file)) throw new IOException("Shortcut unavailable: "+file);
+                Console.WriteLine(file);
+            }
+            return;
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 #if TEST
@@ -127,6 +151,13 @@ sealed partial class Orbit : Form
             core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
                 "if(self===top && location.href==='http://127.0.0.1:4180/') Object.defineProperty(window,'orbitDesktop',{value:true});");
+            Activated += (s,e) => Post(new {op="foreground",active=true});
+            Deactivate += (s,e) => Post(new {op="foreground",active=false});
+#if TEST
+            if (Environment.GetEnvironmentVariable("ORBIT_TEST_BROWSER") == "1")
+                await core.AddScriptToExecuteOnDocumentCreatedAsync(
+                    "if(self===top && location.href==='http://127.0.0.1:4180/' && !localStorage.vira) localStorage.vira=JSON.stringify({engine:'Browser',ram:256})");
+#endif
             core.Navigate(Home);
         }
         catch (Exception ex)

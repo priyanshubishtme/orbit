@@ -14,6 +14,7 @@ import {
   VolumeX,
   BookOpen,
   PanelRight,
+  Sparkles,
 } from "lucide";
 import { destination } from "./browser.js";
 
@@ -32,9 +33,18 @@ export function desktopBridge({ launch, notice, windows, save, online, me }) {
     }
   };
   window.chrome.webview.addEventListener("message", ({ data }) => {
+    if (data.op === "foreground") {
+      window.orbitForeground = data.active;
+      if (data.active) window.dispatchEvent(new Event("focus"));
+      return;
+    }
     if (data.op === "error") return notice(data.reason);
     if (data.op === "popup") {
-      if (!me.focused()) launch("Browser")?.openTab(data.url);
+      try {
+        if (!me.focused()) launch("Browser")?.openTab(data.url);
+      } catch (e) {
+        notice(e.message);
+      }
       return;
     }
     windows.get("Browser")?.panel.receive?.(data);
@@ -55,6 +65,7 @@ export function nativeBrowser(
     updatePlayer,
     windows,
     focus,
+    snap,
     studySplit,
   },
 ) {
@@ -111,6 +122,20 @@ export function nativeBrowser(
     () => studySplit("Browser"),
     PanelRight,
     "study-split",
+  );
+  btn(
+    actions,
+    "Ask Orbit",
+    () => {
+      const panel = launch("Assistant");
+      if (!panel) return;
+      if (innerWidth >= 820) {
+        snap(host, "left");
+        snap(windows.get("Assistant"), "right");
+      }
+      panel.querySelector("form input")?.focus();
+    },
+    Sparkles,
   );
   const mute = btn(
     actions,
@@ -257,7 +282,7 @@ export function nativeBrowser(
     }
     if ((op === "back" || op === "forward") && !active[op])
       throw Error("No more pages in this direction.");
-    send(op, { id: active.id });
+    send(op, { id: active.id, text: arg });
   }
   function shortcut(key) {
     if (key === "L") {
@@ -285,6 +310,12 @@ export function nativeBrowser(
     if (data.op === "shortcut") return shortcut(data.key);
     const tab = list.find((t) => t.id === data.id);
     if (!tab) return;
+    if (data.op === "matches" && tab === active) {
+      notice(
+        data.count === 1 ? "1 match on page" : data.count + " matches on page",
+      );
+      return;
+    }
     if (data.op === "focus" && tab === active && !host.hidden) {
       focus(host);
       return;

@@ -95,6 +95,10 @@ const operations = new Map([
   ["unmute tab", "unmute"],
   ["unmute youtube", "unmute"],
   ["scroll up", "up"],
+  ["next match", "findNext"],
+  ["previous match", "findPrevious"],
+  ["stop finding", "findStop"],
+  ["close find", "findStop"],
   ["scroll down", "down"],
 ]);
 const destinations = new Map([
@@ -157,6 +161,12 @@ export function controlAction(
       w.classList.toggle("full", app[1] === "maximize");
     };
   if (!window.orbitDesktop) return null;
+  const phrase =
+    /^(?:find on (?:this )?page |find (.+?) on (?:this )?page$)(.*)$/i.exec(
+      text,
+    );
+  if (phrase)
+    return () => open("Browser").control("find", phrase[1] || phrase[2]);
   const dest = destinations.get(
     lower.replace(/^(?:go to|open|launch|start) (?:the )?/, ""),
   );

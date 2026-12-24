@@ -9,7 +9,7 @@ sealed partial class Orbit
 {
     LayoutInfo layout = new LayoutInfo();
     public class Rect { public int x {get;set;} public int y {get;set;} public int w {get;set;} public int h {get;set;} }
-    public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public Rect[] holes {get;set;} }
+    public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public string text {get;set;} public Rect[] holes {get;set;} }
 
     void Arrange()
     {
@@ -125,6 +125,19 @@ sealed partial class Orbit
                 case "reload": core.Reload(); break;
                 case "stop": core.Stop(); State(msg.id,view); break;
                 case "mute": case "unmute": core.IsMuted = msg.op == "mute"; State(msg.id,view); break;
+                case "find":
+                    if (String.IsNullOrWhiteSpace(msg.text) || msg.text.Length > 256)
+                        throw new Exception("Choose a phrase up to 256 characters.");
+                    var find = sites.CreateFindOptions();
+                    find.FindTerm = msg.text;
+                    find.ShouldHighlightAllMatches = true;
+                    find.SuppressDefaultFindDialog = false;
+                    await core.Find.StartAsync(find);
+                    Post(new {op="matches",id=msg.id,count=core.Find.MatchCount});
+                    break;
+                case "findNext": core.Find.FindNext(); break;
+                case "findPrevious": core.Find.FindPrevious(); break;
+                case "findStop": core.Find.Stop(); break;
                 case "up": case "down":
                     await core.ExecuteScriptAsync(msg.op=="up" ? "scrollBy(0,-innerHeight*.8)" : "scrollBy(0,innerHeight*.8)");
                     break;

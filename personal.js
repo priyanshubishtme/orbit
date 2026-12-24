@@ -548,7 +548,10 @@ export function personal({
       draw();
       refresh();
     }
-    if (!profile.tracking || document.hidden || !document.hasFocus()) return;
+    const foreground = window.orbitDesktop
+      ? window.orbitForeground !== false
+      : document.hasFocus();
+    if (!profile.tracking || document.hidden || !foreground) return;
     const current = [...windows.values()]
       .filter((w) => !w.hidden)
       .sort((a, b) => +b.style.zIndex - +a.style.zIndex)[0];
