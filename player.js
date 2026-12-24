@@ -8,6 +8,7 @@ import {
 } from "lucide";
 import { youtubeId, youtubeStart } from "./youtube.js";
 import "./player.css";
+import { transport } from "./transport.js";
 
 export const videos = [
   ["Linux for beginners", "sWbUDq4S6Y8", "freeCodeCamp"],
@@ -51,7 +52,7 @@ export function player(
   };
   const screen = el(stage, "div", null, "screen");
   const video = el(screen, "video");
-  video.controls = true;
+  video.controls = false;
   video.playsInline = true;
   video.hidden = true;
   const frame = el(screen, "iframe");
@@ -72,6 +73,13 @@ export function player(
   const actions = el(stage, "div", null, "row");
   const hint = el(stage, "p");
   hint.role = "status";
+  const controls = transport(video, screen, tools, side, load, {
+    el,
+    btn,
+    notice,
+    state,
+    persist,
+  });
   const history = (state.media ??= {});
   const files = el(side, "div");
   const library = el(side, "div", null, "saved-videos");
@@ -153,7 +161,8 @@ export function player(
     splash.hidden = false;
     title.textContent = "Choose a lesson or open a local file";
 
-    hint.textContent = "Video links play here when YouTube permits embedding.";
+    hint.textContent =
+      "Open local files and choose Keep offline to save a device copy. YouTube playback needs internet.";
   }
   function stopYoutube() {
     clearTimeout(timer);
@@ -167,6 +176,7 @@ export function player(
       actions.hidden = splash.hidden = true;
       hint.textContent = "";
     } else empty();
+    controls();
   }
   function watch(value) {
     const id = youtubeId(value);
@@ -200,6 +210,7 @@ export function player(
       videos.find(([_, id]) => id === active)?.[0] || "YouTube video";
     frame.hidden = actions.hidden = false;
     video.hidden = tools.hidden = splash.hidden = true;
+    controls();
     hint.textContent = "Loading YouTube…";
     clearTimeout(timer);
     const fallback = () =>
@@ -289,6 +300,7 @@ export function player(
       }
     };
     video.src = url;
+    controls(file, key);
   }
   video.ontimeupdate = () => {
     if (!key || !video.readyState || video.currentSrc !== url) return;

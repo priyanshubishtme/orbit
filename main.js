@@ -1350,7 +1350,7 @@ function settings(panel) {
   el(
     p,
     "p",
-    "Regular home files save every 4 seconds. Virtual drives are separate from backups and reset. Save editor changes before leaving. Backups include settings, app data and progress.",
+    "Regular home files save every 4 seconds. Virtual drives are separate from backups and reset. Save editor changes before leaving. Backups include settings, app data and progress. Export offline media separately in Player.",
   );
   const meter = el(p, "meter");
   meter.max = live.capacity * 1048576;
@@ -1446,7 +1446,10 @@ function settings(panel) {
     }
   };
   btn(row, "Reset", async () => {
-    if (confirm("Erase Orbit files, progress and preferences?")) {
+    if (
+      confirm("Erase Orbit files, offline media, progress and preferences?")
+    ) {
+      await (await import("./offline.js")).offline.clear();
       await replaceHome({});
       localStorage.removeItem("vira");
       window.onbeforeunload = null;

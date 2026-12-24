@@ -11,6 +11,24 @@
 .pick-media input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .video-search{gap:7px;margin:9px 0}
 .video-search input{flex:1;min-width:min(170px,100%)}
+.transport{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px;width:100%;background:#141d31;color:white;z-index:1}
+.transport button,.transport input{min-width:0;color:inherit;background:#293753;padding:7px 9px;font-size:.79rem;border:0}
+.transport input{accent-color:#7ce2cb;padding:0;width:70px}
+.transport input:first-of-type{order:-1;width:100%}
+.transport output{color:#e1f9fa;font:600 .85rem/1.35 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;margin-right:auto}
+.transport button:hover,.transport button[aria-pressed=true]{background:#305953}
+.screen:fullscreen{border-radius:0;grid-template-rows:minmax(0,1fr) auto}
+#Player .screen:fullscreen video{height:100%;max-height:100%;min-height:0}
+.audio-cover{grid-row:1;grid-column:1;width:100%;height:100%;display:grid;align-content:center;gap:16px;justify-items:center;background:radial-gradient(ellipse at 70% 90%,#295b67,#171d39);color:white;z-index:1;overflow:hidden}
+.audio-cover strong{max-width:88%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.audio-cover div{display:flex;align-items:center;gap:4px;height:72px}
+.audio-cover i{background:linear-gradient(#e3fff4,#62cfbb);border-radius:8px;width:4px}
+#Player .screen video{grid-area:1/1;object-fit:contain}
+.offline-shelf .saved-video button{width:auto;padding:4px}
+.offline-shelf .saved-video button:first-child{flex:1;min-width:0}
+.cue-list span{display:flex;gap:2px}
+.cue-list button{padding:5px 7px;font-size:.83rem}
+#Player .screen:has(.audio-cover:not([hidden])) video{height:clamp(140px,26vh,248px);min-height:0}
 .screen{display:grid;place-items:center;position:relative;overflow:hidden;background:#10162b;border-radius:16px}
 #Player .screen :is(video,iframe),#Player .splash{width:100%;border:0;aspect-ratio:16/9;margin:0;display:block;min-height:200px;max-height:53vh}
 #Player .splash{display:grid;place-items:center;background:linear-gradient(#12153145,#16173355),url('/night.png') center/cover}

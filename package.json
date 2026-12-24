@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "test": "node youtube-test.mjs && node youtube-ui-test.mjs && node personal-tasks-test.mjs && node assistant-schedule-test.mjs && node linux-apps-ui-test.mjs && node terminal-boot-test.mjs && node test.mjs",
+    "verify:media": "node studio-media-test.mjs",
     "verify:budget": "node native/verify.mjs --budget",
     "verify:desktop": "node verify-preview.mjs",
     "verify:server": "node native/verify.mjs --server",
