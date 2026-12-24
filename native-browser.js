@@ -1,4 +1,6 @@
 import {
+  Minus,
+  Download,
   ArrowLeft,
   ArrowRight,
   RotateCw,
@@ -33,8 +35,50 @@ const send = (op, data = {}) =>
   window.chrome.webview.postMessage({ op, ...data });
 let serial = 0;
 
-export function desktopBridge({ launch, notice, windows, save, online, me }) {
+export function desktopBridge({
+  launch,
+  notice,
+  windows,
+  save,
+  online,
+  me,
+  btn,
+}) {
   document.body.dataset.desktop = "true";
+  const chromeBar = document.createElement("div");
+  chromeBar.className = "orbit-frame";
+  document.querySelector("header").append(chromeBar);
+  let full = localStorage.orbitWindow !== "normal";
+  const toggle = btn(chromeBar, "", () => screenMode(!full), Maximize);
+  const mini = btn(chromeBar, "", () => send("minimize"), Minus);
+  mini.title = mini.ariaLabel = "Minimize Orbit";
+  const quit = btn(chromeBar, "", () => send("exitOrbit"), X);
+  quit.title = quit.ariaLabel = "Close Orbit";
+  function screenMode(on) {
+    full = on;
+    toggle.title = toggle.ariaLabel = on
+      ? "Windowed desktop · F11"
+      : "Full screen desktop · F11";
+    toggle.replaceChildren(createElement(on ? Minimize : Maximize));
+    localStorage.orbitWindow = on ? "full" : "normal";
+    send("desktopFull", { id: on ? 1 : 0 });
+  }
+  if (window.orbitFrame) {
+    screenMode(full);
+    window.addEventListener("keydown", (e) => {
+      if (
+        document.fullscreenElement ||
+        document.querySelector(".immersive") ||
+        (document.querySelector("#Browser.active:not([hidden])") &&
+          e.key === "F11")
+      )
+        return;
+      if (e.key === "F11" && !e.repeat) {
+        e.preventDefault();
+        screenMode(!full);
+      }
+    });
+  } else chromeBar.remove();
   window.orbitSave = async () => {
     try {
       if (online()) await save();
@@ -182,6 +226,13 @@ export function nativeBrowser(
     },
     BookmarkPlus,
   );
+  if (window.orbitFrame)
+    btn(
+      actions,
+      "Downloads",
+      () => send("downloads", { id: active.url ? active.id : 0 }),
+      Download,
+    );
   const expand = btn(actions, "Full screen", () => immersive(true), Maximize);
   expand.title = "Full screen · F11";
   const exit = btn(

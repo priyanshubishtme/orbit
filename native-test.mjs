@@ -47,6 +47,10 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.waitForSelector("body[data-desktop]");
   console.log("Orbit desktop launched", await p.innerText("#status"));
+  await p.getByLabel("Windowed desktop · F11").click();
+  await p.getByLabel("Full screen desktop · F11").click();
+  await p.getByLabel("Windowed desktop · F11").waitFor();
+  console.log("Desktop full screen and restore passed");
   p.on("websocket", (socket) =>
     socket.on("socketerror", (e) => console.log("Test socket error", e)),
   );
@@ -67,6 +71,16 @@ try {
   );
   await root.getByLabel("Search with Google").click();
   await p.screenshot({ path: "cache/browser-home.png" });
+  await p.evaluate(() =>
+    window.chrome.webview.addEventListener("message", ({ data }) => {
+      if (data.op === "downloadDialog") window.downloadsShown = data.shown;
+    }),
+  );
+  await root.getByRole("button", { name: "Downloads", exact: true }).click();
+  await p.waitForFunction(() => window.downloadsShown === true);
+  await root.getByRole("button", { name: "Downloads", exact: true }).click();
+  await p.waitForFunction(() => window.downloadsShown === false);
+  console.log("Download manager opened and closed");
   const address = root.getByLabel("Website or search");
   const navigate = async (url) => {
     await address.fill(url);

@@ -154,15 +154,18 @@ sealed partial class Orbit : Form
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
+            ObserveDownloads(core);
             core.WebMessageReceived += Receive;
+            core.ContainsFullScreenElementChanged += (s,e) => ScreenMode();
             core.NavigationStarting += (s,e) => {
                 if (e.Uri != Home) { e.Cancel = true; OpenInside(e.Uri); return; }
+                theater=false;
                 ClearTabs();
             };
             core.NewWindowRequested += (s,e) => { e.Handled = true; OpenInside(e.Uri); };
             core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                "if(self===top && location.href==='" + Home + "') Object.defineProperty(window,'orbitDesktop',{value:true});");
+                "if(self===top && location.href==='" + Home + "') Object.defineProperties(window,{orbitDesktop:{value:true},orbitFrame:{value:true}});");
             Activated += (s,e) => Post(new {op="foreground",active=true});
             Deactivate += (s,e) => Post(new {op="foreground",active=false});
 #if TEST

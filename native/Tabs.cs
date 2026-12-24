@@ -7,16 +7,57 @@ using Microsoft.Web.WebView2.WinForms;
 
 sealed partial class Orbit
 {
+#if !TEST
     FormWindowState priorState;
-    bool expanded;
+#endif
+    bool expanded, desktopFull, theater;
+    void ScreenMode()
+    {
+        Expand(desktopFull || theater || (shell.CoreWebView2 != null && shell.CoreWebView2.ContainsFullScreenElement));
+        Post(new {op="workspace",full=desktopFull});
+    }
+    void ObserveDownloads(CoreWebView2 web)
+    {
+        web.IsDefaultDownloadDialogOpenChanged += (s,e) =>
+            Post(new {op="downloadDialog",shown=web.IsDefaultDownloadDialogOpen});
+        web.DownloadStarting += (s,e) => {
+            var download = e.DownloadOperation;
+            download.StateChanged += (sender,ev) => {
+                if (download.State == CoreWebView2DownloadState.Completed)
+                    Post(new {op="error",reason="Download complete · Open Downloads to view it."});
+                else if (download.State == CoreWebView2DownloadState.Interrupted)
+                    Post(new {op="error",reason="Download interrupted · " + download.InterruptReason});
+            };
+        };
+    }
+    void Downloads(CoreWebView2 web)
+    {
+        if (web.IsDefaultDownloadDialogOpen) web.CloseDefaultDownloadDialog();
+        else web.OpenDefaultDownloadDialog();
+    }
+    void TrimTab(WebView2 view, bool visible)
+    {
+        if (view.CoreWebView2 == null) return;
+        try {
+            view.CoreWebView2.MemoryUsageTargetLevel=visible ?
+                CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low;
+        }
+        catch (NotImplementedException) { }
+        catch (System.Runtime.InteropServices.COMException) { }
+    }
     void Expand(bool next)
     {
         if (next == expanded) return;
         expanded = next;
+#if TEST
+        // Keep the test host outside the user's visible workspace.
+        FormBorderStyle = next ? FormBorderStyle.None : FormBorderStyle.Sizable;
+#else
         if(next) priorState = WindowState;
         WindowState = FormWindowState.Normal;
         FormBorderStyle = next ? FormBorderStyle.None : FormBorderStyle.Sizable;
         WindowState = next ? FormWindowState.Maximized : priorState;
+#endif
     }
 
     LayoutInfo layout = new LayoutInfo();
@@ -30,6 +71,7 @@ sealed partial class Orbit
             var view = item.Value;
             if (item.Key != layout.id || layout.w < 10 || layout.h < 10)
             {
+                if(view.Visible) TrimTab(view,false);
                 view.Visible = false;
                 continue;
             }
@@ -43,6 +85,7 @@ sealed partial class Orbit
             var old = view.Region;
             view.Region = region;
             if (old != null) old.Dispose();
+            if(!view.Visible) TrimTab(view,true);
             view.Visible = true;
             view.BringToFront();
         }
@@ -59,6 +102,7 @@ sealed partial class Orbit
             await view.EnsureCoreWebView2Async(sites);
             if (view.IsDisposed) return null;
             var core = view.CoreWebView2;
+            ObserveDownloads(core);
             core.Settings.IsWebMessageEnabled = false;
             core.Settings.AreHostObjectsAllowed = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -131,7 +175,11 @@ sealed partial class Orbit
             if (saved != null && (msg.op == "saved" || msg.op == "failed"))
             { saved.TrySetResult(msg.op == "saved"); return; }
             if (msg.op == "layout") { layout = msg; Arrange(); return; }
-            if (msg.op == "expand" || msg.op == "shrink") { Expand(msg.op == "expand"); return; }
+            if (msg.op == "expand" || msg.op == "shrink") { theater=msg.op=="expand"; ScreenMode(); return; }
+            if (msg.op == "desktopFull") { desktopFull = msg.id == 1; ScreenMode(); return; }
+            if (msg.op == "minimize") { WindowState=FormWindowState.Minimized; return; }
+            if (msg.op == "exitOrbit") { BeginInvoke(new Action(Close)); return; }
+            if (msg.op == "downloads" && msg.id == 0) { Downloads(shell.CoreWebView2); return; }
             if (msg.id < 1) return;
             WebView2 view;
             if (!tabs.TryGetValue(msg.id, out view) && msg.op == "navigate" && Website(msg.url))
@@ -142,6 +190,7 @@ sealed partial class Orbit
             if (core == null) return;
             switch (msg.op)
             {
+                case "downloads": Downloads(core); break;
                 case "navigate":
                     if (Website(msg.url)) core.Navigate(msg.url);
                     else throw new Exception("Use an HTTPS website address.");

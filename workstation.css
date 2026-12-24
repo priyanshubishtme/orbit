@@ -55,6 +55,12 @@ aside section button svg.appIcon{width:35px;height:35px}
 /* Desktop */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a102c66,transparent 55%,#100b2730)}
 header{height:42px;gap:17px;padding:0 20px;background:#10132a45;border-bottom:1px solid #fff2}
+.orbit-frame{display:flex;align-items:center;gap:2px;order:20;border-left:1px solid #ffffff30;padding-left:9px}
+header .orbit-frame button{display:grid;place-items:center;padding:6px;color:white;background:none;border:0}
+header .orbit-frame button:hover{background:#ffffff28}
+header .orbit-frame button:last-child:hover{background:#ba3b50}
+@media(max-width:1120px){body[data-desktop] header{gap:5px;padding-inline:10px}body[data-desktop] header #user{display:none}body[data-desktop] header button.session{font-size:0;gap:0}}
+@media(max-width:950px){body[data-desktop] header time{display:none}}
 header b{gap:7px;letter-spacing:-.03em}
 header img{width:27px;height:27px}
 header #user{margin:0;max-width:18vw;color:#fff9}
