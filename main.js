@@ -244,6 +244,12 @@ const tools = {
   studySplit,
   notice,
   hostServer,
+  async studios(topic) {
+    const panel = launch("Academy");
+    if (!panel) return;
+    const { studios } = await import("./studios.js");
+    studios(panel, tools, me, () => academy(panel), topic);
+  },
   async project(course) {
     const panel = launch("Academy");
     if (!panel) return;
@@ -577,6 +583,13 @@ function academy(p) {
     },
     null,
     "primary",
+  );
+  btn(
+    side,
+    "Project paths",
+    () => tools.studios(),
+    ChartColumn,
+    "project-link",
   );
   el(side, "strong", "90-day path");
   el(side, "small", state.completed.length + " of 90 complete");

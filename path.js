@@ -41,6 +41,13 @@ const paths = [
     "redis",
   ],
   [
+    "Data science",
+    "Start with Python, then build and evaluate models in 12 labs.",
+    days(81, 90),
+    5,
+    "grep",
+  ],
+  [
     "90-day foundation",
     "Study Linux, then build six small projects.",
     days(1, 90),
@@ -243,6 +250,21 @@ export function roadmap(p, tools) {
   );
   if (goal.about) el(panel, "small", goal.about);
   el(panel, "h2", goal.aim);
+  if (
+    ["Data science", "Web development", "Front-end development"].includes(name)
+  ) {
+    const science = name === "Data science";
+    const passed = (state.labPasses || []).filter((n) =>
+      science ? n.startsWith("science_") : n.endsWith(".html"),
+    ).length;
+    btn(
+      panel,
+      science
+        ? "Data science labs · " + passed + "/12"
+        : "Web projects · " + passed + "/10",
+      () => tools.studios(science ? name : "Web development"),
+    );
+  }
   const minutes = goal.minutes;
   const label = el(panel, "span");
   const meter = el(panel, "progress");

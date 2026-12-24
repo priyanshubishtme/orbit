@@ -25,7 +25,7 @@ try {
     .getByLabel("What do you want to achieve?")
     .fill("Ship my first website");
   await click("#Me", "Continue");
-  assert.equal(await p.locator(".path-grid button").count(), 6);
+  assert.equal(await p.locator(".path-grid button").count(), 7);
   await p.getByText("Front-end development", { exact: true }).click();
   await click("#Me", "Continue");
   await p.getByLabel("Daily study target in minutes").fill("15");

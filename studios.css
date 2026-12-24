@@ -1,0 +1,16 @@
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}
+.studio-grid section,.studio-title{padding:23px;color:white;background:radial-gradient(ellipse at 85% 0,#3b708a,transparent 75%),#162a40;border-radius:21px}
+.studio-grid section:nth-child(2),.studio-title.web{background:radial-gradient(ellipse at right top,#8e586e,transparent 80%),#302946}
+.studio-grid section{display:flex;flex-direction:column;align-items:start}
+.studio-grid section p:first-of-type{flex:1}
+.studio-grid progress{width:100%;accent-color:#7fe2c2}
+#Academy :is(.studio-title,.studio-grid) :is(h1,h2){margin:8px 0;color:#fff1c8}
+#Academy :is(.studio-title,.studio-grid) small{color:#9befd2;letter-spacing:.13em}
+#Academy :is(.studio-title,.studio-grid) p{font-size:1rem;line-height:1.6;color:#f4f7ff}
+.studio-page .row{margin:12px 0}
+.studio-page pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.studio-checks label{display:grid;grid-template-columns:auto 60px 1fr;align-items:start;padding:12px;gap:6px;border-bottom:1px solid var(--line);line-height:1.55}
+.studio-checks label:has(:checked){background:var(--high);border-radius:12px}
+.studio-checks input{margin-top:4px;accent-color:var(--green)}
+.studio-page output:not(:empty){display:block;background:var(--shade);padding:14px;border-radius:12px;white-space:pre-wrap}
+#Academy .side .project-link{background:var(--high);color:var(--green);margin:9px 0;display:flex;gap:8px;align-items:center}

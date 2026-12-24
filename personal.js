@@ -26,6 +26,7 @@ export function personal({
   edit,
   studySplit,
   project,
+  studios,
   live,
 }) {
   const $ = (s) => document.querySelector(s);
@@ -253,6 +254,17 @@ export function personal({
   }
   function studyNow() {
     const n = next();
+    if (
+      !n &&
+      ["Data science", "Web development", "Front-end development"].includes(
+        profile.goal?.path,
+      )
+    )
+      return studios(
+        profile.goal.path === "Data science"
+          ? "Data science"
+          : "Web development",
+      );
     if (!n) return launch("Me")?.openPlan();
     if (!allowed("Academy") || !allowed("Notes"))
       throw Error("Check your limits for Academy and Notes.");
@@ -392,6 +404,7 @@ export function personal({
       changed,
       studySplit,
       project,
+      studios,
       edit,
       windows,
       persist,
