@@ -20,6 +20,8 @@ import "./browser.css";
 export function destination(value) {
   const s = value.trim();
   if (!s) throw Error("Enter a website or a search term");
+  if (/^(site|filetype|inurl|intitle|related|before|after|define):\S/i.test(s))
+    return { query: s };
   if (/^[a-z][\w+.-]*:/i.test(s) && !/^https:\/\//i.test(s))
     throw Error("Use an HTTPS address");
   if (!/^https:\/\//i.test(s) && !/^([^\s./]+\.)+[a-z]{2,}(?:[/?#]|$)/i.test(s))
@@ -123,6 +125,10 @@ export function browser(
   }
   function navigate(value) {
     const page = destination(value);
+    if (page.url && me.siteBlocked(new URL(page.url).hostname)) {
+      notice("Daily site limit reached for " + new URL(page.url).hostname);
+      return;
+    }
     if (page.url && youtubeId(page.url)) return play(page.url);
     if (page.url && new URL(page.url).hostname === "developer.mozilla.org")
       return me.open(page.url);

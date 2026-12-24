@@ -175,6 +175,7 @@ export function studios(p, tools, me, back, topic) {
             return;
           }
           if (!done.includes(l.filename)) done.push(l.filename);
+        me.changed();
           persist();
           if (page.isConnected) open(name, i);
           notice("Passed · " + l.title);
