@@ -26,7 +26,8 @@
     "catalog": "python guest/catalog.py",
     "model": "node model.mjs",
     "gui": "node gui-test.mjs",
-    "import:courses": "node import-courses.mjs"
+    "import:courses": "node import-courses.mjs",
+    "verify:site": "npm run build:site && node download-test.mjs"
   },
   "keywords": [],
   "author": "",

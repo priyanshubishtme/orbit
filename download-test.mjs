@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { chromium, firefox, webkit } from "playwright-core";
+import { preview } from "vite";
+import { resolve } from "node:path";
+import { mkdir } from "node:fs/promises";
+
+const server = await preview({
+  configFile: false,
+  root: resolve("download"),
+  build: { outDir: resolve("dist/download") },
+  preview: { host: "127.0.0.1", port: 0 },
+});
+const url = server.resolvedUrls.local[0];
+const demo = process.argv.includes("--demo");
+try {
+  if (demo) await mkdir("cache", { recursive: true });
+  for (const engine of demo ? [chromium] : [chromium, firefox, webkit]) {
+    const browser = await engine.launch(engine === chromium ? { channel: "msedge" } : {});
+    try {
+      const viewport = { width: 1440, height: 900 };
+      const p = await browser.newPage({
+        viewport,
+        reducedMotion: demo ? "no-preference" : "reduce",
+        recordVideo: demo ? { dir: "cache", size: viewport } : undefined,
+      });
+      const pause = async (ms = 1200) => { if (demo) await p.waitForTimeout(ms); };
+      const click = async (title) => {
+        await p.locator('[title="' + title + '"]:visible').click();
+        await pause();
+      };
+      p.setDefaultTimeout(8000);
+      const errors = [];
+      p.on("pageerror", e => errors.push(e.message));
+      p.on("response", r => { if (!r.ok() && r.status() !== 304) errors.push(r.url()); });
+      p.on("request", r => {
+        if (!r.url().startsWith(url + "assets/") && r.url() !== url && !r.url().startsWith("data:"))
+          errors.push("Unexpected request " + r.url());
+      });
+      await p.addInitScript(() => localStorage.setItem("vira", "existing"));
+      await p.goto(url);
+      await p.waitForSelector(".demo-bar");
+      await pause(2100);
+      if (!demo) {
+        for (const width of [320,390,768,1024,1440]) {
+          await p.setViewportSize({width,height:width < 800 ? 720 : 900});
+          const dims = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+          assert.equal(...dims);
+          await p.click("#customize");
+          await click("Dark");
+          await click("Light");
+          await click("Close window");
+        }
+      }
+      await p.click("#customize");
+      await pause();
+      await click("Dark");
+      await click("Fjord");
+      const mode = () => p.locator(".demo").getAttribute("data-mode");
+      assert.equal(await mode(), "Dark");
+      await p.getByLabel("12-hour clock").check();
+      await p.getByLabel("Show Nora").uncheck();
+      assert.equal(await p.locator(".nora").isVisible(),false);
+      await click("Close window");
+      await p.click(".try");
+      await p.waitForSelector("dialog[open]");
+      await pause();
+      await click("Settings");
+      await click("Tide");
+      await click("Aurora");
+      await p.getByLabel("Show Nora").check();
+      await click("Close window");
+      await click("Meet Nora");
+      await click("Take a note");
+      await p.locator("textarea").pressSequentially("Today I’ll build my first shell.",{delay:demo?50:0});
+      await pause();
+      await click("Focus");
+      await click("5 min");
+      await click("Start");
+      await p.waitForFunction(()=>document.querySelector(".dial strong").textContent.startsWith("04:"));
+      await click("Pause");
+      await click("Notes");
+      assert.match(await p.locator("textarea").inputValue(), /shell/);
+      await p.click("#reset");
+      assert.equal(await mode(),"Light");
+      await click("Notes");
+      assert.equal(await p.locator("textarea").inputValue(), "");
+      await p.keyboard.press("Escape");
+      await p.waitForSelector(".demo-panel",{state:"hidden"});
+      await p.keyboard.press("Escape");
+      await p.waitForSelector("dialog",{state:"hidden"});
+      for(const id of ["install","linux","nora","developers"]){
+        await p.locator('a:not(.skip)[href="#'+id+'"]').first().click();
+        await p.waitForURL(url+"#"+id);
+        if (["linux","nora"].includes(id)) await p.waitForSelector("#"+id+"[open]");
+        await pause(2200);
+      }
+      assert.deepEqual(await p.evaluate(()=>({...localStorage})),{vira:"existing"});
+      for(const a of await p.locator("[data-download]").all())
+        assert.equal(await a.getAttribute("href"),"https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip");
+      await p.click('footer a:not(.skip)[href="#top"]');
+      await pause(1700);
+      assert.deepEqual(errors,[]);
+      const video = p.video();
+      await p.close();
+      if (video) {
+        await video.saveAs("cache/Orbit-demo.webm");
+        await video.delete();
+      }
+      console.log(engine.name(), "download page, preview, reset, anchors and isolation passed");
+    } finally { await browser.close(); }
+  }
+} finally { await server.close(); }
+
