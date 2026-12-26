@@ -235,9 +235,10 @@ export function draw(canvas,{room,character,position=[151,162],pet,item}){
     rect(82,154,21,10,ink);rect(84,149,4,6,ink);rect(96,149,4,6,ink);
     rect(84,155,16,8,'#fda459');rect(86,156,2,3,ink);rect(96,156,2,3,ink);rect(101,160,9,3,ink);
   }
-  if(character){
+  if(character)drawActor(c,character,position);
+}
+export function drawActor(c,character,position=[151,162]){
     const [x,y]=position;
     c.fillStyle='#401c3266';c.beginPath();c.ellipse(x,y,20,5,0,0,7);c.fill();
     sprite(c,character,x,y,2);
-  }
 }

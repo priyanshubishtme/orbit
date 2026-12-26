@@ -15,6 +15,7 @@ try {
   await page.getByRole("link",{name:"Try the study room"}).click();
   await page.locator("#character").press("ArrowRight");
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("orbit-room-web-v1")));
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("orbit-room-web-v1"))?.position);
   assert.equal((await read()).position[0],159);
   await page.click("#rooms-button");
   await page.click("#tabs button:text('pets')");
@@ -55,7 +56,7 @@ try {
   assert.equal(await page.getByLabel("Complete Learn shell commands").isChecked(),true);
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Pause focus"}).click();
-  assert.ok(Number(await page.locator("#heatmap .heat-cell").count())===365);
+  assert.equal(await page.locator("#heatmap .heat-cell").count(),0);
   await page.evaluate(() => {
     const value=JSON.parse(localStorage.getItem("orbit-room-web-v1"));
     value.until=Date.now()+500;
@@ -64,6 +65,7 @@ try {
   await page.reload();
   await page.click("nav [data-open=progress]");
   await page.waitForFunction(()=>document.querySelector("#session-count").textContent==="1",{timeout:5000});
+  assert.equal(await page.locator("#heatmap .heat-cell").count(),365);
   assert.match(await page.locator("#history").innerText(),/Finish lesson one/);
   assert.equal(await page.locator("#weeks .week-column").count(),4);
   await page.keyboard.press("Escape");

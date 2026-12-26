@@ -6,7 +6,9 @@ const server=await preview({configFile:false,build:{outDir:resolve("dist/downloa
 const b=await chromium.launch({channel:"msedge",args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
 const pages=[],errors=[];
 try{
-  for(const name of ["Host","Two","Three","Four"]){
+  const names=["Host","Two","Three","Four"];
+  if(process.argv.includes("--club"))names.push("Five","Six","Seven","Eight");
+  for(const name of names){
     const p=await b.newPage({viewport:{width:390,height:844}});
     pages.push(p);p.setDefaultTimeout(23000);
     p.on("pageerror",e=>errors.push(e.message));
@@ -14,6 +16,7 @@ try{
     await p.goto(server.resolvedUrls.local[0]+"room.html");
     await p.click("#social");await p.fill("#alias",name);
     if(name==="Host"){
+      await p.selectOption("#seats",String(names.length));
       await p.click("#hostRoom");await p.waitForSelector("#code:not(:empty)");
     }else{
       await p.fill("#invite",await pages[0].innerText("#code"));await p.click("#joinRoom");
@@ -27,7 +30,7 @@ try{
   await extra.click("#social");
   await extra.fill("#invite",await a.innerText("#code"));await extra.click("#joinRoom");
   await extra.getByText(/room full|timed out/).waitFor();
-  assert.equal(await a.locator("#ranking article").count(),4);
+  assert.equal(await a.locator("#ranking article").count(),names.length);
   await extra.close();
   await a.click("#raceToggle");
   await c.getByText("First to 15 minutes").waitFor();
@@ -41,7 +44,7 @@ try{
   assert.match(await a.locator("#ranking article").first().innerText(),/Two/);
   await a.click("#raceToggle");
   await c.fill("#chatLine","Study now");await c.click("#chatForm button");
-  await f.getByText(/Study now/).waitFor();
+  await Promise.all(pages.map(page=>page.getByText(/Study now/).waitFor()));
   await a.locator("#ranking article").filter({hasText:"Two"}).getByText("Call").click();
   await c.getByText("Answer with mic").click();
   for(const p of [a,c])await p.waitForFunction(()=>document.querySelector("#listen").srcObject?.getAudioTracks()[0]?.readyState==="live");

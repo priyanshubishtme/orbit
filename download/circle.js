@@ -11,7 +11,8 @@ const act=(root,text,fn)=>{
 };
 export function circle(snapshot){
   let peer,owner,me,pending,stream,call,deadline,last="",unread=0;
-  let race=null;
+  let race=null,capacity=4,queued;
+  const maxSeats=8;
   const baseline=new Map();
   $("raceToggle").onclick=()=>{
     if(!isHost()||!peer)return;
@@ -32,7 +33,7 @@ export function circle(snapshot){
     if(!room.open)$("count").textContent=++unread+" new";
   }
   $("social").onclick=()=>{
-    unread=0;$("count").textContent=members.size?members.size+"/4":"";
+    unread=0;$("count").textContent=members.size?members.size+"/"+capacity:"";
     room.showModal();
   };
   function say(text,report=false){
@@ -49,7 +50,7 @@ export function circle(snapshot){
   }
   function leave(reason){
     me=owner=null;
-    clearTimeout(deadline);stop();
+    clearTimeout(deadline);clearTimeout(queued);queued=null;stop();
     const old=peer;peer=null;old?.destroy();
     members.clear();blocked.clear();links.clear();previews.clear();
     race=null;baseline.clear();last="";pending=false;unread=0;
@@ -61,7 +62,12 @@ export function circle(snapshot){
   $("cancel").onclick=()=>leave("Left the circle.");
   window.addEventListener("pagehide",()=>leave("Disconnected."));
   function send(link,msg){
-    if(link?.open&&link.dataChannel?.bufferedAmount<32768)link.send(msg);
+    if(!link?.open)return false;
+    if(link.dataChannel?.bufferedAmount>=32768){
+      banner("Connection busy. Please retry.");
+      return false;
+    }
+    link.send(msg);return true;
   }
   function broadcast(msg){for(const link of links.values())send(link,msg)}
   function profile(raw){
@@ -83,15 +89,15 @@ export function circle(snapshot){
       leave("Left the host’s room. No independent moderator is connected.");
       return;
     }else{
-      send(links.get(owner),{type:"report",id,text:reason.slice(0,200)});
-      say("Report sent to host. Member muted.",true);
+      const sent=send(links.get(owner),{type:"report",id,text:reason.slice(0,200)});
+      say(sent?"Report sent to host. Member muted.":"Report could not be sent. Member muted.",true);
     }
     render();
   }
   function render(){
     for(const id of previews.keys())if(!members.has(id))previews.delete(id);
     const list=$("ranking");list.replaceChildren();
-    if(!unread)$("count").textContent=members.size+"/4";
+    if(!unread)$("count").textContent=members.size+"/"+capacity;
     if(call&&!members.has(call.peer))stop();
     $("raceSetup").hidden=!isHost();
     $("raceGoal").hidden=!!race;
@@ -135,15 +141,20 @@ export function circle(snapshot){
         if(!race.winner&&p.points>=race.goal)race.winner=label(p.id);
       }
     }
-    render();broadcast({type:"roster",race,people:[...members.values()]});
+    if(queued)return;
+    queued=setTimeout(()=>{
+      queued=null;
+      if(!peer||!isHost())return;
+      render();broadcast({type:"roster",capacity,race,people:[...members.values()]});
+    },100);
   }
   function update(){
     if(!peer?.open||pending||(!isHost()&&!links.get(owner)?.open))return;
     const p=profile({...snapshot(),id:me,name:$("alias").value});
     const next=JSON.stringify(p);if(next===last)return;
-    last=next;
     if(isHost()){members.set(me,p);sync()}
-    else send(links.get(owner),{type:"profile",person:p});
+    else if(!send(links.get(owner),{type:"profile",person:p}))return;
+    last=next;
   }
   function receive(id,m){
     if(!m||typeof m!=="object")return;
@@ -157,7 +168,8 @@ export function circle(snapshot){
         return;
       }
     }else if(id===owner&&m.type==="roster"&&Array.isArray(m.people)){
-      const people=m.people.slice(0,4).map(profile).filter(Boolean);
+      capacity=m.capacity===maxSeats?maxSeats:4;
+      const people=m.people.slice(0,capacity).map(profile).filter(Boolean);
       if(!people.some(p=>p.id===me))return;
       race=[15,25,50].includes(m.race?.goal)?{goal:m.race.goal,winner:clean(m.race.winner,30)}:null;
       clearTimeout(deadline);members.clear();
@@ -174,7 +186,7 @@ export function circle(snapshot){
     e.preventDefault();const text=clean($("chatLine").value,280);
     if(!text||!members.has(me))return;
     if(isHost())receive(me,{type:"chat",text});
-    else send(links.get(owner),{type:"chat",text});
+    else if(!send(links.get(owner),{type:"chat",text}))return;
     $("chatLine").value="";
   };
   function show(){
@@ -183,7 +195,7 @@ export function circle(snapshot){
   }
   function attach(link){
     const id=link.peer,current=peer;
-    if(id===me||!valid(id)||blocked.has(id)||links.size>=3||links.has(id)||(!isHost()&&id!==owner)){
+    if(id===me||!valid(id)||blocked.has(id)||links.size>=capacity-1||links.has(id)||(!isHost()&&id!==owner)){
       link.on("open",()=>link.close());return;
     }
     links.set(id,link);
@@ -208,6 +220,7 @@ export function circle(snapshot){
   async function start(host){
     const id=randomId(),target=host?id:"orbit-"+$("invite").value.trim().toLowerCase();
     if(!valid(target)){banner("Enter the 12 characters from the host.");return}
+    capacity=Number($("seats").value)===maxSeats?maxSeats:4;
     me=id;owner=target;pending=true;
     $("lobby").hidden=true;$("cancel").hidden=false;banner("Connecting…");
     deadline=setTimeout(()=>leave("Connection timed out. Try Partner for manual pairing."),22000);

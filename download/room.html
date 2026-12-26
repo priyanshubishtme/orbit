@@ -85,8 +85,9 @@
     <dialog id="circle">
       <h2>Study circle</h2>
       <div id="lobby">
-        <p>Invite up to three friends. Joining shares your nickname, character, room, focus status and today's minutes. Keep your code private.</p>
+        <p>Invite up to seven friends. Joining shares your nickname, character, room, focus status and today's minutes. Keep your code private.</p>
         <label>Nickname<input maxlength="18" id="alias" placeholder="Student"></label>
+        <label class="row">Circle size <select id="seats"><option value="4">4 seats · small group</option><option value="8">8 seats · study club</option></select></label>
         <button id="hostRoom" class="primary">Create circle</button>
         <div class="row"><input id="invite" aria-label="Circle code" maxlength="12" placeholder="12-character code"><button id="joinRoom">Join circle</button></div>
         <small>PeerJS Cloud handles introductions. Direct connections can expose network addresses. Reports go to the host only. Leave if you feel unsafe. For two people you can also use Partner.</small>

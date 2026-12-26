@@ -49,7 +49,7 @@ const format = (seconds) => String(Math.floor(seconds/60)).padStart(2,"0") + ":"
 const remaining = () => state.until ? Math.max(0, Math.ceil((state.until-Date.now())/1000)) : state.remaining;
 const active = () => state.until > Date.now();
 
-import {draw,landscape,sprite} from "./pixel.js";
+import {draw,drawActor,landscape,sprite} from "./pixel.js";
 import {createIcons,House,UserRound,ScrollText,ChartColumn,Users,Coins,Timer,RotateCcw,Type,Sticker,Film,Image} from "lucide";
 createIcons({nameAttr:"data-icon",icons:{House,UserRound,ScrollText,ChartColumn,Users,Coins,Timer,RotateCcw,Type,Sticker,Film,Image}});
 for(const panel of document.querySelectorAll("dialog")){
@@ -60,13 +60,24 @@ for(const panel of document.querySelectorAll("dialog")){
 for(const button of document.querySelectorAll("[data-open]")) button.onclick=()=>{
   if(button.dataset.open==="friends")document.querySelector("#partner details").open=true;
   $(button.dataset.open).showModal();
+  if(button.dataset.open==="progress")paintProgress();
 };
 const catalog={room:rooms,character:characters,pet:[{id:"none",name:"Solo"},{id:"cat",name:"Ginger",detail:"A quiet study buddy"}],
   item:[{id:"none",name:"Clear floor"},{id:"desk",name:"Writing desk"},{id:"fern",name:"Fern",price:10}]};
 state.owned??=[];
 state.coins??=state.sessions.reduce((sum,s)=>sum+s.minutes,0);
 state.pet??="none"; state.item??="none";
-let backdrop;
+let backdrop,decorKey,moveSave;
+const base=document.createElement("canvas");
+base.width=300;base.height=220;
+function paintActor(){
+  const c=$("character").getContext("2d");
+  c.clearRect(0,0,300,220);
+  c.drawImage(base,0,0);
+  drawActor(c,state.character,state.position);
+}
+window.addEventListener("pagehide",()=>{if(moveSave){clearTimeout(moveSave);save()}});
+
 function paintRoom(){
   $("scene").dataset.room=state.room;
   $("character").dataset.character=state.character;
@@ -74,7 +85,12 @@ function paintRoom(){
   if(backdrop!==state.room){
     backdrop=state.room;landscape($("sky"),backdrop);
   }
-  draw($("character"),state);
+  const key=[state.room,state.item,state.pet].join("/");
+  if(decorKey!==key){
+    decorKey=key;
+    draw(base,{...state,character:null});
+  }
+  paintActor();
   $("room-notes").replaceChildren();
   state.notes.forEach((note,index)=>{
     const card=document.createElement("button");
@@ -90,7 +106,9 @@ function move(x,y){
   x=Math.round(Math.max(60,Math.min(240,x)));
   const inset=Math.abs(x-150)/2;
   state.position=[x,Math.round(Math.max(99+inset,Math.min(204-inset,y)))];
-  save();draw($("character"),state);
+  paintActor();
+  clearTimeout(moveSave);
+  moveSave=setTimeout(()=>{moveSave=null;save()},120);
 }
 $("character").onclick=e=>{
   const b=e.target.getBoundingClientRect();
@@ -207,11 +225,15 @@ $("focus-goal").value = state.goal;
 $("focus-goal").oninput = event => { state.goal = event.target.value; save(); };
 
 function paintTimer() {
-  $("focus-goal").readOnly=!!state.mission;
+
   const left = remaining();
   $("clock").textContent=new Date().toLocaleTimeString("en-US");
+  if(!state.until&&paintTimer.idle===left)return;
+  paintTimer.idle=state.until?null:left;
+  $("focus-goal").readOnly=!!state.mission;
   $("timer").textContent=format(left);
-  $("status").textContent = active() ? (state.goal||"Focus in progress") : state.remaining<state.minutes*60?"Paused · resume when ready":"Tap the timer to set a goal";
+  const status=active() ? (state.goal||"Focus in progress") : state.remaining<state.minutes*60?"Paused · resume when ready":"Tap the timer to set a goal";
+  if($("status").textContent!==status)$("status").textContent=status;
   $("timer-toggle").textContent = active() ? "Pause focus" : state.remaining<state.minutes*60?"Resume focus":"Start focus";
   $("timer-help").textContent = active() ? (state.goal || "Stay with your task.") : "A little progress adds up.";
   for (const button of document.querySelectorAll("[data-minutes]")) {
@@ -223,8 +245,8 @@ function paintTimer() {
     state.until = 0; state.remaining = state.minutes * 60;
     state.coins+=state.minutes;finishStage();
     state.sessions.push({date:todayKey(new Date(finish)),minutes:state.minutes,goal:state.goal,at:finish});
-    paintRoom();paintTasks();
-    state.sessions = state.sessions.slice(-365); save(); paintProgress();
+    state.sessions=state.sessions.slice(-365);indexHistory();save();
+    paintRoom();paintTasks();paintProgress();
     $("status").textContent = "Session complete · well done";
     $("timer").textContent = format(state.remaining);
     $("timer-toggle").textContent="Start focus";
@@ -241,8 +263,18 @@ $("timer-toggle").onclick = () => {
 };
 $("timer-reset").onclick = () => { state.mission=null;state.until = 0; state.remaining = state.minutes*60; save(); paintTimer(); };
 
-const minutesFor = (day) => state.sessions.filter(s => s.date === day).reduce((sum,s)=>sum+s.minutes,0);
+const totalsByDay=new Map();
+function indexHistory(){
+  totalsByDay.clear();
+  for(const s of state.sessions)totalsByDay.set(s.date,(totalsByDay.get(s.date)||0)+s.minutes);
+}
+indexHistory();
+const minutesFor=day=>totalsByDay.get(day)||0;
+let historyKey;
 function paintProgress() {
+  const key=todayKey()+"/"+state.sessions.at(-1)?.at;
+  if(!$("progress").open||historyKey===key)return;
+  historyKey=key;
   const days = Array.from({length:28},(_,i) => { const d=new Date(); d.setDate(d.getDate()-(27-i)); return d; });
   const recent = days.slice(-7);
   const today = minutesFor(todayKey()), week = recent.reduce((sum,d)=>sum+minutesFor(todayKey(d)),0);
