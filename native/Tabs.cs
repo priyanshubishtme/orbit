@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -62,7 +63,15 @@ sealed partial class Orbit
 
     LayoutInfo layout = new LayoutInfo();
     public class Rect { public int x {get;set;} public int y {get;set;} public int w {get;set;} public int h {get;set;} }
-    public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public string text {get;set;} public Rect[] holes {get;set;} }
+    public class LayoutInfo : Rect { public int id {get;set;} public string op {get;set;} public string url {get;set;} public string text {get;set;} public Rect[] holes {get;set;} public bool active {get;set;} public string[] hosts {get;set;} }
+    // Fail closed until the trusted workspace sends its initial state.
+    bool focusPolicyActive = true;
+    readonly HashSet<string> focusHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    bool FocusWebsite(string text)
+    {
+        Uri uri;
+        return !focusPolicyActive || (Website(text) && Uri.TryCreate(text,UriKind.Absolute,out uri) && focusHosts.Contains(uri.IdnHost));
+    }
 
     void Arrange()
     {
@@ -112,6 +121,10 @@ sealed partial class Orbit
                 {
                     e.Cancel = true;
                     Post(new { op = "error", reason = "Use an HTTPS website address." });
+                }
+                else if (!FocusWebsite(e.Uri)) {
+                    e.Cancel = true;
+                    Post(new {op="error",reason="This website is not in your Focus list."});
                 }
                 else Post(new { op = "loading", id });
             };
@@ -175,6 +188,18 @@ sealed partial class Orbit
             if (saved != null && (msg.op == "saved" || msg.op == "failed"))
             { saved.TrySetResult(msg.op == "saved"); return; }
             if (msg.op == "layout") { layout = msg; Arrange(); return; }
+            if (msg.op == "focusPolicy") {
+                focusHosts.Clear();
+                if(msg.hosts != null) foreach(var host in msg.hosts) {
+                    Uri parsed;
+                    if(host != null && host.Length <= 253 && Uri.TryCreate("https://"+host,UriKind.Absolute,out parsed)
+                        && parsed.IdnHost.Equals(host,StringComparison.OrdinalIgnoreCase) && Website(parsed.AbsoluteUri))
+                        focusHosts.Add(parsed.IdnHost);
+                    if(focusHosts.Count >= 24) break;
+                }
+                focusPolicyActive=msg.active;
+                return;
+            }
             if (msg.op == "expand" || msg.op == "shrink") { theater=msg.op=="expand"; ScreenMode(); return; }
             if (msg.op == "desktopFull") { desktopFull = msg.id == 1; ScreenMode(); return; }
             if (msg.op == "minimize") { WindowState=FormWindowState.Minimized; return; }

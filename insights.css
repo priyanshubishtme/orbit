@@ -27,6 +27,9 @@
 #Me .metrics>div:nth-child(2){background:#caf1e1;color:#18453b}
 #Me .metrics>div:nth-child(2) small{color:inherit}
 .focus-start{margin-top:24px;padding:12px;border-radius:15px;background:var(--shade)}
+.focus-sites{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.focus-sites h3{font-size:1rem;margin:0 0 5px}.focus-sites form{gap:6px}.focus-sites form input{flex:1;min-width:140px;background:var(--bg)}
+.focus-site{padding:7px 0;justify-content:space-between;gap:6px}.focus-site span{overflow-wrap:anywhere}.focus-site button{font-size:.8rem;padding:6px 9px}
 #Me .week{overflow-x:auto;padding:6px 0}
 .week button{flex:1;min-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:end;font-size:.78rem;background:transparent;padding:8px;gap:6px}
 .week button[aria-pressed=true]{background:var(--high)}

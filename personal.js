@@ -51,6 +51,34 @@ export function personal({
   profile.limits ??= {};
   profile.categories ??= {};
   profile.siteLimits ??= {};
+  if (!Array.isArray(profile.focusSites)) profile.focusSites = [];
+  // Accept only canonical HTTPS hostnames and use exact matches.
+  function focusHosts() {
+    return profile.focusSites
+      .filter(
+        (host) =>
+          typeof host === "string" &&
+          host.length <= 253 &&
+          /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host) &&
+          !host.includes("..") &&
+          !host.startsWith("127.") &&
+          host !== "localhost",
+      )
+      .slice(0, 24);
+  }
+  function focusWebsite(url) {
+    try {
+      const parsed = new URL(url);
+      return (
+        parsed.protocol === "https:" &&
+        !parsed.username &&
+        !parsed.password &&
+        focusHosts().includes(parsed.hostname)
+      );
+    } catch {
+      return false;
+    }
+  }
   const siteBlocked = (host) =>
     profile.tracking &&
     Object.hasOwn(profile.siteLimits, host) &&
@@ -106,7 +134,9 @@ export function personal({
   ];
   const focusApps = (profile.focusApps ??= {});
   const included = (name) =>
-    studyTools.includes(name) && (focusApps[name] ?? name !== "Player");
+    name === "Browser"
+      ? Boolean(window.orbitFocusPolicy && focusHosts().length)
+      : studyTools.includes(name) && (focusApps[name] ?? name !== "Player");
   const allowed = (name) =>
     ["Me", "Settings"].includes(name) ||
     ((!focused() || included(name)) &&
@@ -164,6 +194,9 @@ export function personal({
         throw Error("Choose 1–180 minutes");
       profile.sprint = minutes;
       profile.until = Date.now() + minutes * 60000;
+      // Always close existing pages at the start. Reopen approved sites after
+      // the native host has received the Focus policy.
+      if (windows.has("Browser")) hide(windows.get("Browser"), true);
       block();
       windows.get("Player")?.panel.suspend?.();
     }
@@ -512,7 +545,9 @@ export function personal({
     el(
       focusArea,
       "p",
-      "Choose study tools before starting. Focus blocks free browsing, external links and networked Terminal. External tabs are outside Orbit.",
+      window.orbitFocusPolicy
+        ? "Choose study tools before starting. Existing browser tabs close when Focus starts. You can reopen the exact websites listed below. Networked Terminal is unavailable during Focus. Other apps are outside Orbit’s controls."
+        : "Choose study tools before starting. Focus closes Browser and pauses external links and networked Terminal. Other apps are outside Orbit’s controls.",
     );
     const choices = el(focusArea, "details");
     el(choices, "summary", "Study tools during focus");
@@ -528,6 +563,64 @@ export function personal({
         persist();
       };
       el(label, "span", name);
+    }
+    if (window.orbitFocusPolicy) {
+      const sites = el(focusArea, "div", null, "focus-sites");
+      el(sites, "h3", "Websites for Focus");
+      el(
+        sites,
+        "p",
+        "Add exact HTTPS hosts before starting. Redirects to other hosts are blocked, so sign-in may require its own host. Embedded content and apps outside Orbit are not blocked.",
+      );
+      const siteForm = el(sites, "form", null, "row");
+      const siteInput = el(siteForm, "input");
+      siteInput.type = "text";
+      siteInput.ariaLabel = "Website allowed during Focus";
+      siteInput.placeholder = "e.g. developer.mozilla.org";
+      siteInput.maxLength = 253;
+      siteInput.disabled = focused();
+      const addSite = el(siteForm, "button", "Add website");
+      addSite.disabled = focused();
+      siteForm.onsubmit = (event) => {
+        event.preventDefault();
+        if (focused()) return;
+        try {
+          const raw = siteInput.value.trim();
+          const parsed = new URL(raw.includes("://") ? raw : "https://" + raw);
+          if (
+            parsed.protocol !== "https:" ||
+            parsed.username ||
+            parsed.password ||
+            parsed.port ||
+            !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(parsed.hostname) ||
+            parsed.hostname.includes("..") ||
+            parsed.hostname === "localhost" ||
+            parsed.hostname.startsWith("127.")
+          )
+            throw Error("Enter a public HTTPS website host.");
+          const hosts = focusHosts();
+          if (!hosts.includes(parsed.hostname) && hosts.length >= 24)
+            throw Error("Use up to 24 websites.");
+          if (!hosts.includes(parsed.hostname)) hosts.push(parsed.hostname);
+          profile.focusSites = hosts;
+          persist();
+          refresh();
+        } catch (error) {
+          notice(error.message);
+        }
+      };
+      for (const host of focusHosts()) {
+        const row = el(sites, "div", null, "row focus-site");
+        el(row, "span", host);
+        const remove = btn(row, "Remove", () => {
+          if (focused()) return;
+          profile.focusSites = focusHosts().filter((item) => item !== host);
+          persist();
+          refresh();
+        });
+        remove.ariaLabel = "Remove " + host + " from Focus websites";
+        remove.disabled = focused();
+      }
     }
     const taskArea = el(p, "section", null, "my-task-card");
     el(taskArea, "small", "YOUR PLAN");
@@ -855,10 +948,11 @@ export function personal({
     persist();
   }, 1000);
   function visit(url) {
-    if (focused()) throw Error("External links pause during focus");
     const u = new URL(url);
     if (u.protocol !== "https:" || u.username || u.password)
       throw Error("Enter a secure HTTPS address");
+    if (focused() && !(window.orbitFocusPolicy && focusWebsite(u.href)))
+      throw Error("This website is not in your Focus list.");
     if (siteBlocked(u.hostname))
       throw Error("Daily site limit reached for " + u.hostname);
     if (profile.tracking) {
@@ -870,7 +964,8 @@ export function personal({
     return u.href;
   }
   function open(url) {
-    if (focused()) return notice("External links pause during focus");
+    if (focused() && !(window.orbitFocusPolicy && focusWebsite(url)))
+      return notice("This website is not in your Focus list.");
     if (window.orbitDesktop) return launch("Browser")?.openTab(url);
     window.open(visit(url), "_blank", "noopener,noreferrer");
   }
@@ -884,6 +979,8 @@ export function personal({
     open,
     visit,
     siteBlocked,
+    focusHosts,
+    focusWebsite,
     today,
     studyTime,
     session,

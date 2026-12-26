@@ -38,6 +38,7 @@
     "build:release": "node download/releases.mjs && node download/build.mjs --release",
     "verify:imports": "node native/verify.mjs --imports",
     "verify:focus": "node focus-test.mjs",
+    "verify:focus-site": "node native/verify.mjs --focus-site",
     "verify:room": "node study-room-test.mjs && node room-peer-test.mjs",
     "verify:desktop-actions": "node desktop-actions-test.mjs"
   },

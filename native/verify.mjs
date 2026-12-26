@@ -36,6 +36,7 @@ try {
   const suites = {
     "--provider": ["provider"],
     "--file-actions": ["server"],
+    "--focus-site": ["focus-site"],
     "--budget": ["budget"],
     "--storage": ["storage"],
     "--nano": ["nano"],

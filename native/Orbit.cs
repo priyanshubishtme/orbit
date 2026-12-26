@@ -165,7 +165,7 @@ sealed partial class Orbit : Form
             core.NewWindowRequested += (s,e) => { e.Handled = true; OpenInside(e.Uri); };
             core.LaunchingExternalUriScheme += (s,e) => e.Cancel = true;
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
-                "if(self===top && location.href==='" + Home + "') Object.defineProperties(window,{orbitDesktop:{value:true},orbitFrame:{value:true},orbitAndroid:{value:true}});");
+                "if(self===top && location.href==='" + Home + "') Object.defineProperties(window,{orbitDesktop:{value:true},orbitFrame:{value:true},orbitAndroid:{value:true},orbitFocusPolicy:{value:true}});");
             Activated += (s,e) => Post(new {op="foreground",active=true});
             Deactivate += (s,e) => Post(new {op="foreground",active=false});
 #if TEST
@@ -196,8 +196,9 @@ sealed partial class Orbit : Form
 
     void OpenInside(string url)
     {
-        if (Website(url)) Post(new { op = "popup", url });
-        else Post(new { op = "error", reason = "Use an HTTPS website address." });
+        if (!Website(url)) Post(new { op = "error", reason = "Use an HTTPS website address." });
+        else if (!FocusWebsite(url)) Post(new {op="error",reason="This website is not in your Focus list."});
+        else Post(new { op = "popup", url });
     }
 
     void ClearTabs()

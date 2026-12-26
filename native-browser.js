@@ -45,6 +45,12 @@ export function desktopBridge({
   btn,
 }) {
   document.body.dataset.desktop = "true";
+  function syncFocusPolicy() {
+    if (window.orbitFocusPolicy)
+      send("focusPolicy", { active: me.focused(), hosts: me.focusHosts() });
+  }
+  syncFocusPolicy();
+  window.addEventListener("orbit:plan", syncFocusPolicy);
   const chromeBar = document.createElement("div");
   chromeBar.className = "orbit-frame";
   document.querySelector("header").append(chromeBar);
@@ -98,7 +104,11 @@ export function desktopBridge({
     if (data.op === "error") return notice(data.reason);
     if (data.op === "popup") {
       try {
-        if (!me.focused()) launch("Browser")?.openTab(data.url);
+        if (
+          !me.focused() ||
+          (window.orbitFocusPolicy && me.focusWebsite(data.url))
+        )
+          launch("Browser")?.openTab(data.url);
       } catch (e) {
         notice(e.message);
       }
