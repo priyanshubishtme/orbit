@@ -52,6 +52,10 @@ Run `npm ci` and `npm run build` for the browser build. `npm run desktop:build` 
 
 ## Web study circles
 
+Circle calls use a separate media connection per pair. On decline or hang-up, an end signal with the media connection ID travels over the existing data link. The host forwards guest-to-guest signals and supplies the sender identity from the link. Matching both sender and call ID prevents stale events from stopping another call. Local teardown stops microphone tracks before closing media. A failed connection stops capture, while a disconnected media transport gets a ten-second recovery window. Unanswered calls expire after 30 seconds.
+
+**Check audio** reads current WebRTC statistics locally on demand. Only aggregate packet counts, jitter and candidate types are displayed. The diagnostics do not save audio or transmit statistics to a monitoring service.
+
 The host batches roster changes over 100 ms. The web room caches the static canvas layer and composites the character on movement. A daily totals index supports the leaderboard. Stats renders the calendar and history on demand. The vision board stores pins in IndexedDB. The landing page loads the shared scene renderer as its preview approaches the viewport.
 
 The static room page loads the PeerJS client only when creating or joining a circle. PeerJS Cloud handles signaling. Direct WebRTC connections can reveal network addresses. A host browser relays chat and validated presence snapshots to up to seven other browsers. Audio uses a separate direct peer call. The host never needs to forward a group audio mix. If signaling or the host disappears, participants must reconnect. No managed relay or uptime guarantee is included.

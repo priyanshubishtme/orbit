@@ -6,6 +6,8 @@
 
 ## Web study room
 
+For voice troubleshooting, select **Check audio** during a call. Compare sent and received packet counters a few seconds apart. The [circle testing guide](CIRCLE-TESTING.md) explains the physical microphone check, isolated traffic tests and two-network acceptance procedure. See [verification results](REPORT.md) for coverage and limitations.
+
 The [homepage guide](https://priyanshubishtme.github.io/orbit/#room-guide) covers focus, quests, group chat, one-to-one calls, reports, decorations and stats. Preview four free scenes before entering one. **Hide tools** keeps the timer accessible while clearing the toolbar and pins.
 
 Run `npm run verify:club` for the eight-seat network test, `npm run verify:web-room` for room features and responsive layouts, and `npm run bench:room` for the throttled movement benchmark. These checks require Edge.

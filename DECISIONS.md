@@ -116,6 +116,8 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 
 ## Web circle scope
 
+Keep the per-guest inbound limit on the host. Allow larger aggregate bursts on the guest's single link to the host, since that link carries the entire circle. Exercise simultaneous traffic through a local signaling harness to avoid imposing test traffic on the public service. Keep cross-network speech quality as a separate release check.
+
 Returning visitors keep their existing room. New visitors start in Lakeside loft. Choosing a specific scene from the homepage applies that room and its default furniture. The normal room link preserves saved choices.
 
 Keep Linux and the Windows kit independent. Default to four seats and offer eight-seat circles on the static website with one-to-one calls, opt-in connections and host-only reporting. Use friendly per-circle rankings because browser timers are self-reported. Keep the private vision board separate from the existing localStorage state to avoid filling it with images.

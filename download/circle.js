@@ -42,11 +42,23 @@ export function circle(snapshot){
     log.append(row);if(log.childElementCount>60)log.firstChild.remove();
     log.scrollTop=log.scrollHeight;ping();
   }
-  function stop(){
-    const old=call;call=null;old?.close();
+  let ringTimeout,recoveryTimeout,requestId=0;
+  function notifyEnd(old){
+    const msg={type:"voice-end",to:old.peer,from:me,token:old.connectionId};
+    send(links.get(isHost()?old.peer:owner),msg);
+  }
+  function stop(notify=true){
+    requestId++;
+    clearTimeout(ringTimeout);
+    clearTimeout(recoveryTimeout);
+    const old=call;call=null;
     stream?.getTracks().forEach(t=>t.stop());stream=null;
     $("listen").srcObject=null;$("voice").replaceChildren();
     $("liveMic").hidden=true;
+    $("callStats").hidden=true;
+    $("callStats").textContent="";
+    try{if(old&&notify&&me)notifyEnd(old)}
+    finally{old?.close()}
   }
   function leave(reason){
     me=owner=null;
@@ -158,6 +170,14 @@ export function circle(snapshot){
   }
   function receive(id,m){
     if(!m||typeof m!=="object")return;
+    if(m.type==="voice-end"){
+      const from=isHost()?id:m.from;
+      if(!members.has(from)||!members.has(m.to)||typeof m.token!=="string"||m.token.length>128)return;
+      if(m.to===me){
+        if(call?.peer===from&&call.connectionId===m.token){stop(false);banner("Call ended.")}
+      }else if(isHost())send(links.get(m.to),{type:"voice-end",from,to:m.to,token:m.token});
+      return;
+    }
     if(isHost()){
       if(m.type==="profile"){
         const p=profile({...m.person,id});members.set(id,p);sync();return;
@@ -213,7 +233,8 @@ export function circle(snapshot){
     link.on("data",m=>{
       if(current!==peer||links.get(id)!==link)return;
       if(Date.now()-start>3000){start=Date.now();count=0}
-      if(++count>20){drop();return}
+      // A guest receives messages from up to seven senders over one host link.
+      if(++count>(isHost()?20:capacity*24)){drop();return}
       receive(id,m);
     });
   }
@@ -241,7 +262,10 @@ export function circle(snapshot){
       });
       current.on("connection",l=>{if(current===peer&&host)attach(l);else l.on("open",()=>l.close())});
       current.on("call",incoming=>{
-        if(current!==peer||call||!members.has(incoming.peer)||blocked.has(incoming.peer)){incoming.close();return}
+        if(current!==peer||call||!members.has(incoming.peer)||blocked.has(incoming.peer)){
+          if(current===peer&&members.has(incoming.peer))notifyEnd(incoming);
+          incoming.close();return
+        }
         watch(incoming);ping();
         $("voice").textContent=label(incoming.peer)+" is calling";
         act($("voice"),"Answer with mic",()=>dial(incoming.peer,incoming));
@@ -249,30 +273,73 @@ export function circle(snapshot){
       });
     }catch{leave("Could not start online mode. Try manual pairing.")}
   }
+  function monitorTransport(connection){
+    const pc=connection.peerConnection;
+    if(!pc)return;
+    pc.addEventListener("connectionstatechange",()=>{
+      if(call!==connection)return;
+      clearTimeout(recoveryTimeout);
+      const fail=()=>{
+        if(call!==connection)return;
+        stop();banner("Audio connection lost. Your microphone is off. Call again to reconnect.");
+      };
+      if(pc.connectionState==="failed")fail();
+      if(pc.connectionState==="disconnected"){
+        banner("Audio interrupted. Waiting for the connection to recover…");
+        recoveryTimeout=setTimeout(fail,10000);
+      }
+      if(pc.connectionState==="connected")banner("Voice connected");
+    });
+  }
   function watch(connection){
     call=connection;
     connection.on("stream",audio=>{
       if(call!==connection)return;
+      clearTimeout(ringTimeout);
       $("listen").srcObject=audio;$("listen").play().catch(()=>banner("Press play to hear your partner."));
     });
     for(const event of ["close","error"])connection.on(event,()=>{if(call===connection)stop()});
-    setTimeout(()=>{if(call===connection&&!$("listen").srcObject)stop()},30000);
+    ringTimeout=setTimeout(()=>{
+      if(call===connection&&!$("listen").srcObject){stop();banner("Call timed out. Check microphone access and network connectivity.")}
+    },30000);
+  }
+  async function diagnostics(){
+    const target=call;
+    const output=$("callStats");
+    output.hidden=false;
+    try{
+      const stats=await target.peerConnection.getStats();
+      if(target!==call)return;
+      const rows=[...stats.values()];
+      const pair=stats.get(rows.find(r=>r.type==="transport")?.selectedCandidatePairId);
+      const rx=rows.find(r=>r.type==="inbound-rtp"&&r.kind==="audio");
+      const tx=rows.find(r=>r.type==="outbound-rtp"&&r.kind==="audio");
+      if(!pair||!rx){output.textContent="Waiting for audio. Check again in a few seconds.";return}
+      const route=[pair.localCandidateId,pair.remoteCandidateId].map(id=>stats.get(id)?.candidateType||"unknown");
+      output.textContent="Audio packets · sent "+(tx?.packetsSent??0)+" · received "+rx.packetsReceived+
+        " · lost "+rx.packetsLost+" · jitter "+Math.round(rx.jitter*1000)+" ms · route "+route.join(" ↔ ");
+    }catch{if(target===call)output.textContent="Call statistics unavailable in this browser."}
   }
   async function dial(id,incoming){
     if(call&&call!==incoming){banner("Finish your current call first.");return}
-    const current=peer;
+    const current=peer,request=++requestId;
     try{
       const audio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-      if(current!==peer||!members.has(id)||blocked.has(id)||call!==(incoming||null)){
+      if(current!==peer||request!==requestId||!members.has(id)||blocked.has(id)||call!==(incoming||null)){
         audio.getTracks().forEach(t=>t.stop());return;
       }
       stream=audio;
       if(incoming)incoming.answer(stream);else watch(peer.call(id,stream));
+      monitorTransport(call);
       const track=stream.getAudioTracks()[0];track.onended=stop;
       $("voice").textContent="Voice · "+label(id);
       const mute=act($("voice"),"Mute",()=>{track.enabled=!track.enabled;mute.textContent=track.enabled?"Mute":"Unmute"});
       act($("voice"),"Hang up",stop);$("liveMic").hidden=false;
-    }catch{stop();banner("Voice unavailable. Check microphone permission and retry.")}
+      act($("voice"),"Check audio",diagnostics);
+    }catch{
+      if(current!==peer||request!==requestId||call&&call.peer!==id)return;
+      stop();banner("Voice unavailable. Check microphone permission and retry.")
+    }
   }
   call=null;
   $("liveMic").onclick=stop;

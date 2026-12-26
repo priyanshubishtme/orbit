@@ -29,4 +29,5 @@
 .race p{margin:0;font-size:13px}
 #raceGoal{font:inherit;padding:6px}
 #ranking progress{width:60%;accent-color:#326345}
+#callStats:not([hidden]){display:block;background:#e5eee4;padding:10px;font:13px/1.6 monospace;overflow-wrap:anywhere}
 #voice{position:sticky;bottom:0;background:var(--bg)}
