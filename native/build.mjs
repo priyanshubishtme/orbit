@@ -81,6 +81,7 @@ run(
     "/r:Microsoft.CSharp.dll",
     ...files.slice(0, 2).map((f) => "/r:" + resolve(out, basename(f))),
     resolve("native/Orbit.cs"),
+    resolve("native/Runtime.cs"),
     resolve("native/Tabs.cs"),
     resolve("native/Android.cs"),
   ],

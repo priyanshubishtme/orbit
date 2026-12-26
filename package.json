@@ -11,6 +11,7 @@
     "verify:server": "node native/verify.mjs --server",
     "build:site": "node download/build.mjs",
     "package:windows": "python native/package.py",
+    "verify:runtime": "node native/runtime-test.mjs",
     "site:preview": "vite preview --outDir dist/download --host 127.0.0.1 --port 4181 --strictPort",
     "build": "python guest/image.py public/vm && vite build && npm run build:site",
     "desktop:build": "vite build && npm run build:site && node native/build.mjs",

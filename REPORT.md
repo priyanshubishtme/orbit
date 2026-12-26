@@ -1,5 +1,10 @@
 # Orbit verification
 
+## Windows runtime preparation
+
+- The Windows host now prefers `runtime/node.exe` inside the Orbit folder when present, while source checkouts continue to use Node on PATH. A Windows test copied Node to an isolated folder and successfully ran it with PATH empty, then checked the source-checkout fallback. The host test build compiled.
+- The isolated Windows desktop verification passed in-app browsing, YouTube playback, a local Nora response, the reading list and Focus teardown. QEMU exited before the control channel on two attempts and recovered on a subsequent attempt; the underlying startup issue remains open. This change alone does not provide an installer or bundle a runtime.
+
 ## Landing page and preview
 
 - The homepage now keeps the introduction, feedback and FAQ; requirements, setup, and developer information have separate pages. Existing homepage links to setup and engineering sections redirect to their dedicated pages. The FAQ is the last homepage section before the footer. An unconfigured Google Forms link is hidden, while the GitHub feedback draft remains available.

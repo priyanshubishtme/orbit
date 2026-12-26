@@ -112,7 +112,7 @@ sealed partial class Orbit : Form
 
     Process Node(string args)
     {
-        return Process.Start(new ProcessStartInfo("node.exe", args) {
+        return Process.Start(new ProcessStartInfo(OrbitRuntime.Node(root), args) {
             UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root
         });
     }
