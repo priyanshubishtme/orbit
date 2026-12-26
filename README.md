@@ -27,7 +27,7 @@ The host needs additional memory for the browser, emulator and operating system.
 
 ## Choose a setup
 
-- **Try the interface.** The [preview](https://priyanshubishtme.github.io/orbit/#preview) runs in memory. Try Settings, Notes, Focus and the Nora introduction. Refresh to start over. It never boots a guest, downloads a model or accesses your installed workspace.
+- **Try the interface.** The [preview](https://priyanshubishtme.github.io/orbit/preview.html#preview) runs in memory. Try My day, a sample lesson, Settings, Notes, Focus and the Nora introduction. Refresh to start over. It never boots a guest, downloads a model or accesses your installed workspace.
 - **Use the overview.** Select the Orbit logo or press Alt+Shift+M for study time, tasks, a lesson with Notes, app shortcuts, Linux status and reduced effects.
 - **Use the study room.** Open Study room from the dock or My day. Change the scene, add today’s tasks, keep up to eight vision-board notes and start the shared Orbit Focus timer. Your room and activity stay in your local profile. Time is an estimate of activity inside Orbit.
 - **Study with a partner.** In Study room, open Study with a partner. One person creates an invite and sends the code privately. The other joins with that code and sends the reply back. The first person pastes the reply to connect. Orbit sends messages directly between the two browsers. The session ID is temporary and does not verify identity. Code exchange can reveal network addresses, Google STUN receives network information and connections can fail on restrictive networks. Messages are unmoderated and disappear on disconnect. The current feature supports two people and text, without accounts, a directory or shared activity tracking.
@@ -44,6 +44,8 @@ The host needs additional memory for the browser, emulator and operating system.
 ## Website development
 
 Run `npm ci`, `npm run build:site` and `npm run site:preview`. Open [the download guide](http://127.0.0.1:4181/). The local server also serves `/download/` after a full build. For the public build see [publishing](RUNBOOK.md#publishing-the-download-page). No database connection is needed for normal setup or local study.
+
+On Windows x64, commit all changes and run `npm run package:windows` to build the site and an unsigned `dist/download/Orbit-Windows-Source.zip` from that commit. The kit contains the source, a prebuilt Windows host and WebView2 runtime libraries and notices, but no generated guest images or model weights. The host still needs setup and its checkout folder; see `INSTALL.md` inside the kit. A plain `build:site` clears the output directory, so package again before publishing a kit.
 
 ## Windows desktop
 

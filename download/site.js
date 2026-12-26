@@ -54,7 +54,7 @@ const title=make(panel,"div","demo-title");
 const heading=make(title,"strong");
 const close=button(title,"Close window",()=>open(null),X,false);
 const pane=make(panel,"div","demo-pane");
-const apps={Settings:"Settings",Notes:"Notes",Focus:"Focus",Assistant:"Nora"};
+const apps={Me:"My day",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora"};
 for(const [id,label] of Object.entries(apps)){
  const b=button(dock,label,()=>open(id),null,false);
  b.dataset.app=id;
@@ -122,6 +122,36 @@ function open(id){
     input.type="checkbox";input.checked=state[key];
     input.onchange=()=>{state[key]=input.checked;apply()};
   }
+ }else if(id==="Me"){
+   make(pane,"b",null,"Plan a little progress");
+   make(pane,"p",null,"Add a task for this preview, then choose your focus time.");
+   const form=make(pane,"form","demo-task-form");
+   const input=make(form,"input");
+   input.ariaLabel="New preview task";input.placeholder="What would you like to study?";input.maxLength=100;
+   const add=button(form,"Add task",()=>{});add.type="submit";
+   form.onsubmit=e=>{
+     e.preventDefault();
+     const text=input.value.trim();
+     if(!text||state.tasks.length>=8)return;
+     state.tasks.push({text,done:false});open("Me");
+   };
+   const list=make(pane,"div","demo-tasks");
+   for(const task of state.tasks){
+     const row=make(list,"label","demo-task");
+     const check=make(row,"input");check.type="checkbox";check.checked=task.done;
+     check.onchange=()=>{task.done=check.checked};
+     make(row,"span",null,task.text);
+   }
+   const controls=make(pane,"div","time-controls demo-actions");
+   button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
+ }else if(id==="Academy"){
+   make(pane,"b",null,"A first step with Linux");
+   make(pane,"p",null,"A filesystem organizes files into directories. The pwd command prints the directory you are currently in.");
+   const example=make(pane,"code","demo-example","$ pwd\n/home/orbit");
+   example.setAttribute("aria-label","Example output");
+   make(pane,"p",null,"Try writing a goal for your first Linux session. The desktop Academy has lessons and real checks inside Linux.");
+   const controls=make(pane,"div","time-controls demo-actions");
+   button(controls,"Write a note",()=>open("Notes"),BookOpen);
  }else if(id==="Notes"){
    const area=make(pane,"textarea");
    area.ariaLabel="Preview note";area.placeholder="What do you want to learn today?";
@@ -151,7 +181,7 @@ function open(id){
  close.focus({preventScroll:true});
 }
 function reset(){
- state={mode:"Light",wall:"Night",twelve:false,mascot:true,note:"",until:0,left:1500,length:1500};
+ state={mode:"Light",wall:"Night",twelve:false,mascot:true,note:"",tasks:[],until:0,left:1500,length:1500};
  open(null);apply();
 }
 reset();setInterval(tick,1000);

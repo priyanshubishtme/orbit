@@ -39,6 +39,14 @@
 .switch input:before{content:"";display:block;background:white;width:1.05em;height:1.05em;border-radius:50%}
 .switch input:checked{background:#4c42ba}.switch input:checked:before{margin-left:auto}
 .demo-pane textarea{background:transparent;color:inherit;padding:9px;display:block;width:100%;height:80%;font:1.1em/1.6 Georgia,serif;border:1px solid var(--soft);border-radius:10px;resize:none;user-select:text}
+.demo-task-form{display:flex;gap:6px;margin:12px 0}
+.demo-task-form input{min-width:0;flex:1;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--soft);border-radius:9px;padding:8px;user-select:text}
+.demo-task-form button,.demo-actions button{font-size:.9em;white-space:nowrap;padding:8px 10px;border-radius:9px;background:var(--accent);color:var(--paper)}
+.demo-tasks{display:grid;gap:6px}
+.demo-task{display:flex;align-items:center;gap:8px;padding:8px;background:var(--soft);border-radius:9px;overflow-wrap:anywhere}
+.demo-task input{accent-color:var(--accent)}
+.demo-actions{justify-content:flex-start;margin-top:14px}
+.demo-example{display:block;padding:12px;border-radius:10px;color:#d7fff1;background:#1c233e;white-space:pre-wrap;user-select:text}
 .dial{display:grid;place-items:center;width:min(60%,145px);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:conic-gradient(var(--accent) var(--fill),var(--soft) 0)}
 .dial strong{display:grid;place-items:center;width:88%;height:88%;border-radius:50%;background:var(--paper);font-size:1.95em;letter-spacing:-.04em}
 .time-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}

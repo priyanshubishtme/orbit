@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Try the Orbit desktop, download the Windows source kit and set up your Linux study workspace with Nora.">
+  <meta name="description" content="Make space to focus, learn Linux and build projects with Orbit, a study desktop for Windows.">
   <meta name="theme-color" content="#faf9f5">
   <link rel="icon" href="../public/orbit.svg">
   <title>Orbit for Windows · Download and developer guide</title>
@@ -26,13 +26,13 @@
   <section class="hero">
     <div class="intro">
       <div class="platform"><span aria-hidden="true"></span> Orbit for Windows <b>·</b> x64</div>
-      <h1>A desktop<br>for <em>learning.</em></h1>
-      <p>Write code, run Linux apps and study alongside Nora, your local AI companion. Keep your lessons, notes and goals in one place.</p>
+      <h1>Make space<br>to <em>focus.</em></h1>
+      <p>A study desktop for your Windows PC. Plan your session, learn with Linux and keep notes, projects and Nora close at hand.</p>
       <div class="buttons">
-        <a class="cta" href="#install"><i data-icon="monitor"></i>Set up Orbit</a>
-        <a class="try" href="#preview"><i data-icon="play"></i>Web preview</a>
+        <a class="cta" href="./setup.html"><i data-icon="monitor"></i>Get started</a>
+        <a class="try" href="./preview.html#preview"><i data-icon="play"></i>Try the preview</a>
       </div>
-      <div class="fine">Source ZIP with Windows setup script <span>·</span> <a href="#requirements">Check your PC</a></div>
+      <div class="fine">Windows x64 · built from source <span>·</span> <a href="./requirements.html">Check your PC</a></div>
     </div>
     <div class="showcase">
       <div class="orbit-line"></div><div class="orbit-line other"></div>
@@ -45,6 +45,14 @@
     <a href="#linux"><i data-icon="terminal"></i><div><strong>Explore Linux</strong><small>Terminal and graphical apps</small></div><i data-icon="arrow"></i></a>
     <a href="#nora"><img src="../nora-orbit.png" alt="" width="55" height="51"><div><strong>Meet Nora</strong><small>Set up local AI</small></div><i data-icon="arrow"></i></a>
   </div>
+  <section class="benefits" id="features" aria-labelledby="features-title">
+    <div class="benefits-heading"><div><div class="tag">Made for learning</div><h2 id="features-title">One place for your next step.</h2></div><p>Choose what helps you focus. Orbit brings your tools together on your computer while you stay in control of your session.</p></div>
+    <div class="benefit-grid">
+      <article><i data-icon="sliders"></i><h3>Settle into a session</h3><p>Pick a focus timer, plan tasks and make the study room your own. Website restrictions apply inside the Windows Orbit browser.</p></article>
+      <article><i data-icon="terminal"></i><h3>Build with real Linux</h3><p>Run terminal commands and supported Alpine Linux apps in a local QEMU guest. Choose guest memory and networking in Settings.</p></article>
+      <article><i data-icon="book"></i><h3>Learn by doing</h3><p>Work through lessons, keep notes and practice with projects. Activity reports are estimates of your time inside Orbit.</p></article>
+    </div>
+  </section>
   <section class="setup" id="install">
     <div>
       <div class="tag">Installation</div>
@@ -57,7 +65,7 @@
       <div id="pc-setup">
       <ol>
         <li><h3>Check the requirements</h3><p>Install the tools listed in <a href="#requirements">Device requirements</a>. Close Orbit before updating an existing installation.</p></li>
-        <li><h3>Extract the entire ZIP</h3><p>Choose <b>Extract All</b> in File Explorer. Keep the resulting <code>orbit-main</code> folder in a permanent location you can write to. Your shortcuts depend on it.</p></li>
+        <li><h3>Extract the entire ZIP</h3><p>Choose <b>Extract All</b> in File Explorer. Keep the extracted Orbit folder in a permanent location you can write to. Your shortcuts depend on it.</p></li>
         <li><h3>Check your PC</h3><p>Run <code>Check Orbit.cmd</code> in the extracted folder. Follow any FIX messages and the installation guide. Check the WebView2 Runtime separately.</p></li>
         <li><h3>Run <code>Install Orbit.cmd</code></h3><p>Double-click the script inside the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
       </ol>
@@ -71,8 +79,9 @@
           <li><h3>Open Store → Android</h3><p>Choose the phone, start it and refresh devices after boot. Install a trusted Android APK or copy a file to Downloads. Back up files before deleting the virtual device.</p></li>
         </ol>
       </div>
-      <p class="kit-note">Windows source kit · unsigned · requires internet on first setup</p>
-      <a class="cta" data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip"><i data-icon="download"></i>Download source ZIP</a>
+      <p class="kit-note">Windows x64 · unsigned · requires internet on first setup</p>
+      <a class="cta" href="./Orbit-Windows-Source.zip"><i data-icon="download"></i>Download Windows kit</a>
+      <p class="package-explainer">The kit includes source, setup scripts and a prebuilt <code>Orbit.exe</code>. It is not a standalone app: run <code>Install Orbit.cmd</code> first to install dependencies, build the Linux guests and create shortcuts. Keep the extracted folder. Alternatively, get the <a data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip">source-only ZIP</a>.</p>
     </div>
     <aside id="requirements">
       <i data-icon="monitor"></i>
@@ -158,6 +167,7 @@
       <h2>Build from source</h2>
       <p>Run these commands in PowerShell on an x64 Windows PC with the prerequisites above. The setup script checks the dependencies and builds both guests.</p>
       <a href="https://github.com/priyanshubishtme/orbit#readme">Read the developer guide <i data-icon="external"></i></a>
+      <p>Want to contribute? <a href="https://github.com/priyanshubishtme/orbit/issues">Find an issue</a>, make a branch and <a href="https://github.com/priyanshubishtme/orbit/compare">open a pull request</a>. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">test report</a> for verified behavior and current limits.</p>
     </div>
     <pre><code>git clone https://github.com/priyanshubishtme/orbit.git
 cd orbit
@@ -196,11 +206,11 @@ npm run site:preview</code></pre>
     </form>
   </section>
 </main>
-<footer><a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
+<footer><a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/compare">Contribute</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
 <dialog aria-label="Orbit web preview" id="preview">
   <div class="demo-header"><strong>Orbit <span> / Web preview</span></strong><button id="reset">Reset</button><button id="exit">Close preview <i data-icon="close"></i></button></div>
   <div id="expanded"></div>
-  <p>Try the desktop, Settings, Notes and Focus. Changes disappear on refresh. Linux, full browsing and local AI require the desktop app.</p>
+  <p>Try Settings, My day, Academy, Notes and Focus. Changes disappear on refresh. This demonstration does not run Linux, browse websites or generate AI answers; those require the desktop app.</p>
 </dialog>
 <script type="module" src="./site.js"></script>
 </body></html>

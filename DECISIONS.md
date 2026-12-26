@@ -103,3 +103,8 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 - A signed file is temporary. Package lists use Alpine repositories for dependencies and can be installed again on reboot. Verify signatures before allowing local files on the transient image. No host shell receives an imported filename.
 - Match reduced effects to reported device capacity and guest RAM, with a saved user override. A reading list records only links deliberately saved by the user and omits query strings except YouTube video IDs.
 - Create a fresh Typo branch from beta commit `88eff16`, preserving the eleven beta commits absent from the earlier extraction. Keep the profile service, Titan Hunt and typing drills. Leave the old extraction branch, the original beta checkout and the PR unmerged.
+
+## Website and Windows kit
+
+- Use the existing Orbit mark in the site and desktop preview. The public preview is an isolated interactive illustration: its task list, sample lesson, settings, notes and timer do not access an installed workspace or claim to run Linux or a model.
+- Offer a Windows source kit built from a clean commit with an unsigned host executable and the WebView2 files it needs. The executable still depends on the installed checkout and local Linux setup; do not label the kit a standalone installer. Keep VM images, model weights, credentials and private files out of the archive. Preserve the separate GitHub source-only ZIP.

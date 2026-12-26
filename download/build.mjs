@@ -37,7 +37,7 @@ await build({
 const destination = resolve("dist/download");
 const html = await readFile(resolve(destination, "index.html"), "utf8");
 const pages = {
-  setup: ["Install Orbit", "#install, #guide"],
+  setup: ["Install Orbit", "#install, #sizing, #guide"],
   requirements: ["Orbit requirements", "#install, #sizing"],
   preview: ["Try Orbit", ".hero"],
   developers: ["Build Orbit", "#architecture, #developers, #feedback"],

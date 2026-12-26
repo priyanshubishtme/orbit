@@ -1,6 +1,6 @@
 # Install Orbit on Windows
 
-Orbit is an unsigned source kit for 64-bit Windows. It runs inside Windows and keeps the checkout folder. The first installation needs internet access and developer tools.
+Orbit is an unsigned source kit for 64-bit Windows. It runs inside Windows and keeps the checkout folder. The first installation needs internet access and developer tools. The Windows kit includes a prebuilt `cache/desktop/Orbit.exe`, but it is not standalone: run setup before opening it. The source-only GitHub ZIP has no executable; setup builds one.
 
 ## Before installing
 

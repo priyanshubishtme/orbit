@@ -83,7 +83,9 @@ try {
       await p.getByLabel("Show Nora").uncheck();
       assert.equal(await p.locator(".nora").isVisible(), false);
       await click("Close window");
-      await p.click(".try");
+      assert.equal(await p.locator(".cta[href='./setup.html']").count(), 1);
+      assert.equal(await p.locator(".try").getAttribute("href"), "./preview.html#preview");
+      await click("Expand preview");
       await p.waitForSelector("dialog[open]");
       await pause();
       await click("Settings");
@@ -108,10 +110,20 @@ try {
       await click("Pause");
       await click("Notes");
       assert.match(await p.getByLabel("Preview note").inputValue(), /shell/);
+      await click("My day");
+      await p.getByLabel("New preview task").fill("Practice Linux");
+      await p.getByRole("button", { name: "Add task" }).click();
+      await p.getByLabel("Practice Linux").check();
+      await click("Academy");
+      assert.match(await p.locator(".demo-example").innerText(), /pwd/);
+      await click("Write a note");
+      assert.match(await p.getByLabel("Preview note").inputValue(), /shell/);
       await p.click("#reset");
       assert.equal(await mode(), "Light");
       await click("Notes");
       assert.equal(await p.getByLabel("Preview note").inputValue(), "");
+      await click("My day");
+      assert.equal(await p.getByLabel("Practice Linux").count(), 0);
       await p.keyboard.press("Escape");
       await p.waitForSelector(".demo-panel", { state: "hidden" });
       await p.keyboard.press("Escape");
@@ -150,6 +162,7 @@ try {
       }
       for (const a of await p.locator("[data-download]").all())
         assert.equal(await a.getAttribute("href"), defaults.url);
+      assert.equal(await p.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "./Orbit-Windows-Source.zip");
       await p.click('footer a:not(.skip)[href="#top"]');
       await pause(1700);
       assert.deepEqual(errors, []);
@@ -169,6 +182,8 @@ try {
         await separate.goto(url + "requirements.html");
         await separate.click('[data-gb="4"]');
         assert.equal(await separate.innerText("#suggested"), "512 MiB");
+        await separate.goto(url + "setup.html");
+        assert.equal(await separate.locator("#sizing").isVisible(), true);
         await separate.goto(url + "preview.html#preview");
         assert.equal(await separate.locator("#preview").isVisible(), true);
         await separate.close();
