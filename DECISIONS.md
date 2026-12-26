@@ -5,6 +5,7 @@
 - The room reuses the existing Focus timer and daily tasks rather than creating a second source of progress. Room scenes and the small vision board stay in the existing local profile.
 - Partner chat uses manually exchanged WebRTC invitations, supports two peers and holds messages only in memory. The browser may expose network addresses to the peer and STUN service. The interface states these limits and does not pretend the two-person connection is a public shared room. Users choose when to connect. Cross-network reliability remains unverified.
 - Activity numbers are estimates of foreground activity inside Orbit. We do not invent operating-system-wide monitoring or claim that inaccessible embedded pages are measured precisely.
+- The updated Windows host allows only explicitly listed HTTPS hostnames for top-level Browser navigation during Focus. Lists use exact matches, can be edited before a session and do not automatically include subdomains. Existing pages close on session start. Embedded frames and external applications remain outside this control. Browser-only mode continues to block Browser during Focus.
 
 ## Desktop actions and compatibility
 
