@@ -2,7 +2,7 @@
 
 ## Published beta and web preview
 
-- [Experimental Windows installer](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-894ec12) is published as an unsigned prerelease. GitHub reports SHA-256 `e7a2679702fc1fe2dc5062e51b36b7c1fbd891b7c07b352f5f66d61adc9e4461`. The setup page links to it and keeps the developer source kit available.
+- An unsigned installer build exists in a [GitHub prerelease](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-894ec12). The public setup page now links only to the Windows source kit while the signed installer is being prepared.
 - The website preview opens the same on-demand WebGL room renderer as the desktop, with scene selection and movement controls. Chromium, Firefox and WebKit passed the production-site preview tests, including movement, settings and reset. The preview does not boot Linux or connect to a partner.
 - Canva imported a draft of the website for editing. The draft needs a visual review because image-to-design text recognition can introduce errors. No Canva edits were published to the site. Figma tools were unavailable in this session.
 - The full `npm test` suite passed, including the 90-day positive and negative checks. `npm run verify:room` passed the local room and partner tests. `node room-microphone-test.mjs --stun` sent real microphone packets with the production STUN configuration and stopped capture on disconnect. Both peers were on this PC and the selected route was host-to-host. This does not establish a connection across independent networks or verify audible quality.
