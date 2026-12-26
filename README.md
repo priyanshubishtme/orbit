@@ -2,6 +2,8 @@
 
 [Download and setup](https://priyanshubishtme.github.io/orbit/) · [Interactive web preview](https://priyanshubishtme.github.io/orbit/#preview) · [Windows source ZIP](https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip) · [Developer guide](https://priyanshubishtme.github.io/orbit/#developers)
 
+See the [installation guide](INSTALL.md) for prerequisites, resource choices, updates and backup. The [architecture guide](ARCHITECTURE.md) explains the desktop, Linux guests, storage and assistant.
+
 A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 data science labs, 10 web projects, 12 public CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 
 | Runtime | Guest RAM | Storage | Networking |
@@ -23,6 +25,10 @@ The host needs additional memory for the browser, emulator and operating system.
 ## Choose a setup
 
 - **Try the interface.** The [preview](https://priyanshubishtme.github.io/orbit/#preview) runs in memory. Try Settings, Notes, Focus and the Nora introduction. Refresh to start over. It never boots a guest, downloads a model or accesses your installed workspace.
+- **Use the overview.** Select the Orbit logo or press Alt+Shift+M for study time, tasks, a lesson with Notes, app shortcuts, Linux status and reduced effects.
+- **Learn with music.** Install Keys from Store. Pick an original song-line exercise or import audio and enter your own practice text. Player can keep imported files offline and export them separately.
+- **Try the Android companion.** Store → Android detects SDK tools and can open an existing virtual phone in a separate emulator window. Install Android Studio and create a device first. This flow has not been verified with a real virtual phone on this PC.
+- **Use another AI provider.** Open Nora → Optional AI provider, supply a compatible endpoint and model, then confirm the question before sending it. Keys stay in the current window. Providers can charge for use.
 - **Install the desktop.** Extract the ZIP and keep the whole folder. Run `Install Orbit.cmd` on 64-bit Windows. A first build needs internet and developer tools. Allow about 5 GB free plus any virtual drive. Start with 8 GB of host RAM, or 16 GB for larger guests and multiple active websites. The ZIP follows main and contains source and setup scripts. It is unsigned.
 - **Use fewer resources.** Choose a 512 MiB server guest for shell and Python. For the graphical store choose 1024 MiB or more. Settings → Sound & keys → Reduce effects and Linux refresh rate disables expensive effects and slows idle graphical refresh. It defaults on with a small guest or modest reported CPU or memory. It does not change guest RAM. The model and WebView2 use additional host memory.
 - **Save a page.** In the Windows Browser choose Read later. Close the tab to free memory, then use Home to open the saved page or mark it read. The entry includes the title and link. Only a YouTube video ID is retained from the query string. A page that requires other parameters may reopen at its base address.

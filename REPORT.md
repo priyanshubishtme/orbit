@@ -1,5 +1,16 @@
 # Orbit verification
 
+## Current development update
+
+- The 90-day QEMU suite accepted all 90 reference answers and rejected all 90 incorrect submissions in the latest run. Earlier v86 checks are recorded below.
+- The local 1.5B and 0.5B Qwen models each generated an answer in a switching test. A provider test verified a loopback request, cancellation, text rendering and key disposal. Providers require a compatible endpoint and may charge for use.
+- Keys was tested with its original instrumental loops, song-line practice, imported recordings and custom text. Player's offline audio, playback controls, markers, export and deletion passed. Recordings are stored separately from workspace backups.
+- Notes templates, checklist editing, imports and duplication passed. The study library's source exercise and Notes workflow passed. The overview was tested at widths from 320 to 1366 pixels, including Focus restrictions.
+- The Windows host's full-screen controls, download panel, YouTube playback and Linux controls passed. Android SDK detection and the missing-tools guidance passed. A real Android emulator boot, APK install and file transfer remain untested on this PC.
+- In a 512 MiB Linux guest with browser CPU throttling and two reported CPU threads, desktop-ready time was 7.0 seconds before and 5.9 seconds after the changes in individual runs. Downloaded resources decreased by about 351 KiB. These are single-run observations on this PC, not physical low-end device benchmarks.
+- The download site passed Chromium, Firefox and WebKit checks after the feedback form was added. Browser access was unavailable to publish the requested Google Form. A script is included and the site provides a GitHub feedback draft for review before posting.
+- A generated VP8 test sample failed to open in one desktop suite under concurrent testing. An isolated repeat is in progress. The current PC has also shown intermittent QEMU exits before the control channel opens. Startup recovery is bounded and the underlying cause remains unresolved.
+
 [Orbit main](https://github.com/priyanshubishtme/orbit) contains the source and tests. The [download and developer page](https://priyanshubishtme.github.io/orbit/) and [limited web preview](https://priyanshubishtme.github.io/orbit/#preview) are published on GitHub Pages. The [Windows source ZIP](https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip) contains the setup script. Downloading it does not install a signed executable.
 
 ## December 24 update

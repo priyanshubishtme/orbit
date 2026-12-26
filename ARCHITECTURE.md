@@ -1,0 +1,28 @@
+# Orbit architecture
+
+Orbit is a Windows study desktop with an optional browser edition. Its public download site is static and contains a limited in-memory demonstration. The source is in the [Orbit repository](https://github.com/priyanshubishtme/orbit).
+
+## Components
+
+| Component | Implementation | Responsibility |
+| --- | --- | --- |
+| Windows host | C#, Windows Forms and WebView2 | Hosts the desktop and separate website tabs, manages windows and downloads, and exposes selected native actions to the local workspace. |
+| Desktop | JavaScript, CSS, Vite and Lucide | Provides windows, the launcher, Academy, Notes, focus tracking and other study apps. |
+| Local service | Node.js and WebSocket | Serves the local build on loopback and connects the desktop to an isolated QEMU Linux process. |
+| Server guest | QEMU, Alpine Linux, Python and X11 | Runs real x86-64 Linux programs and tests. X11 renders graphical Linux apps into the desktop. |
+| Browser guest | v86 and Alpine Linux | Runs a separate 32-bit Linux guest inside the browser. Its capabilities and memory choices differ from server mode. |
+| Assistant | node-llama-cpp and Qwen models | Runs CPU inference on the local server. A separate optional provider panel sends only an explicitly submitted question to the chosen endpoint. |
+| Android companion | Android SDK Emulator and adb | Detects local SDK tools and launches an existing virtual device in a separate window. File transfer and APK installation use a native file picker and confirmation. |
+| Download page | Vite and GitHub Pages | Publishes setup instructions and a limited preview. Release metadata is read from Neon during publication, not from visitors. |
+
+## Data and resources
+
+The desktop preserves existing `vira` and `vira-home` browser storage keys for returning users. Settings, progress and note data are stored in the local profile. Linux home files sync to IndexedDB. An optional virtual drive is independent of the home snapshot. Player recordings use a separate IndexedDB store and need separate exports. Android virtual devices have their own files. Website accounts and downloads belong to the browser profile and each provider.
+
+Guest RAM is a limit for Linux, not the total memory used by Orbit. Windows, QEMU, WebView2, website tabs and a model consume extra host memory. The low-effects setting reduces animation and graphical refresh. Hidden website tabs use a lower WebView2 memory target. Read [INSTALL.md](INSTALL.md) for starting configurations and [REPORT.md](REPORT.md) for actual measurements.
+
+The local server binds to loopback and accepts the workspace origin for control requests. The guest can reach the internet and local network when guest networking is enabled. Only install trusted packages. Native Android actions accept emulator targets rather than arbitrary shell commands. Model weights, credentials, generated VM assets and personal data stay out of Git.
+
+## Development and checks
+
+Run `npm ci` and `npm run build` for the browser build. `npm run desktop:build` builds the Windows host. `npm run verify:site`, `npm run verify:desktop`, `npm run verify:linux`, `npm run verify:provider` and `npm run verify:media` cover different paths. The local test harness uses isolated ports and disposable workspace directories. The 90-day Linux test checks both an incorrect and a reference answer. Some imported public project stages use manual review. See [RUNBOOK.md](RUNBOOK.md), [NOTICES.md](NOTICES.md), [TODO.md](TODO.md) and [REPORT.md](REPORT.md) for operating details, licenses, remaining work and test results.
