@@ -203,7 +203,7 @@ try {
         assert.equal(await separate.locator('#phone-setup').isVisible(),true);
         await separate.click('[data-setup="pc"]');
         assert.equal(await separate.locator('#pc-setup').isVisible(),true);
-        assert.match(await separate.getByRole("link", { name: "Download experimental installer" }).getAttribute("href"), /releases\/download\/orbit-setup-beta-cc09f13\/OrbitSetup-experimental\.exe$/);
+        assert.match(await separate.getByRole("link", { name: "Download experimental installer" }).getAttribute("href"), /releases\/download\/orbit-setup-beta-894ec12\/OrbitSetup-experimental\.exe$/);
         assert.equal(await separate.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
         assert.equal(await separate.locator('[data-download]').getAttribute('href'),defaults.url);
         assert.equal(await separate.locator("#sizing").isVisible(), true);

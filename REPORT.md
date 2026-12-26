@@ -2,12 +2,13 @@
 
 ## Published beta and web preview
 
-- [Experimental Windows installer](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-cc09f13) is published as an unsigned prerelease. GitHub reports SHA-256 `9b1b054eb356c61f73c2fc57cc64cd64ead61f60d9cfe6663cabac833e66a91c`. The setup page links to it and keeps the developer source kit available.
+- [Experimental Windows installer](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-894ec12) is published as an unsigned prerelease. GitHub reports SHA-256 `e7a2679702fc1fe2dc5062e51b36b7c1fbd891b7c07b352f5f66d61adc9e4461`. The setup page links to it and keeps the developer source kit available.
 - The website preview opens the same on-demand WebGL room renderer as the desktop, with scene selection and movement controls. Chromium, Firefox and WebKit passed the production-site preview tests, including movement, settings and reset. The preview does not boot Linux or connect to a partner.
 - Canva imported a draft of the website for editing. The draft needs a visual review because image-to-design text recognition can introduce errors. No Canva edits were published to the site. Figma tools were unavailable in this session.
 - The full `npm test` suite passed, including the 90-day positive and negative checks. `npm run verify:room` passed the local room and partner tests. `node room-microphone-test.mjs --stun` sent real microphone packets with the production STUN configuration and stopped capture on disconnect. Both peers were on this PC and the selected route was host-to-host. This does not establish a connection across independent networks or verify audible quality.
 - Linux GUI verification rendered XCalc, XClock and XTerm. Nora verification ran local inference, Linux app actions and a scheduled question. WebView2 setup fixture tests, private Node runtime checks, desktop actions and a real microphone packet test from the Windows host also passed.
 - The private partner focus board was tested with two local contexts. Sharing, sorting, milestone display, withdrawal and clearing on disconnect passed. Scores are self-reported. There is no public leaderboard or hosted multi-user room directory.
+- The latest experimental installer contains the private focus board. Its isolated seeded install and update fixture passed, including preservation of personal, drive and project sentinel files. The new release uses the same online dependency provisioning as the earlier fresh-install test.
 
 ## Experimental Windows installer
 
