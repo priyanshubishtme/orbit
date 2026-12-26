@@ -113,3 +113,7 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 ## Study room and setup
 
 - Treat Vira as the user's study-room design reference and retain Orbit as the product name and preserve existing storage keys. Offer locally saved, accessible desk decoration and a small walkable WebGL view. Do not fabricate a leaderboard or represent a local chat as a hosted call.
+
+## Web circle scope
+
+Keep Linux and the Windows kit independent. Use bounded four-member circles on the static website with one-to-one calls, opt-in connections and host-only reporting. Use friendly per-circle rankings because browser timers are self-reported. Keep the private vision board separate from the existing localStorage state to avoid filling it with images.

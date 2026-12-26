@@ -25,3 +25,8 @@
 #ranking canvas{width:18%}
 }
 @media(max-height:730px) and (max-width:850px){.stage{min-height:700px}}
+.race{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;background:#ddebd8;border-left:4px solid #377949}
+.race p{margin:0;font-size:13px}
+#raceGoal{font:inherit;padding:6px}
+#ranking progress{width:60%;accent-color:#326345}
+#voice{position:sticky;bottom:0;background:var(--bg)}

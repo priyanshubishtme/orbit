@@ -11,6 +11,19 @@ const act=(root,text,fn)=>{
 };
 export function circle(snapshot){
   let peer,owner,me,pending,stream,call,deadline,last="",unread=0;
+  let race=null;
+  const baseline=new Map();
+  $("raceToggle").onclick=()=>{
+    if(!isHost()||!peer)return;
+    if(race)race=null;
+    else{
+      baseline.clear();
+      for(const p of members.values())baseline.set(p.id,p.minutes);
+      race={goal:Number($("raceGoal").value),winner:""};
+    }
+    sync();
+  };
+  const previews=new Map();
   const links=new Map(),blocked=new Set(),members=new Map();
   const banner=text=>$("network").textContent=text;
   const isHost=()=>owner===me;
@@ -38,8 +51,8 @@ export function circle(snapshot){
     me=owner=null;
     clearTimeout(deadline);stop();
     const old=peer;peer=null;old?.destroy();
-    members.clear();blocked.clear();links.clear();
-    last="";pending=false;unread=0;
+    members.clear();blocked.clear();links.clear();previews.clear();
+    race=null;baseline.clear();last="";pending=false;unread=0;
     log.replaceChildren();$("ranking").replaceChildren();
     $("lobby").hidden=false;$("party").hidden=true;
     $("cancel").hidden=true;$("count").textContent="";
@@ -57,7 +70,7 @@ export function circle(snapshot){
       room:["garden","night","tea","library","dorm","sunroom","snow","train"].includes(raw.room)?raw.room:"sunroom",
       character:["sol","nova","iris","moss","sky","ember"].includes(raw.character)?raw.character:"nova",
       minutes:Number.isInteger(raw.minutes)&&raw.minutes>=0&&raw.minutes<=1440?raw.minutes:0,
-      active:raw.active===true};
+      points:Number.isInteger(raw.points)&&raw.points>=0&&raw.points<=1440?raw.points:0,active:raw.active===true};
   }
   function label(id){return (members.get(id)?.name||"Guest")+" · "+id.slice(-4)}
   function report(id){
@@ -76,19 +89,36 @@ export function circle(snapshot){
     render();
   }
   function render(){
+    for(const id of previews.keys())if(!members.has(id))previews.delete(id);
     const list=$("ranking");list.replaceChildren();
     if(!unread)$("count").textContent=members.size+"/4";
     if(call&&!members.has(call.peer))stop();
-    const order=[...members.values()].sort((a,b)=>b.minutes-a.minutes||a.id.localeCompare(b.id));
+    $("raceSetup").hidden=!isHost();
+    $("raceGoal").hidden=!!race;
+    $("raceToggle").textContent=race?"End race":"Start race";
+    $("raceLabel").textContent=race?"First to "+race.goal+" minutes":"Room challenge";
+    $("raceInfo").textContent=race?.winner?"Winner · "+race.winner:race?"Finish a timer to score. Only minutes added since joining the race count.":isHost()?"Pick a target and invite everyone to focus.":"The host can start a focus race.";
+    const order=[...members.values()].sort((a,b)=>(race?b.points-a.points:0)||b.minutes-a.minutes||a.id.localeCompare(b.id));
     for(const [index,p] of order.entries()){
       const card=document.createElement("article");
-      const art=document.createElement("canvas");art.width=300;art.height=220;draw(art,p);
+      let art=previews.get(p.id);
+      if(!art){
+        art=document.createElement("canvas");art.width=300;art.height=220;
+        previews.set(p.id,art);
+      }
+      const key=p.room+"-"+p.character;
+      if(art.dataset.look!==key){draw(art,p);art.dataset.look=key}
       const info=document.createElement("div");
       const name=document.createElement("strong");
       name.textContent="#"+(index+1)+" "+label(p.id)+(p.id===me?" (you)":"")+(p.id===owner?" · host":"");
       const detail=document.createElement("small");
       detail.textContent=p.minutes+" min · "+p.room+" · "+(p.active?"focusing":"available");
       info.append(name,detail);card.append(art,info);
+      if(race){
+        const bar=document.createElement("progress");bar.max=race.goal;bar.value=p.points;
+        bar.ariaLabel="Race minutes for "+label(p.id);
+        info.append(bar,document.createTextNode(" "+p.points+"m"));
+      }
       if(p.id!==me&&!blocked.has(p.id)){
         act(card,"Call",()=>dial(p.id));
         if(p.id===owner)act(card,"Leave",()=>leave("Left the host’s room."));
@@ -98,7 +128,14 @@ export function circle(snapshot){
     }
   }
   function sync(){
-    render();broadcast({type:"roster",people:[...members.values()]});
+    if(race){
+      for(const p of members.values()){
+        if(!baseline.has(p.id)||baseline.get(p.id)>p.minutes)baseline.set(p.id,p.minutes);
+        p.points=p.minutes-baseline.get(p.id);
+        if(!race.winner&&p.points>=race.goal)race.winner=label(p.id);
+      }
+    }
+    render();broadcast({type:"roster",race,people:[...members.values()]});
   }
   function update(){
     if(!peer?.open||pending||(!isHost()&&!links.get(owner)?.open))return;
@@ -122,6 +159,7 @@ export function circle(snapshot){
     }else if(id===owner&&m.type==="roster"&&Array.isArray(m.people)){
       const people=m.people.slice(0,4).map(profile).filter(Boolean);
       if(!people.some(p=>p.id===me))return;
+      race=[15,25,50].includes(m.race?.goal)?{goal:m.race.goal,winner:clean(m.race.winner,30)}:null;
       clearTimeout(deadline);members.clear();
       for(const p of people)members.set(p.id,p);
       show();render();return;
@@ -156,7 +194,7 @@ export function circle(snapshot){
       if(current!==peer||links.get(id)!==link)return;
       links.delete(id);link.close();
       if(!isHost())leave("Host disconnected or room full. Check your code and retry.");
-      else{members.delete(id);sync()}
+      else{members.delete(id);baseline.delete(id);sync()}
     }
     link.on("close",drop);link.on("error",drop);
     link.on("open",()=>{if(!isHost()){pending=false;update()}});
@@ -227,6 +265,6 @@ export function circle(snapshot){
   $("liveMic").onclick=stop;
   $("hostRoom").onclick=()=>start(true);
   $("joinRoom").onclick=()=>start(false);
-  $("copyCode").onclick=()=>navigator.clipboard.writeText($("code").textContent).then(()=>banner("Copied invite code"),()=>banner("Select the invite code to copy manually."));
+  $("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText($("code").textContent);banner("Copied invite code")}catch{banner("Select the invite code to copy manually.")}};
   return update;
 }

@@ -94,7 +94,14 @@
       <div class="row"><span id="network" role="status"></span><button id="cancel" hidden>Leave circle</button></div>
       <section id="party" hidden>
         <div class="row"><code id="code"></code><button id="copyCode">Copy code</button></div>
-        <div class="circleGrid"><section><h3>Today’s leaderboard</h3><small>Self-reported · completed minutes</small><div id="ranking"></div></section>
+        <div class="race">
+          <div><strong id="raceLabel">Room challenge</strong><p id="raceInfo">Race to finish focus minutes together.</p></div>
+          <div class="row" id="raceSetup">
+            <select id="raceGoal" aria-label="Race length"><option value="15">15 min</option><option value="25">25 min</option><option value="50">50 min</option></select>
+            <button id="raceToggle">Start race</button>
+          </div>
+        </div>
+        <div class="circleGrid"><section><h3>Circle leaderboard</h3><small>Today · self-reported focus minutes</small><div id="ranking"></div></section>
         <section><h3>Room chat</h3><div id="messages" role="log"></div>
         <form class="row" id="chatForm"><input id="chatLine" maxlength="280" aria-label="Circle message" placeholder="Send a message"><button>Post</button></form>
         <div id="voice" class="row"></div><audio controls id="listen"></audio>

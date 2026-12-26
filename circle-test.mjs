@@ -22,6 +22,24 @@ try{
     console.log(name,"joined");
   }
   const [a,c,d,f]=pages;
+  const extra=await b.newPage();
+  await extra.goto(server.resolvedUrls.local[0]+"room.html");
+  await extra.click("#social");
+  await extra.fill("#invite",await a.innerText("#code"));await extra.click("#joinRoom");
+  await extra.getByText(/room full|timed out/).waitFor();
+  assert.equal(await a.locator("#ranking article").count(),4);
+  await extra.close();
+  await a.click("#raceToggle");
+  await c.getByText("First to 15 minutes").waitFor();
+  await c.keyboard.press("Escape");await c.click("[data-open=focus]");
+  await c.getByRole("button",{name:"15 min"}).click();await c.keyboard.press("Escape");
+  await c.clock.install();await c.click("#timer-toggle");
+  await c.clock.fastForward(901000);await c.clock.fastForward(1100);
+  await c.click("#social");
+  await a.getByText(/Winner · Two/).waitFor();
+  await f.getByText(/Winner · Two/).waitFor();
+  assert.match(await a.locator("#ranking article").first().innerText(),/Two/);
+  await a.click("#raceToggle");
   await c.fill("#chatLine","Study now");await c.click("#chatForm button");
   await f.getByText(/Study now/).waitFor();
   await a.locator("#ranking article").filter({hasText:"Two"}).getByText("Call").click();

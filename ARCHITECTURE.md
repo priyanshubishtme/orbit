@@ -49,3 +49,11 @@ The Windows source kit includes an unsigned host executable but still needs Node
 ## Development and checks
 
 Run `npm ci` and `npm run build` for the browser build. `npm run desktop:build` builds the Windows host. `npm run verify:site`, `npm run verify:desktop`, `npm run verify:linux`, `npm run verify:provider` and `npm run verify:media` cover different paths. The local test harness uses isolated ports and disposable workspace directories. The 90-day Linux test checks both an incorrect and a reference answer. Some imported public project stages use manual review. See [RUNBOOK.md](RUNBOOK.md), [NOTICES.md](NOTICES.md), [TODO.md](TODO.md) and [REPORT.md](REPORT.md) for operating details, licenses, remaining work and test results.
+
+## Web study circles
+
+The static room page loads the PeerJS client only when creating or joining a circle. PeerJS Cloud handles signaling. Direct WebRTC connections can reveal network addresses. A host browser relays chat and validated presence snapshots to up to three other browsers. Audio uses a separate direct peer call. The host never needs to forward a group audio mix. If signaling or the host disappears, participants must reconnect. No managed relay or uptime guarantee is included.
+
+The circle module bounds the visible message log to 60 entries and drops a link exceeding 20 messages per three-second window. It skips sends when the transport buffer is backed up. Each participant publishes a profile only when it changes. Thumbnail canvases are reused until the room or avatar changes. Activity, tasks, pin contents, image files and private goals stay local. Only the nickname, session ID, character, room, current focus flag, daily minute total, race state, chat and explicit reports are exchanged as application data.
+
+The limits apply per circle. The client cannot enforce verified identities, accurate scores or protection against a malicious host. A service-wide deployment would need capacity testing, independent moderation and managed signaling and relays.
