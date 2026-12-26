@@ -151,7 +151,7 @@ sealed partial class Orbit : Form
             await shell.EnsureCoreWebView2Async(desktop);
             var core = shell.CoreWebView2;
             core.Settings.AreHostObjectsAllowed = false;
-            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = true;
             core.Settings.IsZoomControlEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
             ObserveDownloads(core);

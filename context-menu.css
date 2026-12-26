@@ -1,0 +1,5 @@
+.orbit-context{position:fixed;z-index:100100;min-width:220px;max-width:min(300px,calc(100vw - 8px));padding:7px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 35px #0b142f55}
+.orbit-context strong{display:block;padding:8px 10px;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orbit-context button{width:100%;justify-content:flex-start;gap:10px;text-align:left;background:transparent;border-radius:9px;padding:9px 10px;font-size:.88rem}
+.orbit-context button:hover,.orbit-context button:focus-visible{background:var(--high);color:var(--green)}
+.orbit-context svg{width:17px;height:17px;flex:none}

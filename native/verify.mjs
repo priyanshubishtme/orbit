@@ -35,6 +35,7 @@ try {
     throw Error("Could not start the isolated Orbit test server");
   const suites = {
     "--provider": ["provider"],
+    "--file-actions": ["server"],
     "--budget": ["budget"],
     "--storage": ["storage"],
     "--nano": ["nano"],

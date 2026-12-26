@@ -1,4 +1,5 @@
 import { overview } from "./overview.js";
+import { contextMenu } from "./context-menu.js";
 import { fileView, codeSurface } from "./workspace.js";
 import { monitor, fileDrive } from "./system.js";
 import { FileText, Archive, Layers, ChartColumn } from "lucide";
@@ -296,6 +297,7 @@ function refreshDesk() {
 refreshDesk();
 const walkthrough = tour(tools);
 overview(tools, me, economical, refreshDesk);
+contextMenu({ launch, windows, hide });
 const chip = $("#status");
 chip.title = "View Linux resources";
 chip.role = "button";

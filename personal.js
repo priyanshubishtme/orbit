@@ -5,6 +5,7 @@ import { appIcon } from "./art.js";
 import {
   createElement,
   Timer,
+  CircleUserRound,
   CheckCheck,
   NotebookPen,
   ArrowUpRight,
@@ -114,7 +115,13 @@ export function personal({
     const s = Math.max(0, Math.ceil((profile.until - Date.now()) / 1000));
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   };
-  const nav = btn($("header"), "Me", () => launch("Me"), null, "session");
+  const nav = btn(
+    $("header"),
+    "Me",
+    () => launch("Me"),
+    CircleUserRound,
+    "session",
+  );
   const desk = el($("main"), "div", null, "desktop");
   const actions = el(desk, "div", null, "shortcuts");
   const options = [
@@ -127,6 +134,7 @@ export function personal({
     const shortcut = btn(actions, key === "Display" ? "Linux apps" : key, () =>
       launch(key),
     );
+    shortcut.dataset.app = key;
     shortcut.prepend(appIcon(key));
   }
   const dateLine = el(desk, "div", null, "deskdate");
@@ -305,7 +313,7 @@ export function personal({
           : "evening") +
       ", " +
       state.name;
-    nav.textContent = focused() ? "Focus  " + countdown() : "My day";
+    nav.lastChild.textContent = focused() ? "Focus  " + countdown() : "My day";
   }
   function addTask(text) {
     if (text.trim())

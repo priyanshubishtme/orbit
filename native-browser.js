@@ -161,10 +161,15 @@ export function nativeBrowser(
     }
   };
   const mark = btn(actions, "Bookmark", () => control("bookmark"), Star);
-  btn(actions, "Favorites", () => {
-    if (active.url) newTab();
-    surface.querySelector(".web-saved")?.scrollIntoView();
-  });
+  btn(
+    actions,
+    "Favorites",
+    () => {
+      if (active.url) newTab();
+      surface.querySelector(".web-saved")?.scrollIntoView();
+    },
+    Library,
+  );
   btn(
     actions,
     "Take notes",
@@ -611,7 +616,7 @@ export function nativeBrowser(
         if (!w.hidden && +w.style.zIndex > +host.style.zIndex)
           holes.push(rect(w));
       for (const w of document.querySelectorAll(
-        "aside:not([hidden]),#toast:not([hidden]),#dock-tip:not([hidden])",
+        "aside:not([hidden]),#toast:not([hidden]),#dock-tip:not([hidden]),.orbit-context:not([hidden])",
       ))
         holes.push(rect(w));
     }
@@ -636,7 +641,9 @@ export function nativeBrowser(
   const changes = new MutationObserver((records) => {
     if (
       records.some(({ target }) =>
-        target.matches("body,dialog,main,.window,aside,#toast,#dock-tip"),
+        target.matches(
+          "body,dialog,main,.window,aside,#toast,#dock-tip,.orbit-context",
+        ),
       )
     )
       schedule();

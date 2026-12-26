@@ -34,7 +34,13 @@ try {
       mimeType: "text/plain",
       buffer: Buffer.from("print(6*7)"),
     });
-  await click("Files", "test.py");
+  await p
+    .locator('#Files .entry[data-path="test.py"]')
+    .click({ button: "right" });
+  await p
+    .getByRole("menu", { name: "Actions" })
+    .getByRole("menuitem", { name: "Open" })
+    .click();
   await click("Editor", "Run saved file");
   await p.getByText(/42\s+Exit 0/).waitFor();
   console.log("Editor ran imported Python");

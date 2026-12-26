@@ -1,6 +1,10 @@
 #Browser:not(.full),#Player:not(.full){left:max(3%,calc(50% - 510px));width:min(94%,1020px);top:3%;height:94%}
 #Browser .panel{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .web-tabs,.web-tabs>div,.web-actions,.web-address{display:flex;gap:4px;align-items:center}
+.web-address{gap:6px;border-bottom:1px solid var(--line)}
+.web-actions{gap:6px;padding-block:7px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+#Browser .web-actions button svg{color:var(--green);flex:none}
+#Browser .web-address input:focus{outline:2px solid var(--green);outline-offset:-2px}
 .web-tabs,.web-actions,.web-address{flex:none;padding:5px 12px;overflow:auto}
 .web-tabs{background:var(--shade);padding-bottom:0}
 .web-tabs>div{flex:none;background:transparent;border-radius:12px 12px 0 0}
@@ -58,6 +62,7 @@ body[data-desktop] #Browser .web-tabs>div button:first-child svg{vertical-align:
 #Browser.immersive .web-exit{position:absolute;right:7px;top:5px;font-size:.83rem}
 #Browser .web-exit[hidden]{display:none}
 @container(max-width:480px){.web-home .web-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#Browser .web-actions button{border:1px solid var(--line);border-radius:10px;gap:6px;background:var(--shade);padding:7px 10px}
 @media(max-height:780px){.web-surface .web-home{padding:12px 22px}.web-hero{padding:16px 24px}.web-hero h1{margin:5px 0 12px;font-size:1.8rem}.web-hero small{display:none}.web-hero .web-launch{margin-top:8px}.web-home .web-quick{margin:10px 0;gap:8px}.web-home .web-quick button{flex-direction:row;padding:9px 5px}.web-home .web-quick svg{width:28px;height:28px;padding:5px}}
 body:has(#Browser.immersive) nav{visibility:hidden}
 
