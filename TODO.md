@@ -34,7 +34,7 @@
 - Publish and link the Google Form. A form creation script exists in `download/feedback.gs`, but a signed-in Google account was unavailable to publish it. The site offers a public GitHub issue draft with an explicit review step.
 - Test the Android companion with a real Android SDK, virtual device, signed APK and file transfer. This PC reported that the SDK tools were absent. The emulator runs in a separate window and needs its own storage and resources.
 - Test low-resource behavior on physical low-end PCs. The browser CPU-throttling and small-guest measurements do not establish a hardware minimum.
-- Investigate the intermittent video test demuxer error. One desktop test failed opening a generated VP8 sample under concurrent load. Earlier playback checks passed. Repeat the isolated desktop suite and track any remaining failure.
+- Monitor the intermittent video test demuxer error. One generated VP8 sample failed under concurrent load. The isolated desktop suite subsequently passed playback, though the cause of the earlier failure was not established.
 
 - Windows shortcuts require an x64 checkout with local dependencies. There is no signed standalone installer or macOS or Linux desktop package. Some sign-ins, redirects, protected media and external protocols remain provider-dependent.
 - Investigate the intermittent pre-control QEMU exit under load. Diskless startup retries are bounded. Persistent-disk sessions may need manual recovery.
