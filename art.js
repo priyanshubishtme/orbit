@@ -116,6 +116,11 @@ const paint = {
     "#172135",
     '<rect x="9" y="12" width="46" height="33" rx="5" fill="#b3daff"/><path d="M12 41 27 24 36 34 43 27 52 41" fill="#5087ec"/><path d="M31 45v6m-10 1h22" stroke="white" stroke-width="4" stroke-linecap="round"/>',
   ],
+  "Study room": [
+    "#81e5cd",
+    "#247b85",
+    '<path d="M10 31 32 13l22 18v22H10Z" fill="#e8fff4"/><path d="M18 28h28v25H18Z" fill="#51b59c"/><rect x="25" y="32" width="14" height="21" rx="4" fill="#ffffff"/><circle cx="32" cy="23" r="4" fill="#ffd698"/>',
+  ],
 };
 let uid = 0;
 export function appIcon(name) {

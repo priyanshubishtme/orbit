@@ -83,6 +83,7 @@ export function personal({
       "Calculator",
       "Board",
       "Focus",
+      "Study room",
     ].includes(name)
       ? "Study"
       : "Other");
@@ -98,6 +99,7 @@ export function personal({
     "Documents",
     "Board",
     "Focus",
+    "Study room",
     "Soundscape",
     "Player",
     ...(!live.network ? ["Terminal"] : []),
@@ -506,6 +508,7 @@ export function personal({
       "primary",
     );
     btn(rec, "Refresh", refresh);
+    btn(rec, "Open study room", () => launch("Study room"), BookOpen);
     el(
       focusArea,
       "p",

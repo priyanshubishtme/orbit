@@ -1,5 +1,6 @@
 import { overview } from "./overview.js";
 import { contextMenu } from "./context-menu.js";
+import { studyRoom } from "./study-room.js";
 import { fileView, codeSurface } from "./workspace.js";
 import { monitor, fileDrive } from "./system.js";
 import { FileText, Archive, Layers, ChartColumn } from "lucide";
@@ -201,6 +202,7 @@ const icons = {
   Flashcards: Layers,
   DataLab: ChartColumn,
   Documents: FileText,
+  "Study room": Timer,
 };
 if (!validApps(state.myApps, icons)) state.myApps = [];
 const websiteApps = () => state.myApps?.filter((a) => a.url) || [];
@@ -213,6 +215,7 @@ const names = () => [
     .slice(1, 12)
     .filter((n) => n !== "Assistant" || hostServer),
   ...(linux.enabled ? ["Display"] : []),
+  "Study room",
   ...state.apps,
   ...(state.myApps || []).filter((a) => a.file).map((a) => a.name),
 ];
@@ -436,6 +439,7 @@ function launch(name) {
     Display: linux.display,
     Academy: academy,
     Me: me.me,
+    "Study room": (panel) => studyRoom(panel, tools, me),
     ...studyApps,
     Files: files,
     Editor: editor,
