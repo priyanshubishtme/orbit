@@ -13,7 +13,7 @@ Orbit is a Windows study desktop with an optional browser edition. Its public do
 | Browser guest | v86 and Alpine Linux | Runs a separate 32-bit Linux guest inside the browser. Its capabilities and memory choices differ from server mode. |
 | Assistant | node-llama-cpp and Qwen models | Runs CPU inference on the local server. A separate optional provider panel sends only an explicitly submitted question to the chosen endpoint. |
 | Android companion | Android SDK Emulator and adb | Detects local SDK tools and launches an existing virtual device in a separate window. File transfer and APK installation use a native file picker and confirmation. |
-| Download page | Vite and GitHub Pages | Publishes setup instructions and a limited preview. Release metadata is read from Neon during publication, not from visitors. |
+| Download page | Vite and GitHub Pages | Publishes setup instructions, the experimental installer link and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
 
 ## Data and resources
 
@@ -33,7 +33,7 @@ Home changes sync to the profile, while an attached virtual disk and Player reco
 
 ## Setup boundaries
 
-The Windows source kit includes an unsigned host executable but still needs Node, Python, WebView2 and QEMU or 7-Zip. `Install Orbit.cmd` checks the prerequisites, builds the guests and app, and creates shortcuts. The public web preview has its own temporary state; it does not start the service, guest or model and does not access an installed profile. A fully self-contained one-click installer is not yet available.
+The Windows source kit includes an unsigned host executable but still needs Node, Python, WebView2 and QEMU or 7-Zip. `Install Orbit.cmd` checks the prerequisites, builds the guests and app, and creates shortcuts. The experimental online installer bundles Node, Python and 7-Zip and downloads the remaining dependencies. It stages updates and retains the previous installation as a backup. A clean-PC install and missing WebView2 provisioning still need verification. The public web preview has its own temporary state; it does not start the service, guest or model and does not access an installed profile.
 
 ## Development and checks
 

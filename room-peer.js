@@ -1,8 +1,8 @@
-import { UsersRound, Copy, Link2, X, Mic, MicOff } from "lucide";
+import { UsersRound, Copy, Link2, X, Mic, MicOff, Trophy } from "lucide";
 import "./room-peer.css";
 
 // Codes and messages are held in memory and discarded on disconnect.
-export function roomPeer(root, { el, btn, signal, notice }) {
+export function roomPeer(root, { el, btn, signal, notice, focusMinutes }) {
   const panel = el(root, "details", null, "room-peer");
   el(panel, "summary", "Study with a partner");
   el(
@@ -76,6 +76,38 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   audio.controls = true;
   audio.ariaLabel = "Partner audio";
   audio.hidden = true;
+  const scores = el(chat, "section", null, "peer-scores");
+  el(scores, "h3", "Partner focus board");
+  el(scores, "p", "Optionally share today’s tracked focus minutes with this partner. Scores are self-reported and clear on disconnect.");
+  const shareScore = btn(scores, "Share focus minutes", () => {
+    if (channel?.readyState !== "open") return;
+    const minutes = focusMinutes();
+    if (minutes === null || !Number.isInteger(minutes) || minutes < 0 || minutes > 1440) return;
+    channel.send(JSON.stringify({ type: "focus-score", minutes }));
+    ownScore = minutes;
+    paintScores();
+  }, Trophy);
+  const clearScore = btn(scores, "Stop sharing score", () => {
+    if (channel?.readyState !== "open" || ownScore === null) return;
+    channel.send(JSON.stringify({ type: "focus-score-clear" }));
+    ownScore = null;
+    paintScores();
+  });
+  const scoreList = el(scores, "ol", null, "peer-score-list");
+  let ownScore = null, partnerScore = null;
+  function paintScores() {
+    shareScore.disabled = focusMinutes() === null;
+    clearScore.hidden = ownScore === null;
+    scoreList.replaceChildren();
+    const rows = [["You", ownScore], ["Partner", partnerScore]]
+      .filter(([, minutes]) => minutes !== null)
+      .sort((a, b) => b[1] - a[1]);
+    for (const [name, minutes] of rows) {
+      const row = el(scoreList, "li", name + " · " + minutes + " min");
+      if (minutes >= 15) el(row, "small", " · 15-minute milestone");
+    }
+    if (!rows.length) el(scoreList, "li", "No scores shared yet.");
+  }
   const messages = el(chat, "div", null, "peer-messages");
   messages.setAttribute("role", "log");
   messages.ariaLabel = "Partner messages";
@@ -141,6 +173,8 @@ export function roomPeer(root, { el, btn, signal, notice }) {
     create.disabled = join.disabled = false;
     output.value = remote.value = text.value = "";
     messages.replaceChildren();
+    ownScore = partnerScore = null;
+    paintScores();
   }
   initial();
   function end(message = "Disconnected. Messages were cleared.") {
@@ -170,11 +204,23 @@ export function roomPeer(root, { el, btn, signal, notice }) {
       status.textContent = "Connected to one partner";
       exchange.hidden = true;
       chat.hidden = false;
+      paintScores();
     };
     channel.onmessage = ({ data: raw }) => {
       if (typeof raw !== "string" || raw.length > 2000) return;
       try {
         const packet = JSON.parse(raw);
+        if (packet.type === "focus-score" && Number.isInteger(packet.minutes) &&
+            packet.minutes >= 0 && packet.minutes <= 1440) {
+          partnerScore = packet.minutes;
+          paintScores();
+          return;
+        }
+        if (packet.type === "focus-score-clear") {
+          partnerScore = null;
+          paintScores();
+          return;
+        }
         if (
           packet.type === "message" &&
           typeof packet.text === "string" &&

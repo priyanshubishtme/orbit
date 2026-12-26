@@ -9,7 +9,7 @@ const server = await createServer({
 const browser = await chromium.launch({ channel: "msedge" });
 try {
   await server.listen();
-  async function participant() {
+  async function participant(focus) {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.setDefaultTimeout(25000);
@@ -19,8 +19,10 @@ try {
     await page.routeWebSocket("**/linux", (socket) =>
       socket.onMessage(() => {}),
     );
-    await page.addInitScript(() => {
-      localStorage.vira ??= JSON.stringify({ engine: "Server", ram: 512 });
+    await page.addInitScript(focus => {
+      const now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("-");
+      localStorage.vira ??= JSON.stringify({ engine: "Server", ram: 512,
+        personal: { tracking: true, days: { [day]: { usage: {}, sites: {}, focus } } } });
       const Peer = window.RTCPeerConnection;
       window.RTCPeerConnection = class extends Peer {
         constructor() {
@@ -42,14 +44,14 @@ try {
         return stream;
       };
       window.testMicrophoneRequests = () => requested;
-    });
+    }, focus);
     await page.goto(server.resolvedUrls.local[0]);
     await page.click('nav [title="Study room"]');
     await page.getByText("Study with a partner").click();
     return page;
   }
-  const a = await participant(),
-    b = await participant();
+  const a = await participant(900),
+    b = await participant(1800);
   await a.getByRole("button", { name: "Create invite" }).click();
   await a.getByLabel("Your connection code").waitFor();
   const invite = await a.getByLabel("Your connection code").inputValue();
@@ -66,6 +68,16 @@ try {
   await a.getByRole("button", { name: "Connect", exact: true }).click();
   await a.getByText("Connected to one partner").waitFor();
   await b.getByText("Connected to one partner").waitFor();
+  await a.getByRole("button", { name: "Share focus minutes" }).click();
+  await b.getByRole("button", { name: "Share focus minutes" }).click();
+  await a.getByText("Partner · 30 min", { exact: false }).waitFor();
+  await b.getByText("Partner · 15 min", { exact: false }).waitFor();
+  assert.match(await a.locator(".peer-score-list li").first().innerText(), /Partner · 30 min/);
+  assert.match(await b.locator(".peer-score-list li").first().innerText(), /You · 30 min/);
+  await a.getByRole("button", { name: "Stop sharing score" }).click();
+  await b.getByText("Partner · 15 min", { exact: false }).waitFor({ state: "hidden" });
+  await a.getByRole("button", { name: "Share focus minutes" }).click();
+  await b.getByText("Partner · 15 min", { exact: false }).waitFor();
   assert.equal(await a.evaluate(() => window.testMicrophoneRequests()), 0);
   assert.equal(await b.evaluate(() => window.testMicrophoneRequests()), 0);
   await a.evaluate(() => { window.testDenyMicrophone = true; });
@@ -100,6 +112,7 @@ try {
   assert.equal(await b.evaluate(() => window.testAudioStream.getAudioTracks()[0].readyState), 'ended');
   assert.equal(await a.locator(".peer-messages").textContent(), "");
   assert.equal(await b.locator(".peer-messages").textContent(), "");
+  assert.match(await b.locator(".peer-score-list").innerText(), /No scores shared yet/);
   assert.ok(
     !(await a.evaluate(() => localStorage.vira)).includes("Ready to study"),
   );

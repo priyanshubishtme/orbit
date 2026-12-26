@@ -231,7 +231,10 @@ export function studyRoom(
     visionInput.focus();
   };
   visionInput.oninput = () => visionInput.setCustomValidity("");
-  roomPeer(root, { el, btn, signal, notice });
+  roomPeer(root, {
+    el, btn, signal, notice,
+    focusMinutes: () => profile.tracking ? Math.floor((me.today().focus || 0) / 60) : null,
+  });
   const bottom = el(root, "div", null, "room-privacy");
   el(
     bottom,

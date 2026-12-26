@@ -13,3 +13,6 @@
 .peer-messages .peer-mine{align-self:end;background:var(--high)}.peer-messages small{color:var(--muted);font-size:.72rem}.peer-messages p{margin:4px 0;white-space:pre-wrap}
 .peer-chat form{flex-wrap:nowrap}.peer-chat input{min-width:0;flex:1}
 .peer-voice-controls{gap:8px;flex-wrap:wrap}.peer-voice-status{font-weight:650;color:var(--green)}.peer-chat audio{max-width:100%;margin:10px 0}
+.peer-scores{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--shade)}
+.peer-scores h3{margin:0;font-size:1rem}.peer-scores p,.peer-score-list{font-size:.85rem;color:var(--muted)}
+.peer-score-list{padding-left:22px;margin:10px 0 0}.peer-score-list li{padding:4px 0}.peer-score-list small{color:var(--green)}
