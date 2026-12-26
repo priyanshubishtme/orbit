@@ -1,5 +1,12 @@
 # Orbit verification
 
+## Study workflow and site update
+
+- The site now has dedicated [installation](https://priyanshubishtme.github.io/orbit/setup.html), [requirements](https://priyanshubishtme.github.io/orbit/requirements.html), [preview](https://priyanshubishtme.github.io/orbit/preview.html) and [developer](https://priyanshubishtme.github.io/orbit/developers.html) pages. Existing links to the landing page and its sections remain available. Chromium, Firefox and WebKit checks covered each page, its navigation and the preview.
+- Me places today's tasks and Focus controls before the longer roadmap and activity reports. A browser test checked task completion across reload. Linux settings now show which configuration is running and when changes need a reboot. A test checked that the Editor keeps an unsaved draft when a settings restart is requested.
+- The Linux server suite exercised terminal commands, a Python file opened and run in Editor, home persistence, XCalc, XClock, XTerm, Nano and several Alpine packages. It installed, opened and removed Xeyes, and verified that a selected package reinstalled after a networked reboot. The full suite includes additional course and project checks.
+- An Editor connection message now explains when Linux is starting or offline and provides access to Terminal recovery. The startup issue described below is still being investigated. Compatibility with every Alpine package and every website cannot be inferred from the tested examples.
+
 ## Current development update
 
 - The 90-day QEMU suite accepted all 90 reference answers and rejected all 90 incorrect submissions in the latest run. Earlier v86 checks are recorded below.
