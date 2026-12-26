@@ -13,6 +13,7 @@
     "site:preview": "vite preview --outDir dist/download --host 127.0.0.1 --port 4181 --strictPort",
     "build": "python guest/image.py public/vm && vite build && npm run build:site",
     "desktop:build": "vite build && npm run build:site && node native/build.mjs",
+    "desktop:stage": "vite build --emptyOutDir false && npm run build:site && node native/build.mjs --staged",
     "desktop": "node native/start.mjs",
     "desktop:install": "npm run desktop:build && cache\\desktop\\Orbit.exe --install-shortcuts",
     "verify:labs": "node native/verify.mjs --labs",

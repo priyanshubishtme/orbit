@@ -60,7 +60,9 @@ for (const file of files) {
 }
 await import("./icon.mjs");
 const test = process.argv.includes("--test");
-const exe = resolve(out, test ? "OrbitTest.exe" : "Orbit.exe");
+const staged = process.argv.includes("--staged");
+if (test && staged) throw Error("Choose either a test or a staged build.");
+const exe = resolve(out, test ? "OrbitTest.exe" : staged ? "Orbit-update.exe" : "Orbit.exe");
 run(
   resolve(process.env.WINDIR, "Microsoft.NET/Framework64/v4.0.30319/csc.exe"),
   [

@@ -26,4 +26,6 @@ Save work in every app. Use Settings to export the workspace and keep that backu
 
 Close Orbit and stop its existing local server before updating the same folder. Back up first, update the files, then run `Install Orbit.cmd` again. See [RUNBOOK.md](RUNBOOK.md) for startup and drive backup details. If Linux stops, open Terminal and use Retry Linux. If graphical apps fail, select Server with at least 1024 MiB and reboot. Enable guest networking only when required for packages. Package selections need internet to reinstall on a fresh guest.
 
+Developers can build `npm run desktop:stage` while an earlier desktop is open. It creates `cache/desktop/Orbit-update.exe` without replacing the running executable. Save work and close the open Orbit window before launching that staged build. Existing shortcuts still point to `Orbit.exe`. Run the standard installer after closing Orbit when ready to update those shortcuts and the standard executable.
+
 The preview at the [download page](https://priyanshubishtme.github.io/orbit/#preview) demonstrates the interface without starting Linux or Nora. For remaining limitations and verification, read [TODO.md](TODO.md) and [REPORT.md](REPORT.md).
