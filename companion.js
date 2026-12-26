@@ -1,7 +1,7 @@
 import { BookOpen, CirclePlay, PackagePlus, ChartColumn } from "lucide";
 import "./companion.css";
 
-import mascot from "./nora.png";
+import mascot from "./nora-orbit.png";
 function nori() {
   const img = new Image();
   img.src = mascot;

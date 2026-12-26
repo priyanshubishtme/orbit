@@ -1,4 +1,4 @@
-import mascot from "./nora.png";
+import mascot from "./nora-orbit.png";
 import { Compass, ArrowRight, X, ArrowLeft } from "lucide";
 
 export function tour({ el, btn, live, hostServer, launch }) {

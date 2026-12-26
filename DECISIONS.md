@@ -1,5 +1,11 @@
 # Orbit decisions
 
+## Desktop actions and compatibility
+
+- Package labels describe checked examples and unverified packages. An Alpine catalog match alone does not establish whether a program will launch or satisfy its runtime requirements.
+- Right-click menus reuse the existing actions for desktop shortcuts, windows and files. Text fields and website surfaces keep their own context menus. Focus restrictions and existing confirmation prompts remain in effect.
+- Generated `nora-orbit.png` as a transparent original character with the image generation tool. The prompt requested a calm floating indigo and teal guide with an orbital ring, restrained copper details, no text and no childlike proportions. The earlier character remains in the repository for history.
+
 Orbit is the product name across the site, guest and lessons. This release changes only Orbit. The archived workspaces, private references, recordings, credentials, generated guests and local drives stay outside Git. The wallpaper and icon are original. The study desktop draws on the supplied recordings and screenshots.
 
 ## Continuity

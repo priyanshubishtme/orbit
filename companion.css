@@ -1,4 +1,9 @@
 .nori { display:inline-block; width:92px; flex:none; filter:drop-shadow(0 7px 9px #08122d44) }
+.nori{aspect-ratio:3/2;object-fit:contain}
+.provider label{display:grid;gap:4px;margin:12px 0;font-size:.87rem;font-weight:600}
+.provider input,.nora-models select{min-width:0;max-width:100%}
+.nora-models{margin-block:12px}
+.api-output:not(:empty){padding:14px;margin-top:14px;border-radius:12px;background:var(--shade);line-height:1.65;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
  .summon .nori{animation:drift 4s ease-in-out infinite;transition:scale .25s}
  .summon:hover .nori{scale:1.14}
@@ -20,21 +25,17 @@
 }
 .summon:hover > span:first-child { background:#243450 }
 @media(max-width:960px) { .summon > span:first-child{display:none} .summon .nori{width:72px} }
-@media(max-width:760px) { .provider label{display:grid;gap:4px;margin:12px 0;font-size:.87rem;font-weight:600}
-.provider input,.nora-models select{min-width:0;max-width:100%}
-.nora-models{margin-block:12px}
-.api-output:not(:empty){padding:14px;margin-top:14px;border-radius:12px;background:var(--shade);line-height:1.65;overflow-wrap:anywhere}
-.summon{position:static;order:2} .summon .nori{width:62px} }
+@media(max-width:760px) { .summon{position:static;order:2} .summon .nori{width:72px} }
 #Assistant.window:not(.full):not([data-snap]){
  left:max(2%,calc(98% - 464px));top:max(2%,calc(98% - 680px));width:min(96%,464px);height:min(96%,680px);
  border-radius:26px 26px 6px 26px
 }
 #Assistant .panel {padding:16px}
 #Assistant .panel .nori-welcome {
- display:flex;align-items:center;background:radial-gradient(ellipse at 20% 0,#824c32,transparent 90%),#1a2038;
- color:#fff;border-radius:18px;padding:12px;gap:12px;font-size:.92rem;overflow-wrap:anywhere
+ display:flex;align-items:center;background:radial-gradient(ellipse at 15% 40%,#17696088,transparent 65%),linear-gradient(130deg,#18233c,#22294c);
+ color:#fff;border:1px solid #b0ebd733;border-radius:20px;padding:16px;gap:12px;font-size:.92rem;overflow-wrap:anywhere
 }
-.nori-welcome small{color:#ffd492;letter-spacing:.1em;font-size:.72rem}
+.nori-welcome small{color:#b6f4db;letter-spacing:.1em;font-size:.72rem}
 #Assistant .nori-welcome h1{margin:1px 0;font-size:1.55rem;color:#fff6df}
 .nori-choices {display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
 #Assistant .nori-choices button{margin:0;background:var(--shade);font-size:.91rem;padding:10px 12px}
@@ -107,3 +108,6 @@
  #Assistant .nori-choices button{flex-direction:row}
  #Assistant .panel .nori-welcome .nori{width:70px}
 }
+#Assistant .panel .nori-welcome .nori{width:142px;transform:translateY(8px) scale(1.22)}
+#Assistant .nori-welcome small{color:#b8f6dc}
+@container(max-width:360px){#Assistant .panel .nori-welcome .nori{width:102px;transform:translateY(6px) scale(1.14)}}
