@@ -2,6 +2,8 @@
 
 ## Published beta and web preview
 
+- A [signed MSIX test bundle](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-msix-test-894ec12) is available beside the Windows source kit. Its SHA-256 is `9f54df7720f705c7d578c3712190eaff3414f3e1ec1639036cdda1c41ee234d0`. The signature verified, the bundled EXE hash matched the previously tested online installer, and Windows lists `Orbit.Setup` as installed on the developer PC. The signer is a self-signed test certificate, trusted locally. An independent Windows device needs explicit certificate trust. Launching Setup from the MSIX, a fresh machine install and cross-network voice remain untested.
+
 - An unsigned installer build exists in a [GitHub prerelease](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-894ec12). The public setup page now links only to the Windows source kit while the signed installer is being prepared.
 - The website preview opens the same on-demand WebGL room renderer as the desktop, with scene selection and movement controls. Chromium, Firefox and WebKit passed the production-site preview tests, including movement, settings and reset. The preview does not boot Linux or connect to a partner.
 - Canva imported a draft of the website for editing. The draft needs a visual review because image-to-design text recognition can introduce errors. No Canva edits were published to the site. Figma tools were unavailable in this session.

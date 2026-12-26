@@ -20,7 +20,7 @@ The host needs additional memory for the browser, emulator and operating system.
 
 ## Quick start on Windows
 
-The public [Windows kit](https://priyanshubishtme.github.io/orbit/setup.html) contains source and a desktop host and runs setup from its extracted folder. A separately built installer is awaiting a signed release before it is linked from the website. See [installer instructions](INSTALL.md#experimental-online-installer) for its build and test status.
+The [download page](https://priyanshubishtme.github.io/orbit/setup.html) offers a signed test MSIX bundle and the Windows source kit. The bundle contains an Orbit Setup app that downloads the desktop and Linux dependencies. Its self-signed certificate must be trusted on each Windows device. It is suitable for testing, not a public trusted publisher release. See [installer instructions](INSTALL.md#experimental-online-installer) for setup and test status.
 
 1. If you have the shortcut, open **Orbit** from Start. Choose **Tour** in the top bar. Press **Alt+O** to talk to Nora. Click the Linux status for a live resource monitor.
 2. On a new x64 PC, install [Node.js 24+](https://nodejs.org/), [Python 3.11+](https://www.python.org/downloads/windows/) with `python` on PATH and [7-Zip](https://www.7-zip.org/) or QEMU. Windows needs the WebView2 Evergreen Runtime, Windows tar and the .NET Framework 4.x compiler. Edge is used for test automation.

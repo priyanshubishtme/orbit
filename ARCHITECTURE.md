@@ -4,6 +4,16 @@ Orbit is a Windows study desktop with an optional browser edition. Its public do
 
 ## Components
 
+```mermaid
+flowchart LR
+    Setup["Windows setup app<br/>MSIX or source kit"] --> Host["Orbit desktop<br/>WebView2"]
+    Host --> UI["Study apps<br/>Academy, Notes, Focus"]
+    Host --> Service["Local Node service"]
+    Service --> Guest["Alpine Linux<br/>QEMU and X11"]
+    UI --> Storage["Local profile<br/>IndexedDB and optional drive"]
+    Service --> Nora["Local Nora model<br/>optional download"]
+```
+
 | Component | Implementation | Responsibility |
 | --- | --- | --- |
 | Windows host | C#, Windows Forms and WebView2 | Hosts the desktop and separate website tabs, manages windows and downloads, and exposes selected native actions to the local workspace. |

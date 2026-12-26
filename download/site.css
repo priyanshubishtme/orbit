@@ -65,6 +65,10 @@ em{font:italic 1.08em/.95 Georgia,serif;letter-spacing:-.07em;color:#5545b9}
 .benefit-grid article:nth-child(3) svg{color:#a65c36;background:#fff0e4}
 .benefit-grid p{font-size:.95rem;color:var(--muted);line-height:1.65}
 .setup .package-explainer{margin-top:14px;max-width:52ch;font-size:.88rem}
+.resource-chart{margin:28px 0;padding:22px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.resource-chart h3{margin-bottom:14px}.resource-chart>div{display:grid;grid-template-columns:minmax(155px,1fr) 2fr;align-items:center;gap:14px;margin:9px 0;font-size:.9rem}
+.resource-chart progress{width:100%;accent-color:var(--violet)}.resource-chart p{font-size:.82rem;color:var(--muted);margin-top:12px}
+@media(max-width:520px){.resource-chart>div{grid-template-columns:1fr;gap:2px}}
 .setup,#developers{display:grid;grid-template-columns:1.12fr 1fr;align-items:start;gap:9%;padding:100px 0}
 .tag{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);font-weight:700;margin-bottom:14px}
 h2{font-size:clamp(2rem,3.45vw,3.3rem);line-height:1.1}
