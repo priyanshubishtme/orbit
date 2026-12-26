@@ -162,7 +162,7 @@ try {
       }
       for (const a of await p.locator("[data-download]").all())
         assert.equal(await a.getAttribute("href"), defaults.url);
-      assert.equal(await p.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "./Orbit-Windows-Source.zip");
+      assert.equal(await p.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
       await p.click('footer a:not(.skip)[href="#top"]');
       await pause(1700);
       assert.deepEqual(errors, []);
