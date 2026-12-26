@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory=$true)][string]$NodeArchive,
     [Parameter(Mandatory=$true)][string]$PythonArchive,
     [Parameter(Mandatory=$true)][string]$SevenArchive,
+    [Parameter(Mandatory=$true)][string]$SevenSourceArchive,
     [Parameter(Mandatory=$true)][string]$SourceSha256,
     [switch]$NoShortcuts,
     [switch]$AllowActiveServerForTest,
@@ -49,6 +50,7 @@ Verify-Archive $SourceArchive $SourceSha256
 Verify-Archive $NodeArchive '9c125f61ae947b52e779095830f9cac267846a043ef7192183c84016aaad2812'
 Verify-Archive $PythonArchive '8766a8775746235e23cf5aee5027ab1060bb981d93110577adcf3508aa0cbd55'
 Verify-Archive $SevenArchive '9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec'
+Verify-Archive $SevenSourceArchive 'e0364d39e8208557d939472c9a12d02ed1c12f45ca402e3b408bcaa63b36dd93'
 $Target = [IO.Path]::GetFullPath($Target).TrimEnd('\')
 $parent = [IO.Path]::GetDirectoryName($Target)
 if (-not $parent -or $Target -eq [IO.Path]::GetPathRoot($Target)) { throw 'Choose a valid installation directory.' }
@@ -78,6 +80,7 @@ try {
     Expand-WithTar $NodeArchive $node @('--strip-components=1')
     Expand-WithTar $PythonArchive $python
     Expand-WithTar $SevenArchive $seven @('7z.exe', '7z.dll', 'License.txt')
+    Copy-Item -LiteralPath $SevenSourceArchive -Destination (Join-Path $seven '7z2606-src.7z') -Force
     # The desktop host prefers this private Node. npm and Python remain beside it.
     Copy-Item -LiteralPath (Join-Path $node 'node.exe') -Destination (Join-Path $stage 'runtime/node.exe') -Force
     $env:PATH = "$node;$python;$seven;$(Join-Path $env:WINDIR 'System32')"

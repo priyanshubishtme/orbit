@@ -11,6 +11,7 @@
     "verify:server": "node native/verify.mjs --server",
     "build:site": "node download/build.mjs",
     "package:windows": "python native/package.py",
+    "installer:experimental": "python native/build-installer.py",
     "verify:runtime": "node native/runtime-test.mjs",
     "verify:webview": "powershell -NoProfile -ExecutionPolicy Bypass -File native/webview2-test.ps1",
     "verify:portable-fixture": "powershell -NoProfile -ExecutionPolicy Bypass -File native/portable-fixture-test.ps1",
