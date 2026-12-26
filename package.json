@@ -66,6 +66,7 @@
     "marked": "^18.4.4",
     "node-llama-cpp": "^3.22.5",
     "parse5": "^8.1.1",
+    "peerjs": "^1.5.5",
     "playwright-core": "^1.66.1",
     "v86": "^0.5.494",
     "vite": "^8.4.5",

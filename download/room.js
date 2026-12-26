@@ -290,8 +290,11 @@ const el=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!
 const btn=(parent,label,action,icon,cls)=>{const node=el(parent,"button",label,cls);node.type="button";node.onclick=action;return node};
 roomPeer(host,{el,btn,signal:new AbortController().signal,notice:message=>{ $("status").textContent=message; },focusMinutes:()=>minutesFor(todayKey())});
 paintRoom();paintTasks();paintProgress();paintTimer();
+import {circle} from "./circle.js";
+const updateCircle=circle(()=>({character:state.character,room:state.room,active:active(),minutes:minutesFor(todayKey())}));
 let lastDay=todayKey();
 setInterval(()=>{
+  updateCircle();
   if(lastDay!==todayKey()){lastDay=todayKey();paintTasks();paintProgress()}
   paintTimer();
 },1000);

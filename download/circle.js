@@ -1,0 +1,232 @@
+import {draw} from "./pixel.js";
+import "./circle.css";
+
+const $=id=>document.getElementById(id);
+const clean=(s,n)=>typeof s==="string"?s.trim().slice(0,n):"";
+const valid=id=>typeof id==="string"&&/^orbit-[a-f0-9]{12}$/.test(id);
+const randomId=()=>"orbit-"+crypto.randomUUID().replaceAll("-","").slice(0,12);
+const act=(root,text,fn)=>{
+  const b=document.createElement("button");
+  b.type="button";b.textContent=text;b.onclick=fn;root.append(b);return b;
+};
+export function circle(snapshot){
+  let peer,owner,me,pending,stream,call,deadline,last="",unread=0;
+  const links=new Map(),blocked=new Set(),members=new Map();
+  const banner=text=>$("network").textContent=text;
+  const isHost=()=>owner===me;
+  const room=$("circle"),log=$("messages");
+  function ping(){
+    if(!room.open)$("count").textContent=++unread+" new";
+  }
+  $("social").onclick=()=>{
+    unread=0;$("count").textContent=members.size?members.size+"/4":"";
+    room.showModal();
+  };
+  function say(text,report=false){
+    const row=document.createElement("p");row.textContent=text;
+    if(report)row.className="flag";
+    log.append(row);if(log.childElementCount>60)log.firstChild.remove();
+    log.scrollTop=log.scrollHeight;ping();
+  }
+  function stop(){
+    const old=call;call=null;old?.close();
+    stream?.getTracks().forEach(t=>t.stop());stream=null;
+    $("listen").srcObject=null;$("voice").replaceChildren();
+    $("liveMic").hidden=true;
+  }
+  function leave(reason){
+    me=owner=null;
+    clearTimeout(deadline);stop();
+    const old=peer;peer=null;old?.destroy();
+    members.clear();blocked.clear();links.clear();
+    last="";pending=false;unread=0;
+    log.replaceChildren();$("ranking").replaceChildren();
+    $("lobby").hidden=false;$("party").hidden=true;
+    $("cancel").hidden=true;$("count").textContent="";
+    $("code").textContent="";$("chatLine").value="";banner(reason);
+  }
+  $("cancel").onclick=()=>leave("Left the circle.");
+  window.addEventListener("pagehide",()=>leave("Disconnected."));
+  function send(link,msg){
+    if(link?.open&&link.dataChannel?.bufferedAmount<32768)link.send(msg);
+  }
+  function broadcast(msg){for(const link of links.values())send(link,msg)}
+  function profile(raw){
+    if(!raw||!valid(raw.id))return;
+    return {id:raw.id,name:clean(raw.name,18)||"Student",
+      room:["garden","night","tea","library","dorm","sunroom","snow","train"].includes(raw.room)?raw.room:"sunroom",
+      character:["sol","nova","iris","moss","sky","ember"].includes(raw.character)?raw.character:"nova",
+      minutes:Number.isInteger(raw.minutes)&&raw.minutes>=0&&raw.minutes<=1440?raw.minutes:0,
+      active:raw.active===true};
+  }
+  function label(id){return (members.get(id)?.name||"Guest")+" · "+id.slice(-4)}
+  function report(id){
+    const reason=prompt(isHost()?"Remove "+label(id)+" from this session? Enter a reason.":"Report "+label(id)+" to the host and mute them for this session. Describe what happened (no personal details).");
+    if(!reason?.trim())return;
+    blocked.add(id);if(call?.peer===id)stop();
+    if(isHost()){
+      links.get(id)?.close();say("Removed "+label(id)+" · "+reason.slice(0,200),true);
+    }else if(id===owner){
+      leave("Left the host’s room. No independent moderator is connected.");
+      return;
+    }else{
+      send(links.get(owner),{type:"report",id,text:reason.slice(0,200)});
+      say("Report sent to host. Member muted.",true);
+    }
+    render();
+  }
+  function render(){
+    const list=$("ranking");list.replaceChildren();
+    if(!unread)$("count").textContent=members.size+"/4";
+    if(call&&!members.has(call.peer))stop();
+    const order=[...members.values()].sort((a,b)=>b.minutes-a.minutes||a.id.localeCompare(b.id));
+    for(const [index,p] of order.entries()){
+      const card=document.createElement("article");
+      const art=document.createElement("canvas");art.width=300;art.height=220;draw(art,p);
+      const info=document.createElement("div");
+      const name=document.createElement("strong");
+      name.textContent="#"+(index+1)+" "+label(p.id)+(p.id===me?" (you)":"")+(p.id===owner?" · host":"");
+      const detail=document.createElement("small");
+      detail.textContent=p.minutes+" min · "+p.room+" · "+(p.active?"focusing":"available");
+      info.append(name,detail);card.append(art,info);
+      if(p.id!==me&&!blocked.has(p.id)){
+        act(card,"Call",()=>dial(p.id));
+        if(p.id===owner)act(card,"Leave",()=>leave("Left the host’s room."));
+        else act(card,isHost()?"Remove":"Report",()=>report(p.id));
+      }
+      list.append(card);
+    }
+  }
+  function sync(){
+    render();broadcast({type:"roster",people:[...members.values()]});
+  }
+  function update(){
+    if(!peer?.open||pending||(!isHost()&&!links.get(owner)?.open))return;
+    const p=profile({...snapshot(),id:me,name:$("alias").value});
+    const next=JSON.stringify(p);if(next===last)return;
+    last=next;
+    if(isHost()){members.set(me,p);sync()}
+    else send(links.get(owner),{type:"profile",person:p});
+  }
+  function receive(id,m){
+    if(!m||typeof m!=="object")return;
+    if(isHost()){
+      if(m.type==="profile"){
+        const p=profile({...m.person,id});members.set(id,p);sync();return;
+      }
+      if(!members.has(id))return;
+      if(m.type==="report"&&members.has(m.id)){
+        say("Report from "+label(id)+" about "+label(m.id)+" · "+clean(m.text,200),true);
+        return;
+      }
+    }else if(id===owner&&m.type==="roster"&&Array.isArray(m.people)){
+      const people=m.people.slice(0,4).map(profile).filter(Boolean);
+      if(!people.some(p=>p.id===me))return;
+      clearTimeout(deadline);members.clear();
+      for(const p of people)members.set(p.id,p);
+      show();render();return;
+    }
+    if(m.type!=="chat")return;
+    const from=isHost()?id:m.from,text=clean(m.text,280);
+    if(!members.has(from)||blocked.has(from)||!text)return;
+    if(isHost())broadcast({type:"chat",from,text});
+    say(label(from)+"  "+text);
+  }
+  $("chatForm").onsubmit=e=>{
+    e.preventDefault();const text=clean($("chatLine").value,280);
+    if(!text||!members.has(me))return;
+    if(isHost())receive(me,{type:"chat",text});
+    else send(links.get(owner),{type:"chat",text});
+    $("chatLine").value="";
+  };
+  function show(){
+    $("party").hidden=false;$("code").textContent=owner.slice(6).toUpperCase();
+    banner(isHost()?"Hosting · share your code privately":"Connected to circle");
+  }
+  function attach(link){
+    const id=link.peer,current=peer;
+    if(id===me||!valid(id)||blocked.has(id)||links.size>=3||links.has(id)||(!isHost()&&id!==owner)){
+      link.on("open",()=>link.close());return;
+    }
+    links.set(id,link);
+    let start=0,count=0;
+    const timeout=setTimeout(()=>{if(!members.has(id))drop()},18000);
+    function drop(){
+      clearTimeout(timeout);
+      if(current!==peer||links.get(id)!==link)return;
+      links.delete(id);link.close();
+      if(!isHost())leave("Host disconnected or room full. Check your code and retry.");
+      else{members.delete(id);sync()}
+    }
+    link.on("close",drop);link.on("error",drop);
+    link.on("open",()=>{if(!isHost()){pending=false;update()}});
+    link.on("data",m=>{
+      if(current!==peer||links.get(id)!==link)return;
+      if(Date.now()-start>3000){start=Date.now();count=0}
+      if(++count>20){drop();return}
+      receive(id,m);
+    });
+  }
+  async function start(host){
+    const id=randomId(),target=host?id:"orbit-"+$("invite").value.trim().toLowerCase();
+    if(!valid(target)){banner("Enter the 12 characters from the host.");return}
+    me=id;owner=target;pending=true;
+    $("lobby").hidden=true;$("cancel").hidden=false;banner("Connecting…");
+    deadline=setTimeout(()=>leave("Connection timed out. Try Partner for manual pairing."),22000);
+    try{
+      const {Peer}=await import("peerjs");
+      if(!pending||me!==id)return;
+      const current=peer=new Peer(id,{secure:true});
+      current.on("error",err=>{
+        if(peer!==current)return;
+        if(call&&err.type==="peer-unavailable"){stop();banner("Call failed. Retry when your partner is online.");return}
+        leave("Connection failed ("+err.type+"). Check the code or use Partner.");
+      });
+      current.on("disconnected",()=>{if(peer===current)leave("Signaling disconnected. Reconnect to continue.")});
+      current.on("open",()=>{
+        if(peer!==current)return;
+        if(host){clearTimeout(deadline);pending=false;show();update()}
+        else attach(current.connect(owner,{reliable:true}));
+      });
+      current.on("connection",l=>{if(current===peer&&host)attach(l);else l.on("open",()=>l.close())});
+      current.on("call",incoming=>{
+        if(current!==peer||call||!members.has(incoming.peer)||blocked.has(incoming.peer)){incoming.close();return}
+        watch(incoming);ping();
+        $("voice").textContent=label(incoming.peer)+" is calling";
+        act($("voice"),"Answer with mic",()=>dial(incoming.peer,incoming));
+        act($("voice"),"Decline",stop);
+      });
+    }catch{leave("Could not start online mode. Try manual pairing.")}
+  }
+  function watch(connection){
+    call=connection;
+    connection.on("stream",audio=>{
+      if(call!==connection)return;
+      $("listen").srcObject=audio;$("listen").play().catch(()=>banner("Press play to hear your partner."));
+    });
+    for(const event of ["close","error"])connection.on(event,()=>{if(call===connection)stop()});
+    setTimeout(()=>{if(call===connection&&!$("listen").srcObject)stop()},30000);
+  }
+  async function dial(id,incoming){
+    if(call&&call!==incoming){banner("Finish your current call first.");return}
+    const current=peer;
+    try{
+      const audio=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      if(current!==peer||!members.has(id)||blocked.has(id)||call!==(incoming||null)){
+        audio.getTracks().forEach(t=>t.stop());return;
+      }
+      stream=audio;
+      if(incoming)incoming.answer(stream);else watch(peer.call(id,stream));
+      const track=stream.getAudioTracks()[0];track.onended=stop;
+      $("voice").textContent="Voice · "+label(id);
+      const mute=act($("voice"),"Mute",()=>{track.enabled=!track.enabled;mute.textContent=track.enabled?"Mute":"Unmute"});
+      act($("voice"),"Hang up",stop);$("liveMic").hidden=false;
+    }catch{stop();banner("Voice unavailable. Check microphone permission and retry.")}
+  }
+  call=null;
+  $("liveMic").onclick=stop;
+  $("hostRoom").onclick=()=>start(true);
+  $("joinRoom").onclick=()=>start(false);
+  $("copyCode").onclick=()=>navigator.clipboard.writeText($("code").textContent).then(()=>banner("Copied invite code"),()=>banner("Select the invite code to copy manually."));
+  return update;
+}

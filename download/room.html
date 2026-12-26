@@ -18,6 +18,7 @@
         <time id="clock"></time>
         <button id="wallet" data-open="progress"><i data-icon="Coins"></i><span id="coins">0</span></button>
       </header>
+      <div class="socialBar"><button id="social">Study circle <span id="count"></span></button><button id="liveMic" hidden>End mic</button></div>
       <nav>
         <button id="rooms-button" aria-label="Change room"><i data-icon="House"></i>Rooms</button>
         <button id="character-button" aria-label="Choose character"><i data-icon="UserRound"></i>Character</button>
@@ -66,6 +67,25 @@
       <h3>Session history</h3>
       <ol id="history" class="history"></ol>
     
+    </dialog>
+    <dialog id="circle">
+      <h2>Study circle</h2>
+      <div id="lobby">
+        <p>Invite up to three friends. Joining shares your nickname, character, room, focus status and today's minutes. Keep your code private.</p>
+        <label>Nickname<input maxlength="18" id="alias" placeholder="Student"></label>
+        <button id="hostRoom" class="primary">Create circle</button>
+        <div class="row"><input id="invite" aria-label="Circle code" maxlength="12" placeholder="12-character code"><button id="joinRoom">Join circle</button></div>
+        <small>PeerJS Cloud handles introductions. Direct connections can expose network addresses. Reports go to the host only. Leave if you feel unsafe. For two people you can also use Partner.</small>
+      </div>
+      <div class="row"><span id="network" role="status"></span><button id="cancel" hidden>Leave circle</button></div>
+      <section id="party" hidden>
+        <div class="row"><code id="code"></code><button id="copyCode">Copy code</button></div>
+        <div class="circleGrid"><section><h3>Today’s leaderboard</h3><small>Self-reported · completed minutes</small><div id="ranking"></div></section>
+        <section><h3>Room chat</h3><div id="messages" role="log"></div>
+        <form class="row" id="chatForm"><input id="chatLine" maxlength="280" aria-label="Circle message" placeholder="Send a message"><button>Post</button></form>
+        <div id="voice" class="row"></div><audio controls id="listen"></audio>
+        <small>Calls are one-to-one. Closing this panel keeps calls active. Leaving the circle clears chat and reports.</small></section></div>
+      </section>
     </dialog>
     <dialog id="friends"><section id="partner"></section></dialog>
     <dialog id="note"><h2>Pin a reminder</h2><form id="pin"><input id="reminder" aria-label="Room reminder" required maxlength="80" placeholder="Remember to…"><p>Tap any decoration to remove it.</p><button class="primary">Pin note</button></form></dialog>
