@@ -32,11 +32,28 @@ try {
     await room.locator(".room-scene").getAttribute("data-scene"),
     "forest",
   );
+  const walk = room.locator('.room-walk canvas');
+  await walk.waitFor();
+  assert.equal(await walk.evaluate(c => Boolean(c.getContext('webgl'))), true);
+  const pixels = await walk.evaluate(c => {
+    const gl=c.getContext('webgl'), data=new Uint8Array(c.width*c.height*4);
+    gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,data);
+    return new Set(Array.from({length:Math.floor(data.length/4)},(_,i)=>data[i*4]+','+data[i*4+1]+','+data[i*4+2])).size;
+  });
+  assert.ok(pixels > 5, '3D view should render room geometry');
+  const startPosition = await room.locator('.walk-status').innerText();
+  await room.getByRole('button', {name:'Forward', exact:true}).click();
+  assert.notEqual(await room.locator('.walk-status').innerText(), startPosition);
+  await walk.focus();
+  await page.keyboard.press('w');
+  assert.match(await room.locator('.walk-status').innerText(), /Position 0.0, 1.7/);
+  await room.locator('.room-walk').screenshot({path:'cache/room-walk.png'});
   const plant = room.getByRole("button", { name: "Plant: drag or use arrow keys to move" });
   await plant.focus();
   await page.keyboard.press("ArrowRight");
   assert.equal(await plant.evaluate(el => el.style.left), "20%");
   const lamp = room.getByRole("button", { name: "Lamp: drag or use arrow keys to move" });
+  const beforeDrag = await walk.evaluate(c => c.toDataURL());
   const surface = await room.locator('.room-surface').boundingBox();
   const lampBox = await lamp.boundingBox();
   await page.mouse.move(lampBox.x + lampBox.width / 2, lampBox.y + lampBox.height / 2);
@@ -44,6 +61,7 @@ try {
   await page.mouse.move(surface.x + surface.width * .7, surface.y + surface.height * .6);
   await page.mouse.up();
   assert.ok(parseFloat(await lamp.evaluate(el => el.style.left)) > 65);
+  assert.notEqual(await walk.evaluate(c => c.toDataURL()), beforeDrag, '3D furniture follows desk decoration');
   await room.getByLabel("New study task").fill("Review Python loops");
   await room.locator(".room-task-form button").click();
   await room

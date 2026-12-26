@@ -1,0 +1,2 @@
+.room-walk h2{margin:0;font-size:1.15rem}.room-walk canvas{display:block;width:100%;height:clamp(180px,35cqw,300px);background:#1a2934;border-radius:14px;outline-offset:3px}
+.room-walk canvas:focus-visible{outline:3px solid var(--green)}.room-walk .walk-status{margin:8px 0;font-size:.75rem}.walk-controls{gap:6px;flex-wrap:wrap}.walk-controls button{padding:7px 10px;font-size:.8rem;background:var(--bg)}

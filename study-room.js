@@ -16,6 +16,7 @@ import {
 } from "lucide";
 import "./study-room.css";
 import { roomPeer } from "./room-peer.js";
+import { roomWalk } from "./room-walk.js";
 
 // The room shares task and focus state with Me. Partner messages are opt-in.
 export function studyRoom(
@@ -128,6 +129,7 @@ export function studyRoom(
   const defaults = { plant: [18, 38], lamp: [52, 38], books: [80, 38] };
   if (!saved.decor || typeof saved.decor !== "object" || Array.isArray(saved.decor)) saved.decor = {};
   const objects = [];
+  let drawRoom = () => {};
   const clamp = (value) => Math.max(8, Math.min(92, value));
   for (const [id, label, icon] of [["plant", "Plant", Flower2], ["lamp", "Lamp", LampDesk], ["books", "Books", BookOpenText]]) {
     const item = btn(surface, label, () => {}, icon);
@@ -141,6 +143,7 @@ export function studyRoom(
       saved.decor[id] = [clamp(x), clamp(y)];
       item.style.left = saved.decor[id][0] + "%";
       item.style.top = saved.decor[id][1] + "%";
+      drawRoom();
     };
     objects.push(() => move(...(saved.decor[id] || (saved.decor[id] = [...defaults[id]]))));
     item.onkeydown = (event) => {
@@ -163,6 +166,7 @@ export function studyRoom(
   }
   function positionAll() { for (const position of objects) position(); }
   positionAll();
+  drawRoom = roomWalk(root, { el, btn, signal }, () => saved.decor);
   const layout = el(root, "div", null, "room-grid");
   const today = el(layout, "section", null, "room-panel");
   const title = el(today, "div", null, "row room-panel-title");

@@ -112,4 +112,4 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 
 ## Study room and setup
 
-- Treat Vira as the user's study-room design reference and retain Orbit as the product name and preserve existing storage keys. Add locally saved, accessible desk decoration while the requested walkable 3D room remains outstanding. Do not fabricate a leaderboard or represent a local chat as a hosted call.
+- Treat Vira as the user's study-room design reference and retain Orbit as the product name and preserve existing storage keys. Offer locally saved, accessible desk decoration and a small walkable WebGL view. Do not fabricate a leaderboard or represent a local chat as a hosted call.

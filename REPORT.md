@@ -2,12 +2,13 @@
 
 ## Study-room desk
 
-- The existing study room now has a local desk arrangement. Plant, lamp and books can be moved with pointer dragging or arrow keys, survive reload and return to their starting positions with Reset. Responsive widths, task and vision-board persistence, Focus recovery and a local two-browser partner exchange passed. This is a two-dimensional desk, not a walkable 3D room; voice calls, a public leaderboard and hosted rooms have not been implemented.
+- The existing study room now has a local desk arrangement. Plant, lamp and books can be moved with pointer dragging or arrow keys, survive reload and return to their starting positions with Reset. A simple local WebGL room lets users move and turn with buttons or keyboard; its furniture follows the desk arrangement. Responsive widths, task and vision-board persistence, rendered 3D geometry and movement, Focus recovery and a local two-browser partner exchange passed. Voice calls, a public leaderboard and hosted rooms have not been implemented.
 
 ## WebView2 setup
 
 - Source-kit setup now detects the Microsoft WebView2 Evergreen Runtime in the documented Windows registry locations. If absent, it downloads Microsoft's bootstrapper, verifies a valid Microsoft Authenticode signature, runs it and checks that the runtime was registered. The read-only prerequisite checker reports whether the runtime is present.
 - The existing-runtime check detected the installed runtime on this PC. Automated tests simulated an existing runtime, a missing runtime, rejected signatures, a failed installer and an installer that did not register the runtime. They did not perform a real install or update on a clean machine; the one-click Orbit installer is still outstanding.
+- Source-kit setup and a repeat setup passed in an isolated folder without creating shortcuts. The fixture used preloaded Node modules, QEMU, cached guest inputs and this PC's already-installed WebView2. Its personal and virtual-drive sentinel files remained unchanged. After the repeat setup the QEMU guest rendered XCalc, XClock and XTerm. This was not a clean-PC test or an update from an older Orbit version.
 
 ## Windows runtime preparation
 
