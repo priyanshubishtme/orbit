@@ -1,5 +1,10 @@
 # Orbit delivery checklist
 
+## Web circle release gates
+
+- Complete the [two-network test](CIRCLE-TESTING.md) with physical devices on independent internet connections and verify audible speech in both directions. Repeat under restrictive NAT and after a network switch.
+- Run sustained load across multiple machines with owned signaling and relay infrastructure. Cover simultaneous calls, connection churn, backpressure and longer sessions. See [measured limits](REPORT.md) before increasing room size.
+
 ## Implemented
 
 - [x] Send changed files and deletions, restore large files through resumable chunks, guard concurrent tabs and show home storage usage.

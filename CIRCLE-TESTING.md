@@ -10,12 +10,15 @@ Run from the repository root with dependencies installed and Microsoft Edge avai
 | `npm run verify:circle-mic` | Opt-in use of the physical default microphone between two disposable Edge contexts on this PC |
 | `npm run verify:circle-load` | Eight independent circles with eight web clients each, three simultaneous message bursts |
 | `node circle-load-test.mjs 2` | Smaller run with two circles after building the site |
-| `node circle-load-test.mjs 4 --soak` | Thirty bursts with four-second gaps and a guest leaving and returning every five bursts in each circle |
+| `npm run verify:circle-soak` | Four circles with thirty bursts, four-second gaps and a guest leaving and returning every five bursts in each circle |
+| `npm run verify:circle-live` | Two synthetic clients on the published website, checking chat, bidirectional audio packets, hang-up and decline |
 | `npm run verify:club` | Single eight-person session using public signaling and synthetic media, including capacity enforcement |
 
 The isolated lab intercepts signaling in Playwright, disables external ICE servers, blocks nonlocal page requests and keeps the browser's real WebRTC connections. Received audio elements are muted for feedback prevention. Tests inspect counters and track state without saving recordings or changing system volume. Physical packet flow can still represent silence.
 
 The load driver runs one browser context per circle. Each contains the host page and seven frames with separate WebRTC peers and shared browser storage. The driver validates 32 unique messages per client per burst, including the sender's echo. It clears rendered messages between bursts to isolate each check. Burst duration is the wall time from starting all submissions to all clients displaying the expected counts, including automation overhead. The memory guard stops adding circles if available host RAM is too low. Reduce the requested count on a busy computer.
+
+Run one browser suite at a time. Before adding a circle the driver waits for 1,250 MiB free. Between soak bursts it waits for 900 MiB. At those checkpoints it aborts below 512 MiB or after 15 seconds without recovery. The report includes time spent waiting and the lowest sampled free memory on the whole machine.
 
 These checks do not measure public signaling capacity, Internet latency, multiple simultaneous audio calls or long-running server reliability. Do not redirect load tests at shared public infrastructure.
 

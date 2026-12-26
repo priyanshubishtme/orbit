@@ -1,5 +1,21 @@
 # Orbit verification
 
+## Web circle release evidence
+
+**Status — limited beta.** One Windows PC and one active Wi-Fi route were available. Independent-provider speech testing, mobile handoff and service-wide concurrency remain unverified. Follow the [two-network acceptance check](CIRCLE-TESTING.md) before describing this as production-validated.
+
+| Test | Observed result |
+| --- | --- |
+| Physical microphone, two Edge sessions, local ICE only | 82 incoming audio packets per end and zero reported loss in the final sample. Mute, unmute, remote hang-up and decline passed. Playback was muted to avoid feedback. No recording was saved. |
+| Synthetic media and isolated signaling | Checked packet diagnostics, caller and recipient track release, guest-to-guest decline through the host, permission denial and signaling loss. |
+| Published GitHub Pages, synthetic audio | Two disposable sessions exchanged a chat message and audio via public signaling. Check audio showed 87 and 88 packets received with zero reported loss. Both routes were host to host. Hang-up and decline released capture. |
+| Local concurrent burst | 64 browser clients in eight circles, 56 WebRTC data links. All 6,144 expected deliveries including sender echoes passed across three bursts. End-to-end burst completion took 169, 162 and 173 ms. Joining took 11.2 seconds. |
+| Local sustained traffic | 32 clients in four circles over 130.2 seconds. Verified 30,720 deliveries including sender echoes across 30 bursts and 20 guest rejoins. The 95th percentile burst took 139 ms and the maximum took 144 ms. Minimum sampled free host memory was 1,265 MiB. |
+
+The concurrency test used a local signaling harness and shared one browser storage context per circle. It did not send load to PeerJS Cloud. The 128-client and 96-client attempts reached 88 and 72 connected clients respectively before the memory guard aborted setup. Earlier sustained runs with 48, 32 and 16 clients stopped under memory pressure. None of those partial runs counts as a pass. The final 32-client run completed with a bounded wait for free memory enabled. These measurements apply to this machine and scenario. Service capacity remains unknown.
+
+The original decline test exceeded five seconds while the caller still held a microphone track. The fix sends a call-specific end signal through the existing data channel. The host now applies separate limits to individual senders and aggregate downstream traffic. Incoming calls attach their connection monitor after answering, when the media transport is available.
+
 ## Web study room
 
 - The web room offers nine scenes and six characters. Tested selecting a homepage scene, switching to the original Sunroom, hiding tools, reloading, moving and resizing board pins, image upload, task completion, stage progression, rewards and the 365-day heatmap.

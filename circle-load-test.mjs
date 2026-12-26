@@ -8,10 +8,19 @@ const env=await lab(),pages=[];
 const start=Date.now(),rounds=soak?30:3;
 const freeMB=()=>Math.round(freemem()/1048576);
 let low=freeMB();
+let pausedMs=0;
+async function waitForMemory(floor){
+  const started=Date.now();
+  while(freeMB()<floor){
+    if(freeMB()<512||Date.now()-started>=15000)throw Error("Stopping before exhausting host memory");
+    await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  pausedMs+=Date.now()-started;
+}
 const sample=setInterval(()=>low=Math.min(low,freeMB()),500);
 try{
   for(let group=0;group<total;group++){
-    if(freeMB()<1250)throw Error("Stopping before exhausting host memory");
+    await waitForMemory(1250);
     const p=await env.page();pages.push(p);
     await p.goto(env.url+"room.html");
     await p.evaluate(async group=>{
@@ -45,7 +54,7 @@ try{
   for(let round=0;round<rounds;round++){
     if(soak&&round){
       await new Promise(resolve=>setTimeout(resolve,4000));
-      if(freeMB()<900)throw Error("Stopping before exhausting host memory");
+      await waitForMemory(900);
       if(round%5===0){
         await Promise.all(pages.map(async p=>{
           await p.evaluate(()=>rooms[7].querySelector("#cancel").click());
@@ -80,6 +89,6 @@ try{
   await Promise.all(pages.map(p=>p.waitForFunction(()=>rooms.every(d=>!d.querySelector("#lobby").hidden))));
   assert.deepEqual(env.errors,[]);
   elapsed.sort((a,b)=>a-b);
-  console.log({circles:total,clients:total*8,links:total*7,joinMs:joined-start,runMs:Date.now()-start,
+  console.log({circles:total,clients:total*8,links:total*7,joinMs:joined-start,runMs:Date.now()-start,pausedMs,
     delivered:total*32*8*rounds,p95BurstMs:elapsed[Math.ceil(.95*rounds)-1],maxBurstMs:elapsed.at(-1),minFreeMB:low});
 }finally{clearInterval(sample);await env.close()}

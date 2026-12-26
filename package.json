@@ -45,6 +45,8 @@
     "verify:circle-audio": "npm run build:site && node circle-audio-test.mjs",
     "verify:circle-mic": "npm run build:site && node circle-audio-test.mjs --microphone",
     "verify:circle-load": "npm run build:site && node circle-load-test.mjs",
+    "verify:circle-live": "node circle-live-test.mjs",
+    "verify:circle-soak": "npm run build:site && node circle-load-test.mjs 4 --soak",
     "bench:room": "npm run build:site && node room-benchmark.mjs",
     "verify:circle": "npm run build:site && node circle-test.mjs",
     "verify:nora": "node native/verify.mjs --nora",
