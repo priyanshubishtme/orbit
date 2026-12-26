@@ -31,3 +31,9 @@
 .apk-import small,.apk-import output{display:block;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
 .apk-review{overflow-wrap:anywhere}
 .apk-import progress{width:100%;accent-color:var(--accent)}
+.compat-guide{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--shade)}
+.compat-guide summary{cursor:pointer;font-weight:650;color:var(--green)}
+.compat-guide p{font-size:.88rem;line-height:1.55;max-width:78ch}
+.compat-label{display:block!important;width:fit-content;margin-top:5px;padding:3px 8px;border-radius:8px;font-weight:650!important;letter-spacing:0!important}
+.compat-label.tested{background:#c8f2e1;color:#205845!important}
+.compat-label.unknown{background:#f5eac9;color:#70581b!important}

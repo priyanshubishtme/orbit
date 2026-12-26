@@ -5,6 +5,7 @@
 [Installation](https://priyanshubishtme.github.io/orbit/setup.html) · [Requirements](https://priyanshubishtme.github.io/orbit/requirements.html) · [Preview page](https://priyanshubishtme.github.io/orbit/preview.html) · [Developer page](https://priyanshubishtme.github.io/orbit/developers.html)
 
 See the [installation guide](INSTALL.md) for prerequisites, resource choices, updates and backup. The [architecture guide](ARCHITECTURE.md) explains the desktop, Linux guests, storage and assistant.
+The [compatibility guide](COMPATIBILITY.md) lists tested applications, unverified packages and formats that the Linux Store cannot run.
 
 A personal study desktop with two Linux runtimes, 90 original programming lessons, 12 data science labs, 10 web projects, 12 public CodeCrafters projects and a local workspace. Start with Academy and Terminal. Both runtimes use a real Alpine kernel and a student shell.
 

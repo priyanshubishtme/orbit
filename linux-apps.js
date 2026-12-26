@@ -16,6 +16,7 @@ import {
 } from "lucide";
 import "./shop.css";
 import { packageImport } from "./package-import.js";
+import { compatibility } from "./compatibility.js";
 import { request, online } from "./machine.js";
 const programs = {
   xcalc: "Graphical calculator",
@@ -157,6 +158,23 @@ export function linuxApps({
     const info = el(banner, "div");
     el(info, "small", "ALPINE LINUX   /   x86-64");
     const intro = el(info, "h2", "Find a Linux app");
+    const guidance = el(p, "details", null, "compat-guide");
+    el(guidance, "summary", "What can run here?");
+    el(
+      guidance,
+      "p",
+      "Orbit runs Alpine Linux x86-64 packages inside its server guest. The Tested label means an app was exercised in Orbit. Other search results have not been verified and may not launch.",
+    );
+    el(
+      guidance,
+      "p",
+      "Windows .exe files, Android APKs, packages for another Linux architecture or distribution, and programs needing hardware acceleration or background services are not supported by this Linux store. Android has a separate emulator option.",
+    );
+    el(
+      guidance,
+      "p",
+      "X11 apps need a server guest with at least 1024 MiB. Internet access is required to download packages. Save your work before rebooting.",
+    );
     const badge = el(banner, "span");
     badge.append(createElement(Boxes));
     const gallery = el(p, "div", null, "linux-grid");
@@ -232,6 +250,15 @@ export function linuxApps({
           const body = el(r, "div");
           el(body, "strong", name + "-" + version);
           el(body, "span", desc);
+          const compat = compatibility(name);
+          const label = el(
+            body,
+            "small",
+            compat.label,
+            "compat-label " + compat.level,
+          );
+          label.title = compat.detail;
+          label.setAttribute("aria-label", compat.label + ". " + compat.detail);
           el(
             body,
             "small",
