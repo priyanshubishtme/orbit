@@ -40,7 +40,7 @@ const pages = {
   setup: ["Install Orbit", "#install, #sizing, #guide"],
   requirements: ["Orbit requirements", "#install"],
   preview: ["Try Orbit", ".hero"],
-  developers: ["Build Orbit", "#architecture, #developers, #feedback"],
+  developers: ["Build Orbit", "#architecture, #developers"],
 };
 for (const [name, [title, sections]] of Object.entries(pages)) {
   const rules = `body[data-page] main > * {display:none!important}
@@ -56,7 +56,7 @@ body[data-page="preview"] .showcase {width:100%}
 body[data-page="developers"] #architecture {display:block!important}
 body[data-page] main {min-height:65vh}
 body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}`;
-  const active = `<a href="#${name === "preview" ? "features" : name === "developers" ? "guide" : "install"}"`;
+  const active = `<a href="./${name}.html${name === "preview" ? "#preview" : ""}"`;
   const page = html
     .replace("<body>", `<body data-page="${name}">`)
     .replace("</head>", `<style>${rules}</style></head>`)
@@ -64,10 +64,20 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}`
     .replace(active, `${active} aria-current="page"`)
     .replace('<a class="brand" href="#top">', '<a class="brand" href="./index.html">')
     .replace(/href="#(features|guide|faq|sizing|install|requirements|first|linux|nora|backup|media|developers|feedback)"/g, (_, id) => {
-      if (["features", "faq"].includes(id)) return `href="./index.html#${id}"`;
+      if (["features", "faq", "feedback"].includes(id)) return `href="./index.html#${id}"`;
       const path = id === "requirements" ? "requirements" :
         ["developers", "feedback"].includes(id) ? "developers" : "setup";
       return `href="./${path}.html#${id}"`;
     });
   await writeFile(resolve(destination, `${name}.html`), page);
 }
+
+// The homepage is a short introduction. Long-form sections remain on their
+// dedicated pages, with old homepage fragment links redirected by site.js.
+let home = html;
+for (const id of ["sizing", "install", "guide", "architecture", "developers"]) {
+  const pattern = new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?<\\/section>`, "i");
+  if (!pattern.test(home)) throw Error(`Missing homepage section: ${id}`);
+  home = home.replace(pattern, "");
+}
+await writeFile(resolve(destination, "index.html"), home);

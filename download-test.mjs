@@ -58,9 +58,13 @@ try {
       await p.addInitScript(() => localStorage.setItem("vira", "existing"));
       await p.goto(url);
       await p.waitForSelector(".demo-bar");
-      assert.equal(await p.evaluate(() => !!(document.querySelector('#sizing').compareDocumentPosition(document.querySelector('#install')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
-      for (const id of ["features", "install", "requirements", "guide", "architecture", "developers", "faq", "feedback"])
+      if (await p.locator('[data-google]').getAttribute('hidden') !== null)
+        assert.equal(await p.locator('[data-google]').isVisible(), false);
+      for (const id of ["features", "start-here", "faq", "feedback"])
         assert.equal(await p.locator('#'+id).isVisible(), true, id);
+      for (const id of ["sizing", "install", "guide", "architecture", "developers"])
+        assert.equal(await p.locator('#'+id).count(), 0, id);
+      assert.equal(await p.evaluate(() => document.querySelector("main").lastElementChild.id), "faq");
       await pause(2100);
       if (!demo) {
         for (const width of [320, 390, 768, 1024, 1440]) {
@@ -120,6 +124,15 @@ try {
       await p.getByLabel("New preview task").fill("Practice Linux");
       await p.getByRole("button", { name: "Add task" }).click();
       await p.getByLabel("Practice Linux").check();
+      await click("Focus");
+      await click("Start");
+      await click("My day");
+      await click("View session chart");
+      assert.equal(await p.getByLabel("Completed tasks").getAttribute("value"), "1");
+      assert.equal(await p.getByLabel("Tasks remaining").getAttribute("value"), "0");
+      assert.match(await p.locator(".demo-chart").innerText(), /1 of 1/);
+      const initialElapsed = await p.getByLabel("Current timer elapsed").evaluate(el => el.value);
+      await p.waitForFunction(value => document.querySelector('[data-timer-progress]').value > value, initialElapsed);
       await click("Study room");
       await p.getByLabel("Preview study goal").fill("Learn Python");
       await click("Sunrise");
@@ -139,27 +152,11 @@ try {
       await p.waitForSelector(".demo-panel", { state: "hidden" });
       await p.keyboard.press("Escape");
       await p.waitForSelector("dialog", { state: "hidden" });
-      for (const id of ["install", "linux", "nora", "developers"]) {
-        await p.goto(url + "#" + id);
-        await p.waitForURL(url + "#" + id);
-        if (["linux", "nora"].includes(id))
-          await p.waitForSelector("#" + id + "[open]");
-        await pause(2200);
-      }
-      for (const [gb, ram] of [[4,512],[16,2048],[8,1024]]){
-        await p.click('[data-gb="'+gb+'"]');
-        assert.equal(await p.innerText("#suggested"),ram+" MiB");
-        await pause(1600);
-      }
       assert.deepEqual(await p.evaluate(() => ({ ...localStorage })), {
         vira: "existing",
       });
       if(!demo){
-        await p.click('[data-setup="phone"]');
-        assert.ok(await p.locator("#phone-setup").isVisible());
-        await p.click('[data-setup="pc"]');
-        assert.ok(await p.locator("#pc-setup").isVisible());
-        await p.click('nav [href="#feedback"]');
+        await p.locator('#feedback').scrollIntoViewIfNeeded();
         await p.selectOption("#feedback [name=rating]","4");
         await p.fill("#feedback [name=experience]","Testing <em>offline</em> notes");
         await p.fill("#feedback [name=suggestion]","Add shortcuts & examples");
@@ -171,9 +168,6 @@ try {
         await p.fill("#feedback [name=suggestion]","Something else");
         assert.equal(await p.locator("[data-review]").isVisible(),false);
       }
-      for (const a of await p.locator("[data-download]").all())
-        assert.equal(await a.getAttribute("href"), defaults.url);
-      assert.equal(await p.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
       await p.click('footer a:not(.skip)[href="#top"]');
       await pause(1700);
       assert.deepEqual(errors, []);
@@ -190,14 +184,29 @@ try {
           assert.equal(await separate.locator(hidden).isVisible(), false, name);
           assert.equal(await separate.locator('nav [aria-current="page"]').count(), 1);
         }
+        await separate.goto(url + "developers.html");
+        assert.equal(await separate.locator('#feedback').isVisible(), false);
         await separate.goto(url + "setup.html");
-        await separate.click('[data-gb="4"]');
-        assert.equal(await separate.innerText("#suggested"), "512 MiB");
+        for (const [gb, ram] of [[4,512],[16,2048],[8,1024]]){
+          await separate.click('[data-gb="'+gb+'"]');
+          assert.equal(await separate.innerText("#suggested"),ram+" MiB");
+        }
+        await separate.click('[data-setup="phone"]');
+        assert.equal(await separate.locator('#phone-setup').isVisible(),true);
+        await separate.click('[data-setup="pc"]');
+        assert.equal(await separate.locator('#pc-setup').isVisible(),true);
+        assert.equal(await separate.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
+        assert.equal(await separate.locator('[data-download]').getAttribute('href'),defaults.url);
         assert.equal(await separate.locator("#sizing").isVisible(), true);
         await separate.goto(url + "requirements.html");
         assert.equal(await separate.locator("#sizing").isVisible(), false);
         await separate.goto(url + "preview.html#preview");
         assert.equal(await separate.locator("#preview").isVisible(), true);
+        for (const [id, path] of [["linux","setup"],["nora","setup"],["developers","developers"],["requirements","requirements"]]) {
+          await separate.goto(url+"#"+id);
+          await separate.waitForURL(url+path+".html#"+id);
+          assert.equal(await separate.locator("#"+id).isVisible(),true);
+        }
         await separate.close();
       }
       const video = p.video();

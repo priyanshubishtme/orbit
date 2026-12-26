@@ -10,15 +10,15 @@
   <link rel="stylesheet" href="./site.css">
 </head>
 <body>
-<a class="skip" href="#install">Skip to installation</a>
+<a class="skip" href="#features">Skip to content</a>
 <header id="top">
   <a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="39" height="39">Orbit</a>
   <nav aria-label="Main navigation">
-    <a href="#features">Explore</a>
-    <a href="#install">Install</a>
-    <a href="#guide">Guide</a>
-    <a href="#faq">FAQ</a>
-    <a href="#feedback">Feedback</a>
+    <a href="./requirements.html">Requirements</a>
+    <a href="./setup.html">Download</a>
+    <a href="./preview.html#preview">Preview</a>
+    <a href="./developers.html">Developers</a>
+    <a href="./index.html#feedback">Feedback</a>
   </nav>
   <a class="github" href="https://github.com/priyanshubishtme/orbit">GitHub <i data-icon="external"></i></a>
 </header>
@@ -41,9 +41,9 @@
     </div>
   </section>
   <div class="quick">
-    <a href="#first"><i data-icon="book"></i><div><strong>Start a lesson</strong><small>90 days of guided practice</small></div><i data-icon="arrow"></i></a>
-    <a href="#linux"><i data-icon="terminal"></i><div><strong>Explore Linux</strong><small>Terminal and graphical apps</small></div><i data-icon="arrow"></i></a>
-    <a href="#nora"><img src="../nora-orbit.png" alt="" width="55" height="51"><div><strong>Meet Nora</strong><small>Set up local AI</small></div><i data-icon="arrow"></i></a>
+    <a href="./setup.html#first"><i data-icon="book"></i><div><strong>Start a lesson</strong><small>90 days of guided practice</small></div><i data-icon="arrow"></i></a>
+    <a href="./setup.html#linux"><i data-icon="terminal"></i><div><strong>Explore Linux</strong><small>Terminal and graphical apps</small></div><i data-icon="arrow"></i></a>
+    <a href="./setup.html#nora"><img src="../nora-orbit.png" alt="" width="55" height="51"><div><strong>Meet Nora</strong><small>Set up local AI</small></div><i data-icon="arrow"></i></a>
   </div>
   <section class="benefits" id="features" aria-labelledby="features-title">
     <div class="benefits-heading"><div><div class="tag">Made for learning</div><h2 id="features-title">One place for your next step.</h2></div><p>Choose what helps you focus. Orbit brings your tools together on your computer while you stay in control of your session.</p></div>
@@ -53,11 +53,15 @@
       <article><i data-icon="book"></i><h3>Learn by doing</h3><p>Work through lessons, keep notes and practice with projects. Activity reports are estimates of your time inside Orbit.</p></article>
     </div>
   </section>
+  <section class="getting-started" id="start-here">
+    <div><div class="tag">Get started</div><h2>Your workspace, in three steps.</h2><p>See what your PC needs, follow the setup guide, and make Orbit your own.</p></div>
+    <div class="start-links"><a href="./requirements.html"><span>01</span><strong>Check requirements</strong><small>Hardware and tools</small><i data-icon="arrow"></i></a><a href="./setup.html"><span>02</span><strong>Download &amp; set up</strong><small>Windows and Android guide</small><i data-icon="arrow"></i></a><a href="./preview.html#preview"><span>03</span><strong>Explore the preview</strong><small>Try a study session</small><i data-icon="arrow"></i></a></div>
+  </section>
   <section id="sizing" aria-labelledby="sizing-title">
     <div>
       <div class="tag">Hardware guide</div>
       <h2 id="sizing-title">Pick a starting setup</h2>
-      <p>Choose your PC’s total RAM. This estimate stays on this page. It won’t inspect your device or change your settings.</p>
+      <p>First, <a href="./requirements.html">check the device requirements</a>. Then choose your PC’s total RAM for a starting recommendation. This stays on this page and won’t change your settings.</p>
       <div class="memory-choice" role="group" aria-label="PC memory">
         <button type="button" data-gb="4">4 GB or less</button>
         <button type="button" data-gb="8" aria-pressed="true">8 GB</button>
@@ -110,6 +114,7 @@
         <dt>Disk &amp; network</dt><dd>Allow 5 GB free for setup, plus any optional virtual drive. First setup needs internet. Nora’s optional model downloads about 491 MB.</dd>
         <dt>Developer tools</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
       </dl>
+      <a class="requirement-next" href="./setup.html">Continue to Windows setup →</a>
     </aside>
   </section>
   <section class="guide" id="guide">
@@ -151,25 +156,13 @@
     </details>
   </section>
   <section id="architecture">
-    <div class="tag">Architecture</div>
-    <h2>Where your work happens.</h2>
-    <p>Orbit runs on your PC, with a local Linux guest for exercises. This website hosts the guide and a separate interactive preview.</p>
+    <div class="architecture-heading"><div><div class="tag">Under the hood</div><h2>Built around your work.</h2></div><p>From the desktop you see to the Linux guest running your code, each layer has a job. The preview on this site is separate from your installed workspace.</p></div>
     <div class="architecture-flow">
-      <div><i data-icon="monitor"></i><h3>Your desktop</h3><b>Windows · WebView2</b><p>Open notes, courses and websites in one workspace. Settings and lesson progress stay in your local Orbit profile.</p></div>
-      <div><i data-icon="terminal"></i><h3>Your Linux guest</h3><b>Alpine · QEMU</b><p>The local server starts Linux for terminal commands, lesson checks and supported graphical apps. Networking is optional.</p></div>
-      <div><i data-icon="disk"></i><h3>Your files</h3><b>Local profile · optional drive</b><p>Home files sync to the local profile. Export a workspace backup; recordings, virtual drives and Android need separate backups.</p></div>
+      <div><span class="layer-number">01 / INTERFACE</span><i data-icon="monitor"></i><h3>Your desktop</h3><b>Windows · WebView2</b><p>Notes, courses and websites live in one workspace. Settings and progress stay in your local profile.</p></div>
+      <div><span class="layer-number">02 / COMPUTE</span><i data-icon="terminal"></i><h3>Your Linux guest</h3><b>Alpine · QEMU</b><p>A local server starts Linux for terminal commands, lesson checks and supported graphical apps.</p></div>
+      <div><span class="layer-number">03 / STORAGE</span><i data-icon="disk"></i><h3>Your files</h3><b>Local profile · optional drive</b><p>Home files sync locally. Recordings, virtual drives and Android devices need separate backups.</p></div>
     </div>
     <a href="https://github.com/priyanshubishtme/orbit/blob/main/ARCHITECTURE.md">Read the engineering guide ↗</a>
-  </section>
-  <section class="faq" id="faq" aria-labelledby="faq-title">
-    <div><div class="tag">Good to know</div><h2 id="faq-title">Questions before you begin?</h2><p>Start with the essentials, then explore the full guide when you're ready.</p><a href="./setup.html">Open the setup guide →</a></div>
-    <div class="faq-list">
-      <details><summary>Does Orbit replace Windows?</summary><p>No. Orbit runs inside Windows. Linux runs as a local virtual machine; setup does not partition your disk.</p></details>
-      <details><summary>Can the preview run Linux apps?</summary><p>The preview demonstrates the interface only. Install the Windows desktop and start its Linux server for real commands and supported apps.</p></details>
-      <details><summary>Can I install every Linux app?</summary><p>Orbit uses an Alpine Linux guest with lightweight X11 graphics. Some packages need unsupported hardware or services. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/COMPATIBILITY.md">compatibility guide</a>.</p></details>
-      <details><summary>Does Focus block everything on my computer?</summary><p>No. The Windows Orbit browser can restrict top-level websites during Focus. Other apps and embedded content are outside that restriction.</p></details>
-      <details><summary>Where is my work stored?</summary><p>Your profile and synced Home stay on your PC. Export a backup, and separately back up recordings, virtual drives and Android devices.</p></details>
-    </div>
   </section>
   <section id="developers">
     <div>
@@ -215,8 +208,18 @@ npm run site:preview</code></pre>
       <a data-review hidden target="_blank" rel="noreferrer">Review on GitHub ↗</a>
     </form>
   </section>
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div><div class="tag">Good to know</div><h2 id="faq-title">Questions before you begin?</h2><p>Start with the essentials, then explore the full guide when you're ready.</p><a href="./setup.html">Open the setup guide →</a></div>
+    <div class="faq-list">
+      <details><summary>Does Orbit replace Windows?</summary><p>No. Orbit runs inside Windows. Linux runs as a local virtual machine; setup does not partition your disk.</p></details>
+      <details><summary>Can the preview run Linux apps?</summary><p>The preview demonstrates the interface only. Install the Windows desktop and start its Linux server for real commands and supported apps.</p></details>
+      <details><summary>Can I install every Linux app?</summary><p>Orbit uses an Alpine Linux guest with lightweight X11 graphics. Some packages need unsupported hardware or services. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/COMPATIBILITY.md">compatibility guide</a>.</p></details>
+      <details><summary>Does Focus block everything on my computer?</summary><p>No. The Windows Orbit browser can restrict top-level websites during Focus. Other apps and embedded content are outside that restriction.</p></details>
+      <details><summary>Where is my work stored?</summary><p>Your profile and synced Home stay on your PC. Export a backup, and separately back up recordings, virtual drives and Android devices.</p></details>
+    </div>
+  </section>
 </main>
-<footer><a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/compare">Contribute</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
+<footer><a class="brand" href="./index.html"><img src="../public/orbit.svg" alt="" width="31" height="31">Orbit</a><a href="./requirements.html">Requirements</a><a href="./setup.html">Setup</a><a href="./developers.html">Developers</a><a href="https://github.com/priyanshubishtme/orbit/blob/main/REPORT.md">Test report</a><a href="https://github.com/priyanshubishtme/orbit/issues">Report an issue</a><a href="#top">Back to top ↑</a></footer>
 <dialog aria-label="Orbit web preview" id="preview">
   <div class="demo-header"><strong>Orbit <span> / Web preview</span></strong><button id="reset">Reset</button><button id="exit">Close preview <i data-icon="close"></i></button></div>
   <div id="expanded"></div>

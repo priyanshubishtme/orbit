@@ -52,6 +52,7 @@
 .demo-room[data-scene=Sunrise]{background:linear-gradient(0deg,#775165,#dd9778 58%,#ffddad)}
 .demo-room small{font-size:.68em;letter-spacing:.14em}.demo-room strong{font-size:1.15em}.demo-room span{font-size:.8em}
 .demo-goal{width:100%;margin:10px 0;color:inherit;background:var(--paper);border:1px solid var(--soft);border-radius:9px;padding:9px;font:inherit;user-select:text}
+.demo-chart{display:grid;gap:12px;margin:16px 0}.demo-chart-row{display:grid;gap:4px}.demo-chart-label{display:flex;justify-content:space-between;gap:8px;font-size:.86em}.demo-chart progress{width:100%;height:10px;accent-color:var(--accent)}
 .demo-scenes{display:flex;gap:6px;flex-wrap:wrap}.demo-scenes button{padding:6px 10px;border:1px solid var(--soft);border-radius:9px}.demo-scenes button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .dial{display:grid;place-items:center;width:min(60%,145px);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:conic-gradient(var(--accent) var(--fill),var(--soft) 0)}
 .dial strong{display:grid;place-items:center;width:88%;height:88%;border-radius:50%;background:var(--paper);font-size:1.95em;letter-spacing:-.04em}

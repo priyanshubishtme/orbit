@@ -54,8 +54,9 @@ const title=make(panel,"div","demo-title");
 const heading=make(title,"strong");
 const close=button(title,"Close window",()=>open(null),X,false);
 const pane=make(panel,"div","demo-pane");
-const apps={Me:"My day","Study room":"Study room",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora"};
+const apps={Me:"My day","Study room":"Study room",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora",Insights:"Session chart"};
 for(const [id,label] of Object.entries(apps)){
+ if(id==="Insights")continue;
  const b=button(dock,label,()=>open(id),null,false);
  b.dataset.app=id;
  b.append(appIcon(id));
@@ -83,6 +84,12 @@ function tick(){
  if(active==="Focus"&&clock){
   clock.textContent=timer.textContent;
   flow.style.setProperty("--fill",100*(1-state.left/state.length)+"%");
+ }
+ if(active==="Insights"){
+  const elapsed=Math.max(0,state.length-state.left);
+  const progress=pane.querySelector('[data-timer-progress]');
+  const text=pane.querySelector('[data-timer-label]');
+  if(progress&&text){progress.value=elapsed;text.textContent=`${Math.floor(elapsed/60)}m ${elapsed%60}s`}
  }
 }
 function apply(){
@@ -144,6 +151,26 @@ function open(id){
    }
    const controls=make(pane,"div","time-controls demo-actions");
    button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
+   button(controls,"View session chart",()=>open("Insights"));
+ }else if(id==="Insights"){
+   const complete=state.tasks.filter(t=>t.done).length;
+   const remaining=state.tasks.length-complete;
+   const elapsed=Math.max(0,state.length-state.left);
+   make(pane,"b",null,"Your preview session");
+   make(pane,"p",null,"This chart reflects only what you do in this preview. It resets when you reload.");
+   const chart=make(pane,"div","demo-chart");
+   for(const [label,value,total,detail] of [
+     ["Completed tasks",complete,state.tasks.length,`${complete} of ${state.tasks.length}`],
+     ["Tasks remaining",remaining,state.tasks.length,String(remaining)],
+     ["Current timer elapsed",elapsed,state.length,`${Math.floor(elapsed/60)}m ${elapsed%60}s`],
+   ]){
+     const row=make(chart,"div","demo-chart-row");
+     const top=make(row,"div","demo-chart-label");make(top,"span",null,label);const valueText=make(top,"strong",null,detail);
+     const bar=make(row,"progress");bar.max=total||1;bar.value=value;bar.ariaLabel=label;
+     if(label==="Current timer elapsed"){bar.dataset.timerProgress="";valueText.dataset.timerLabel=""}
+   }
+   const controls=make(pane,"div","time-controls demo-actions");
+   button(controls,"Back to my day",()=>open("Me"));
  }else if(id==="Study room"){
    const room=make(pane,"div","demo-room");room.dataset.scene=state.scene;
    make(room,"small",null,"YOUR STUDY ROOM");
@@ -214,6 +241,10 @@ function route(){
  }else{
   if(dialog.open){dialog.close();$("#embed").append(demo);expand.hidden=false;$(".try").focus({preventScroll:true})}
   const section=document.getElementById(hash);
+  if(!section&&!document.body.dataset.page){
+   const legacy={requirements:"requirements",install:"setup",sizing:"setup",guide:"setup",first:"setup",browser:"setup",linux:"setup",nora:"setup",media:"setup",backup:"setup",architecture:"developers",developers:"developers"};
+   if(legacy[hash]){location.replace(`./${legacy[hash]}.html#${hash}`);return}
+  }
   if(section?.tagName==="DETAILS"){section.open=true;section.scrollIntoView()}
  }
 }
@@ -223,7 +254,7 @@ route();
 
 const setups = {
   4:["512 MiB","Below the recommended 8 GB. Try the web preview first. For local shell and Python, use Server at 512 MiB, reduce effects and leave the model off. Graphical Linux apps need at least 1024 MiB."],
-  8:[$("#suggested").textContent,$("#recommend").textContent],
+  8:[$("#suggested")?.textContent||"1024 MiB",$("#recommend")?.textContent||"Choose Server in Settings → System."],
   16:["2048 MiB","Choose Server in Settings → System for up to three Linux windows. Try 4096 MiB for larger projects if your PC has enough free memory. Nora and browser tabs use separate host memory."],
 };
 const memoryButtons = document.querySelectorAll("[data-gb]");

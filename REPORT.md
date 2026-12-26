@@ -1,5 +1,10 @@
 # Orbit verification
 
+## Landing page and preview
+
+- The homepage now keeps the introduction, feedback and FAQ; requirements, setup, and developer information have separate pages. Existing homepage links to setup and engineering sections redirect to their dedicated pages. The FAQ is the last homepage section before the footer. An unconfigured Google Forms link is hidden, while the GitHub feedback draft remains available.
+- The preview's session chart reflects the current preview timer and task state. It updates while the timer runs and resets with the preview. Chromium, Firefox and WebKit checks covered the page split, old links, mobile widths, feedback, setup controls, preview chart, reset and workspace-storage isolation. The homepage and developer layout were also visually inspected on this computer.
+
 ## Homepage and guide refinement
 
 - The landing page has compact section navigation, an FAQ, clearer Windows and Android setup instructions, and a single memory selector before the download. The dedicated setup and requirements URLs remain available. The web preview now includes a temporary study-room goal and scene controls alongside tasks, lessons, settings, notes and a timer. None of the preview starts Linux or accesses an installed profile.
