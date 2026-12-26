@@ -70,7 +70,7 @@ try {
   const address = root.getByLabel("Website or search");
   await address.fill("https://example.org/");
   await address.press("Enter");
-  const websites = await connect(sites);
+  let websites = await connect(sites);
   const site = await until(() =>
     websites
       .contexts()
@@ -105,6 +105,39 @@ try {
       .some((page) => page.url().startsWith("https://example.com")),
     false,
   );
+  // A reload must restore the saved policy before reopening a website.
+  await p.reload();
+  await p.waitForSelector("body[data-desktop]");
+  await p.click('nav [title="Browser"]');
+  const restoredAddress = p.locator("#Browser").getByLabel("Website or search");
+  await restoredAddress.fill("https://example.org/");
+  await restoredAddress.press("Enter");
+  try {
+    await until(async () => {
+      if (!websites.isConnected()) websites = await connect(sites);
+      return websites
+        .contexts()
+        .flatMap((c) => c.pages())
+        .some((page) => page.url().startsWith("https://example.org"));
+    }, 40000);
+  } catch (error) {
+    console.error(
+      "Reload state",
+      await p.locator("#Browser").innerText(),
+      "toast",
+      await p.locator("#toast").innerText(),
+      "cdp",
+      websites.isConnected(),
+      websites
+        .contexts()
+        .flatMap((c) => c.pages())
+        .map((page) => page.url()),
+    );
+    throw error;
+  }
+  await restoredAddress.fill("https://example.com/");
+  await restoredAddress.press("Enter");
+  await p.getByText("This website is not in your Focus list.").waitFor();
   await p.click('nav [title="Me"]');
   p.once("dialog", (dialog) => dialog.accept());
   await p
@@ -112,8 +145,8 @@ try {
     .getByRole("button", { name: "End focus", exact: true })
     .click();
   await p.click('nav [title="Browser"]');
-  await address.fill("https://example.com/");
-  await address.press("Enter");
+  await restoredAddress.fill("https://example.com/");
+  await restoredAddress.press("Enter");
   await until(() =>
     websites
       .contexts()
