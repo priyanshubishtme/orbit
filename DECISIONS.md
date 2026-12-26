@@ -116,4 +116,6 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 
 ## Web circle scope
 
-Keep Linux and the Windows kit independent. Use bounded four-member circles on the static website with one-to-one calls, opt-in connections and host-only reporting. Use friendly per-circle rankings because browser timers are self-reported. Keep the private vision board separate from the existing localStorage state to avoid filling it with images.
+Returning visitors keep their existing room. New visitors start in Lakeside loft. Choosing a specific scene from the homepage applies that room and its default furniture. The normal room link preserves saved choices.
+
+Keep Linux and the Windows kit independent. Default to four seats and offer eight-seat circles on the static website with one-to-one calls, opt-in connections and host-only reporting. Use friendly per-circle rankings because browser timers are self-reported. Keep the private vision board separate from the existing localStorage state to avoid filling it with images.

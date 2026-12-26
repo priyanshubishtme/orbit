@@ -24,7 +24,7 @@ flowchart LR
 | Assistant | node-llama-cpp and Qwen models | Runs CPU inference on the local server. A separate optional provider panel sends only an explicitly submitted question to the chosen endpoint. |
 | Android companion | Android SDK Emulator and adb | Detects local SDK tools and launches an existing virtual device in a separate window. File transfer and APK installation use a native file picker and confirmation. |
 | Download page | Vite and GitHub Pages | Publishes setup instructions, the signed test bundle link and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
-| Web study room | JavaScript, CSS and WebRTC | Provides a phone-friendly focus room, progress charts and private two-person connection without a Linux boot. Data stays in that browser's local storage. |
+| Web study room | JavaScript, CSS and WebRTC | Provides a phone-friendly focus room, progress charts and private circles or manual pairing without a Linux boot. Data stays in that browser's local storage. |
 
 ## Data and resources
 
@@ -52,7 +52,9 @@ Run `npm ci` and `npm run build` for the browser build. `npm run desktop:build` 
 
 ## Web study circles
 
-The static room page loads the PeerJS client only when creating or joining a circle. PeerJS Cloud handles signaling. Direct WebRTC connections can reveal network addresses. A host browser relays chat and validated presence snapshots to up to three other browsers. Audio uses a separate direct peer call. The host never needs to forward a group audio mix. If signaling or the host disappears, participants must reconnect. No managed relay or uptime guarantee is included.
+The host batches roster changes over 100 ms. The web room caches the static canvas layer and composites the character on movement. A daily totals index supports the leaderboard. Stats renders the calendar and history on demand. The vision board stores pins in IndexedDB. The landing page loads the shared scene renderer as its preview approaches the viewport.
+
+The static room page loads the PeerJS client only when creating or joining a circle. PeerJS Cloud handles signaling. Direct WebRTC connections can reveal network addresses. A host browser relays chat and validated presence snapshots to up to seven other browsers. Audio uses a separate direct peer call. The host never needs to forward a group audio mix. If signaling or the host disappears, participants must reconnect. No managed relay or uptime guarantee is included.
 
 The circle module bounds the visible message log to 60 entries and drops a link exceeding 20 messages per three-second window. It skips sends when the transport buffer is backed up. Each participant publishes a profile only when it changes. Thumbnail canvases are reused until the room or avatar changes. Activity, tasks, pin contents, image files and private goals stay local. Only the nickname, session ID, character, room, current focus flag, daily minute total, race state, chat and explicit reports are exchanged as application data.
 

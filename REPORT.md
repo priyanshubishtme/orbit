@@ -2,7 +2,10 @@
 
 ## Web study room
 
-- Added a separate lightweight room page for phones and lower-end devices. It offers four CSS-drawn scenes, three original characters, notes, tasks, a timer, seven-day bars, a 28-day activity grid and local history. Completed sessions update the charts. A private peer panel exchanges chat over WebRTC and offers optional voice and focus-score sharing.
+- The web room offers nine scenes and six characters. Tested selecting a homepage scene, switching to the original Sunroom, hiding tools, reloading, moving and resizing board pins, image upload, task completion, stage progression, rewards and the 365-day heatmap.
+- Edge layout checks at 320, 390, 768, 1100 and 1440 CSS pixels verified that main room controls were reachable. Site checks passed in Chromium, Firefox and WebKit.
+- Four-seat and eight-seat tests used isolated browser contexts on one computer with public signaling. Checked overflow rejection, group messages, races, winner updates, simulated microphone tracks, mute, reports, removal and disconnect. This does not measure concurrent circle capacity or real network reliability.
+- With 365 seeded sessions and fourfold CPU throttling, 60 synchronous arrow events took 950 ms median before caching and 83 ms median on the final layout across three runs each. Initial DOM size fell from 1,148 to 383 elements. This measures handler work, excluding deferred writes and final screen presentation. It is not a device frame rate.
 - A 390-pixel Edge test changed room and character, added a note and task, completed a timed session, reloaded persistent state, checked the charts and horizontal fit, and exchanged a message between two local pages. The existing desktop Linux and app code was unchanged. Cross-network calls and audible voice quality remain untested.
 
 ## Published beta and web preview

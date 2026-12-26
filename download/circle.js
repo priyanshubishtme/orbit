@@ -73,7 +73,7 @@ export function circle(snapshot){
   function profile(raw){
     if(!raw||!valid(raw.id))return;
     return {id:raw.id,name:clean(raw.name,18)||"Student",
-      room:["garden","night","tea","library","dorm","sunroom","snow","train"].includes(raw.room)?raw.room:"sunroom",
+      room:["loft","garden","night","tea","library","dorm","sunroom","snow","train"].includes(raw.room)?raw.room:"sunroom",
       character:["sol","nova","iris","moss","sky","ember"].includes(raw.character)?raw.character:"nova",
       minutes:Number.isInteger(raw.minutes)&&raw.minutes>=0&&raw.minutes<=1440?raw.minutes:0,
       points:Number.isInteger(raw.points)&&raw.points>=0&&raw.points<=1440?raw.points:0,active:raw.active===true};

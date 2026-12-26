@@ -4,6 +4,7 @@ import "./room.css";
 const $ = (id) => document.getElementById(id);
 const key = "orbit-room-web-v1";
 const rooms = [
+  {id:"loft",name:"Lakeside loft",detail:"Book nook above the valley"},
   { id: "sunroom", name: "Sunroom", detail: "A warm desk by the window", icon: "☀" },
   { id: "library", name: "Library", detail: "Quiet shelves and evening light", icon: "▤" },
   { id: "garden", name: "Garden", detail: "A green place to think", icon: "✳" },
@@ -23,11 +24,11 @@ function load() {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "{}");
     return {
-      stages:value.stages||{},mission:value.mission,
+      quiet:value.quiet===true,stages:value.stages||{},mission:value.mission,
       owned:Array.isArray(value.owned)?value.owned:[],
       coins:Number.isFinite(value.coins)?value.coins:undefined,
       pet:value.pet,item:value.item,position:Array.isArray(value.position)?value.position:undefined,
-      room: rooms.some(r => r.id === value.room) ? value.room : "sunroom",
+      room: rooms.some(r => r.id === value.room) ? value.room : "loft",
       character: characters.some(c => c.id === value.character) ? value.character : "nova",
       goal: typeof value.goal === "string" ? value.goal.slice(0, 100) : "",
       notes: Array.isArray(value.notes) ? value.notes.filter(n => typeof n === "string").slice(0, 6) : [],
@@ -66,7 +67,23 @@ const catalog={room:rooms,character:characters,pet:[{id:"none",name:"Solo"},{id:
   item:[{id:"none",name:"Clear floor"},{id:"desk",name:"Writing desk"},{id:"fern",name:"Fern",price:10}]};
 state.owned??=[];
 state.coins??=state.sessions.reduce((sum,s)=>sum+s.minutes,0);
-state.pet??="none"; state.item??="none";
+state.pet??="none"; state.item??=state.room==="loft"?"desk":"none";
+const visit=new URL(location.href);
+const choice=rooms.find(r=>r.id===visit.searchParams.get("room")&&!r.price);
+if(choice){
+  state.room=choice.id;
+  state.item=choice.id==="loft"?"desk":"none";
+  visit.searchParams.delete("room");history.replaceState(null,"",visit);
+  save();
+}
+function setQuiet(){
+  document.body.classList.toggle("quiet",!!state.quiet);
+  $("quiet").textContent=state.quiet?"Show tools":"Hide tools";
+  $("quiet").setAttribute("aria-pressed",String(!!state.quiet));
+}
+setQuiet();
+$("quiet").onclick=()=>{state.quiet=!state.quiet;setQuiet();save()};
+$("viewName").onclick=()=>picker("room");
 let backdrop,decorKey,moveSave;
 const base=document.createElement("canvas");
 base.width=300;base.height=220;
@@ -80,6 +97,7 @@ window.addEventListener("pagehide",()=>{if(moveSave){clearTimeout(moveSave);save
 
 function paintRoom(){
   $("scene").dataset.room=state.room;
+  $("viewName").textContent=rooms.find(r=>r.id===state.room).name;
   $("character").dataset.character=state.character;
   $("coins").textContent=state.coins;
   if(backdrop!==state.room){
@@ -144,7 +162,7 @@ function picker(kind,filter="All"){
     button.innerHTML="<canvas width='300' height='220'></canvas><strong></strong><small></small><b></b>";
     const art=button.firstChild;
     if(kind==="character")sprite(art.getContext("2d"),item.id,150,200,5);
-    else draw(art,{room:kind==="room"?item.id:"sunroom",[kind]:item.id});
+    else draw(art,{room:kind==="room"?item.id:"sunroom",item:item.id==="loft"?"desk":"none",[kind]:item.id});
     button.querySelector("strong").textContent=item.name;
     button.querySelector("small").textContent=item.detail||"";
     button.lastChild.textContent=state[kind]===item.id?"Active":price?price+" coins":item.price?"Owned":"Free";
@@ -154,6 +172,7 @@ function picker(kind,filter="All"){
         if(!confirm("Unlock "+item.name+" for "+price+" coins?"))return;
         state.coins-=price;state.owned.push(item.id);
       }
+      if(kind==="room"&&item.id==="loft"&&state.item==="none")state.item="desk";
       state[kind]=item.id;save();paintRoom();$("picker").close();
     };
     $("picker-list").append(button);

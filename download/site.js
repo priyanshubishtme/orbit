@@ -280,3 +280,29 @@ for (const b of memoryButtons) {
     $("#recommend").textContent=details;
   };
 }
+
+// The homepage uses the same painter as the room. No second app or network session.
+const tour=document.querySelector(".room-tour");
+if(tour&&!document.body.dataset.page){
+  let paint;
+  async function selectScene(option){
+    const room=option.dataset.room;
+    for(const b of tour.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===option));
+    const link=tour.querySelector("#tour-visit");
+    link.href="./room.html?room="+room;
+    link.textContent="Enter "+option.textContent+" →";
+    tour.querySelector("#tour-title").textContent=option.textContent;
+    const {draw,landscape}=await (paint??=import("./pixel.js"));
+    if(option.getAttribute("aria-pressed")!=="true")return;
+    landscape(tour.querySelector("#tour-sky"),room);
+    draw(tour.querySelector("#tour-art"),{room,character:"nova",item:room==="loft"?"desk":"none"});
+  }
+  const watcher=new IntersectionObserver(entries=>{
+    if(entries.some(entry=>entry.isIntersecting)){
+      watcher.disconnect();
+      selectScene(tour.querySelector("[aria-pressed=true]"));
+    }
+  },{rootMargin:"300px"});
+  watcher.observe(tour);
+  for(const b of tour.querySelectorAll("button"))b.onclick=()=>selectScene(b);
+}

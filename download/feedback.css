@@ -29,7 +29,7 @@
 #feedback form small{color:var(--muted)}
 #feedback a[data-review]{color:var(--violet);font-weight:650}
 @media(max-width:800px){#feedback{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:44px}}
-@media(max-width:520px){#feedback .pair{grid-template-columns:1fr}header nav{flex-wrap:wrap}}
+@media(max-width:520px){#feedback .pair{grid-template-columns:1fr}}
 
 #architecture .architecture-heading{display:grid;grid-template-columns:1fr 1fr;gap:12%;align-items:end}
 #architecture .architecture-heading p{margin:0;max-width:48ch;color:var(--muted);line-height:1.7}

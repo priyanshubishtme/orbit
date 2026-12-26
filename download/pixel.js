@@ -1,3 +1,4 @@
+import {valley} from "./valley.js";
 const palettes = {
   sky:["#0b404d","#126977","#6ad7c9","#426ba0","#84a5dc","#fff096"],
   ember:["#783337","#c44937","#ff8b4c","#8d3046","#eb6242","#ffe78a"],
@@ -75,6 +76,7 @@ function random(seed){
 export function landscape(canvas,scene){
   const night=scene==="night"||scene==="train";
   const c=canvas.getContext('2d'),r=random(91);
+  if(scene==="loft")return valley(c,r);
   const sky=c.createLinearGradient(0,0,0,320);
   const colors=night?['#172046','#55558c','#eb98a0','#61619a','#1b2e5e']:['#7cb8e7','#b3def3','#ffebc9','#acd8df','#91b9db'];
   if(scene==="snow")colors.splice(0,5,"#738bbc","#b0d6ed","#ffe9f4","#c0deff","#f8fcff");
@@ -130,6 +132,7 @@ export function landscape(canvas,scene){
   }
 }
 const themes={
+  loft:["#739384","#ffda96","#984724","#bb5e29","#dc813a","#e89b4f"],
   train:["#653947","#b66445","#542032","#642039","#7a3040","#8a454a"],
   snow:["#648aa6","#b9e4f5","#736490","#958ab3","#9baacf","#c5cbe5"],
   sunroom:['#a2a362','#ffe298','#a74d19','#c16521','#dc822b','#f29d38'],
@@ -223,10 +226,47 @@ export function draw(canvas,{room,character,position=[151,162],pet,item}){
     box(2,22,17,26,9,3,'#689895','#326571','#527c83');
     box(5,10,11,8,9,3,'white','#d4bdae','#e8ddd4');
   }
-  if(item==='desk'||room==='library'){
+  if(room==="loft"){
+    // A reading nook with floor cushions, a book ledge and trailing ivy.
+    for(let i=0;i<2;i++){
+      const z=16+i*21;
+      wall(-1,10,z,39,4,"#603434");
+      wall(-1,10,z,39,1,"#ffcc82");
+      for(let u=13;u<45;u+=3){
+        const height=8+Math.floor(r()*7);
+        wall(-1,u,z+height,2,height,["#edaf59","#484963","#bb4f41","#fff1c2","#32776d"][Math.floor(r()*5)]);
+        wall(-1,u,z+3,2,1,"#ffdb8b");
+      }
+    }
+    for(const [side,u] of [[-1,54],[-1,60],[1,6],[1,12],[1,53]]){
+      const length=5+Math.floor(r()*11);
+      for(let i=0;i<length;i++){
+        const dx=u+Math.floor(Math.sin(i*.8)*1.5);
+        wall(side,dx,74-i*3,1,4,"#395746");
+        wall(side,dx+(i%2?-2:1),73-i*3,2,4,i%3?"#3e7759":"#659a4a");
+        wall(side,dx+(i%2?-2:1),73-i*3,1,1,"#bbcf61");
+      }
+    }
+    for(let i=0;i<2;i++){
+      const a=5+i*7,b=32+i*10;
+      box(a,b,13,12,0,7,"#fac787","#bb6444","#dc8352");
+      box(a+1,b+1,11,10,7,2,i?"#ffb361":"#ffdda5","#d78259","#da704b");
+      plane(a+5,b+5,2,2,10,"#c06546");
+    }
+    for(let i=0;i<4;i++)for(let j=0;j<2;j++)
+      plane(31+i*6,12+j*8,5,7,1,"#ffdd8866");
+  }
+  if(item==='desk'||room==='library'||room==="loft"&&item!=="none"){
     for(const a of [11,32])box(a,6,2,10,0,14,ink,ink,'#99532c');
     box(9,4,27,14,14,3,'#ffc073','#67382a','#a35c31');
     box(15,7,11,7,17,2,'#fff8cb','#793635','#873e34');
+  }
+  if(room==="loft"&&item!=="none"){
+    box(28,6,5,5,17,2,"#ffbc46","#89402c","#b75e32");
+    rect(197,87,2,17,ink);
+    for(let i=0;i<9;i++)rect(194-i/2,80+i,8+i,1,i===8?"#733a33":"#f7b139");
+    rect(195,89,6,3,"#fff3a8");
+    for(let i=0;i<3;i++)plane(17,8+i*2,7,1,19,"#c29982");
   }
   if(item==='fern')plant(8,52);
   box(53,33,7,7,0,5,'#f75b42','#b92026','#8a1b2b');

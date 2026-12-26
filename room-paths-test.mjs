@@ -8,7 +8,17 @@ try{
   const p=await b.newPage({viewport:{width:390,height:844}});
   p.setDefaultTimeout(6000);
   const errors=[];p.on("pageerror",e=>errors.push(e.message));
-  await p.goto(server.resolvedUrls.local[0]+"room.html");
+  await p.goto(server.resolvedUrls.local[0]);
+  await p.click("#tour-options [data-room=sunroom]");
+  await p.locator(".room-tour").screenshot({path:"cache/home-tour.png"});
+  await p.click("#tour-visit");
+  await p.waitForSelector('#scene[data-room="sunroom"]');
+  await p.click("#quiet");
+  await p.reload();
+  await p.waitForSelector("body.quiet");
+  assert.equal(await p.locator("nav").isVisible(),false);
+  await p.click("#quiet");
+  await p.click("#rooms-button");await p.getByText("Lakeside loft",{exact:true}).click();
   for(const name of ["Snow lodge","City sleeper"]){
     await p.click("#rooms-button");await p.getByText(name,{exact:true}).click();
   }

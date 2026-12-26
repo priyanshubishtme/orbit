@@ -17,7 +17,7 @@ if (snapshot) {
         .replaceAll(defaults.url, row.url)
         .replace("orbit-main", folder)
         .replace(
-          "Orbit for Windows <b>",
+          "Orbit for the web <b>",
           "Orbit " + row.version + " for Windows <b>",
         );
     },
@@ -60,7 +60,7 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}`
   const page = html
     .replace("<body>", `<body data-page="${name}">`)
     .replace("</head>", `<style>${rules}</style></head>`)
-    .replace("<title>Orbit for Windows · Download and developer guide</title>", `<title>${title} · Orbit</title>`)
+    .replace("<title>Orbit · Study rooms and Windows desktop</title>", `<title>${title} · Orbit</title>`)
     .replace(active, `${active} aria-current="page"`)
     .replace('<a class="brand" href="#top">', '<a class="brand" href="./index.html">')
     .replace(/href="#(features|guide|faq|sizing|install|requirements|first|linux|nora|backup|media|developers|feedback)"/g, (_, id) => {
