@@ -19,10 +19,10 @@ sealed class OrbitInstaller : Form
     static void Main(string[] args)
     {
 #if TEST
-        if (args.Length == 3 && args[0] == "--test") {
+        if ((args.Length == 2 || args.Length == 3) && args[0] == "--test") {
             string testLog = args[1] + ".test.log";
             object logLock = new object();
-            try { Environment.Exit(Run(args[1], args[2], true, s => { lock (logLock) File.AppendAllText(testLog, s + Environment.NewLine); })); }
+            try { Environment.Exit(Run(args[1], args.Length == 3 ? args[2] : null, true, s => { lock (logLock) File.AppendAllText(testLog, s + Environment.NewLine); })); }
             catch (Exception ex) { File.AppendAllText(testLog, ex.Message + Environment.NewLine); Environment.Exit(1); }
         }
 #endif
