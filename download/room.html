@@ -27,7 +27,7 @@
       </nav>
       <div id="scene">
         <canvas id="character" width="300" height="220" tabindex="0" aria-label="Tap the floor or use the arrow keys to move"></canvas>
-        <div id="room-notes"></div>
+        <button id="phone" data-open="friends" aria-label="Call a study partner" title="Connect a study partner"></button><div id="room-notes"></div>
       </div>
       <div class="dock">
         <div class="controls"><button data-open="focus" aria-label="Focus settings"><i data-icon="Timer"></i><strong id="timer">25:00</strong></button>
@@ -60,14 +60,18 @@
     </dialog>
     <dialog id="progress"><div class="section-head"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Study stats</h2></div><span>Saved on this device</span></div>
       <div class="metrics"><div><span>Today</span><strong id="today-time">0 min</strong></div><div><span>Last 7 days</span><strong id="week-time">0 min</strong></div><div><span>Day streak</span><strong id="streak">0</strong></div><div><span>Sessions</span><strong id="session-count">0</strong></div></div>
-      <div class="charts"><div><h3>Last 7 days</h3><div id="week-chart" class="week-chart"></div></div><div><h3>Activity · last 28 days</h3><div id="heatmap" class="heatmap"></div></div></div>
+      <div class="charts"><div><h3>Last 7 days</h3><div id="week-chart" class="week-chart"></div></div><div><h3>Last four weeks</h3><div id="weeks" class="week-chart"></div></div></div>
+      <h3>Activity · past 365 days</h3>
+      <div id="heatmap" class="heatmap"></div><p id="day-info">Tap a square for daily totals</p>
+      <h3>Session history</h3>
       <ol id="history" class="history"></ol>
     
     </dialog>
     <dialog id="friends"><section id="partner"></section></dialog>
+    <dialog id="note"><h2>Pin a reminder</h2><form id="pin"><input id="reminder" aria-label="Room reminder" required maxlength="80" placeholder="Remember to…"><p>Tap any decoration to remove it.</p><button class="primary">Pin note</button></form></dialog>
     <dialog id="decor"><h2>Stickers</h2><div id="stamps"></div></dialog>
   </main>
-  <dialog id="picker"><h2 id="picker-title"></h2><div id="tabs"></div><p id="picker-kind"></p><div id="picker-list" class="picker-list"></div></dialog>
+  <dialog id="picker"><h2 id="picker-title"></h2><div id="tabs"></div><div id="filters"></div><p id="picker-kind"></p><div id="picker-list" class="picker-list"></div></dialog>
   <script type="module" src="./room.js"></script>
 </body>
 </html>

@@ -91,3 +91,11 @@ dialog{padding:14px}.metrics{grid-template-columns:1fr 1fr}.charts{grid-template
 #tabs{clear:both}
 #scene{width:min(92vw,72svh,730px)}
 @media(max-width:850px){#scene{width:min(100vw,55svh)}}
+#phone{position:absolute;left:60%;top:71%;width:8%;height:10%;background:transparent;border:0;box-shadow:none}
+#phone:hover{outline:2px dashed #fff9d8}
+#progress h3{margin-top:16px}
+.heatmap{grid-template-columns:repeat(53,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:2px}
+.heat-cell{cursor:pointer}.heat-cell:hover{outline:1px solid var(--fg)}
+#day-info{font-size:13px}
+@media(max-width:580px){.heatmap{grid-template-columns:repeat(27,1fr);grid-template-rows:repeat(14,1fr)}}
+#filters{display:flex;flex-wrap:wrap;gap:4px}#filters button{padding:5px 8px;font-size:12px;box-shadow:none}

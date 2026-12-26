@@ -39,7 +39,6 @@ function save(){
   try{localStorage.setItem(key,JSON.stringify(state));return true}
   catch{alert("Browser storage is full or unavailable. This change could not be saved.");return false}
 }
-const escapeText = (value) => { const span = document.createElement("span"); span.textContent = value; return span.innerHTML; };
 const format = (seconds) => String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
 const remaining = () => state.until ? Math.max(0, Math.ceil((state.until-Date.now())/1000)) : state.remaining;
 const active = () => state.until > Date.now();
@@ -97,7 +96,7 @@ $("character").onkeydown=e=>{
   const dir={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowDown:[0,5],ArrowUp:[0,-5]}[e.key];
   if(dir){e.preventDefault();const [x,y]=state.position||[151,162];move(x+dir[0],y+dir[1])}
 };
-function picker(kind){
+function picker(kind,filter="All"){
   $("picker-title").textContent="Customise";
   $("tabs").replaceChildren();
   for(const k of Object.keys(catalog)){
@@ -106,9 +105,17 @@ function picker(kind){
     $("tabs").append(tab);
   }
   $("picker-kind").textContent=state.coins+" coins · Earn one per completed focus minute";
+  $("filters").replaceChildren();
+  for(const label of ["All","Owned","Free","Unlockable"]){
+    const option=document.createElement("button");
+    option.textContent=label;
+    option.setAttribute("aria-pressed",String(filter===label));
+    option.onclick=()=>picker(kind,label);$("filters").append(option);
+  }
   $("picker-list").replaceChildren();
   for(const item of catalog[kind]){
     const price=state.owned.includes(item.id)?0:item.price||0;
+    if((filter==="Free"&&item.price)||(filter==="Owned"&&price)||(filter==="Unlockable"&&!price))continue;
     const button=document.createElement("button");
     button.className="picker-card";
     button.setAttribute("aria-pressed",String(state[kind]===item.id));
@@ -129,6 +136,7 @@ function picker(kind){
     };
     $("picker-list").append(button);
   }
+  if(!$("picker-list").children.length)$("picker-list").textContent="You own everything in this category.";
   if(!$("picker").open)$("picker").showModal();
 }
 $("rooms-button").onclick=()=>picker("room");
@@ -140,7 +148,12 @@ function decorate(value){
   if(!save())state.notes.pop();
   paintRoom();
 }
-$("note-button").onclick=()=>decorate(prompt("Room note · tap a note to remove it")?.trim().slice(0,80));
+$("note-button").onclick=()=>{$("note").showModal();$("reminder").focus()};
+$("pin").onsubmit=e=>{
+  e.preventDefault();
+  const text=$("reminder").value.trim();
+  if(text){decorate(text);$("note").close();e.target.reset()}
+};
 $("stickers").onclick=()=>$("decor").showModal();
 for(const stamp of ["🌱","🌻","🌙","⭐","🪐","🍓","📚","🎧","☕","💡","🐸","🦋"]){
   const button=document.createElement("button");button.textContent=stamp;
@@ -192,8 +205,8 @@ function paintTimer() {
   const left = remaining();
   $("clock").textContent=new Date().toLocaleTimeString("en-US");
   $("timer").textContent=format(left);
-  $("status").textContent = active() ? "Focus in progress" : "Ready for a session";
-  $("timer-toggle").textContent = active() ? "Pause focus" : "Start focus";
+  $("status").textContent = active() ? (state.goal||"Focus in progress") : state.remaining<state.minutes*60?"Paused · resume when ready":"Tap the timer to set a goal";
+  $("timer-toggle").textContent = active() ? "Pause focus" : state.remaining<state.minutes*60?"Resume focus":"Start focus";
   $("timer-help").textContent = active() ? (state.goal || "Stay with your task.") : "A little progress adds up.";
   for (const button of document.querySelectorAll("[data-minutes]")) {
     button.setAttribute("aria-pressed",String(Number(button.dataset.minutes)===state.minutes));
@@ -208,6 +221,7 @@ function paintTimer() {
     state.sessions = state.sessions.slice(-365); save(); paintProgress();
     $("status").textContent = "Session complete · well done";
     $("timer").textContent = format(state.remaining);
+    $("timer-toggle").textContent="Start focus";
   }
 }
 for (const button of document.querySelectorAll("[data-minutes]")) button.onclick = () => {
@@ -243,16 +257,30 @@ function paintProgress() {
     column.querySelector("small").textContent=date.toLocaleDateString([],{weekday:"short"});
     $("week-chart").append(column);
   }
-  for (const date of days) {
+  const totals=Array.from({length:4},(_,i)=>days.slice(i*7,i*7+7).reduce((n,d)=>n+minutesFor(todayKey(d)),0));
+  $("weeks").replaceChildren();
+  totals.forEach((total,i)=>{
+    const bar=document.createElement("div");bar.className="week-column";
+    bar.innerHTML="<strong></strong><span></span><small></small>";
+    bar.firstChild.textContent=total+"m";
+    bar.children[1].style.height=Math.max(3,100*total/Math.max(1,...totals))+"px";
+    bar.lastChild.textContent=days[i*7].toLocaleDateString([],{month:"short",day:"numeric"});
+    $("weeks").append(bar);
+  });
+  $("day-info").textContent="28 days · "+totals.reduce((a,b)=>a+b,0)+" min · Tap a square for daily totals";
+  for(let i=364;i>=0;i--){
+    const date=new Date();date.setDate(date.getDate()-i);
     const value=minutesFor(todayKey(date)), cell=document.createElement("span");
     cell.className="heat-cell"; cell.dataset.level=String(Math.min(4,Math.ceil(value/25)));
     cell.title=date.toLocaleDateString()+" · "+value+" min";
     cell.ariaLabel=cell.title;
+    cell.onclick=()=>{$("day-info").textContent=cell.title};
+    cell.onpointerenter=cell.onclick;
     $("heatmap").append(cell);
   }
-  for (const session of [...state.sessions].reverse().slice(0,6)) {
+  for (const session of [...state.sessions].reverse()) {
     const li=document.createElement("li");
-    li.textContent=session.minutes+" min · "+(session.goal||"Focus session")+" · "+session.date;
+    li.textContent=session.minutes+" min · "+(session.goal||"Focus session")+" · "+session.date+" · +"+session.minutes+" coins · +"+session.minutes*5+" XP";
     $("history").append(li);
   }
   if (!state.sessions.length) { const li=document.createElement("li");li.textContent="Your first completed session will appear here."; $("history").append(li); }
@@ -262,4 +290,8 @@ const el=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!
 const btn=(parent,label,action,icon,cls)=>{const node=el(parent,"button",label,cls);node.type="button";node.onclick=action;return node};
 roomPeer(host,{el,btn,signal:new AbortController().signal,notice:message=>{ $("status").textContent=message; },focusMinutes:()=>minutesFor(todayKey())});
 paintRoom();paintTasks();paintProgress();paintTimer();
-setInterval(paintTimer,1000);
+let lastDay=todayKey();
+setInterval(()=>{
+  if(lastDay!==todayKey()){lastDay=todayKey();paintTasks();paintProgress()}
+  paintTimer();
+},1000);
