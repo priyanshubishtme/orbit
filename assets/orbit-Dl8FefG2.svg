@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Orbit">
+ <defs>
+  <linearGradient id="space" x2=".75" y2="1"><stop stop-color="#45487d"/><stop offset="1" stop-color="#141938"/></linearGradient>
+  <linearGradient id="arc" x2=".8" y2=".5"><stop stop-color="#a7ffdd"/><stop offset="1" stop-color="#77c6fa"/></linearGradient>
+ </defs>
+ <rect width="64" height="64" rx="18" fill="url(#space)"/>
+ <circle cx="32" cy="32" r="16" fill="none" stroke="#fff9e8" stroke-width="5.2"/>
+ <path d="M14 33C-9 65 51 33 55 17Q57 10 45 15" fill="none" stroke="#1b2144" stroke-width="7" stroke-linecap="round"/>
+ <path d="M14 33C-9 65 51 33 55 17Q57 10 45 15" fill="none" stroke="url(#arc)" stroke-width="3.7" stroke-linecap="round"/>
+ <circle cx="49" cy="17" r="5.5" fill="#ffc682"/>
+</svg>
