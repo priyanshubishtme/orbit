@@ -136,7 +136,7 @@ const app = createServer((req, res) => {
     return res.writeHead(302, { Location: "/download/" }).end();
   if (
     req.headers.host !== new URL(origin).host ||
-    !/^\/(?:|download\/(?:index\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(
+    !/^\/(?:|download\/(?:index\.html|setup\.html|requirements\.html|preview\.html|developers\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(
       path,
     )
   )

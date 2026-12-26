@@ -117,10 +117,7 @@ try {
       await p.keyboard.press("Escape");
       await p.waitForSelector("dialog", { state: "hidden" });
       for (const id of ["install", "linux", "nora", "developers"]) {
-        await p
-          .locator('a:not(.skip)[href="#' + id + '"]')
-          .first()
-          .click();
+        await p.goto(url + "#" + id);
         await p.waitForURL(url + "#" + id);
         if (["linux", "nora"].includes(id))
           await p.waitForSelector("#" + id + "[open]");
@@ -156,6 +153,26 @@ try {
       await p.click('footer a:not(.skip)[href="#top"]');
       await pause(1700);
       assert.deepEqual(errors, []);
+      if (!demo) {
+        const separate = await browser.newPage();
+        for (const [name, visible, hidden] of [
+          ["setup", "#pc-setup", "#requirements"],
+          ["requirements", "#requirements", "#pc-setup"],
+          ["preview", ".showcase", "#requirements"],
+          ["developers", "#architecture", "#pc-setup"],
+        ]) {
+          await separate.goto(url + name + ".html");
+          assert.equal(await separate.locator(visible).isVisible(), true, name);
+          assert.equal(await separate.locator(hidden).isVisible(), false, name);
+          assert.equal(await separate.locator('nav [aria-current="page"]').count(), 1);
+        }
+        await separate.goto(url + "requirements.html");
+        await separate.click('[data-gb="4"]');
+        assert.equal(await separate.innerText("#suggested"), "512 MiB");
+        await separate.goto(url + "preview.html#preview");
+        assert.equal(await separate.locator("#preview").isVisible(), true);
+        await separate.close();
+      }
       const video = p.video();
       await p.close();
       if (video) {
