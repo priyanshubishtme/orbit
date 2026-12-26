@@ -31,7 +31,7 @@
 
 ## Scope and release gates
 
-- Expand the simple walkable 3D room into a richer room editor with more furniture and scenes. The opt-in two-person voice feature has only been tested locally with a synthetic microphone, not with real microphones, Windows WebView2 prompts or across networks. A shared leaderboard is not implemented. Any hosted rooms need privacy, abuse prevention and explicit participation controls.
+- Expand the simple walkable 3D room into a richer room editor with more furniture and scenes. The opt-in two-person voice feature passed a local real-microphone packet test, but Windows WebView2 prompts, audible quality and cross-network calls remain untested. A shared leaderboard is not implemented. Any hosted rooms need privacy, abuse prevention and explicit participation controls.
 
 - Build and validate a self-contained Windows installer that provisions its dependencies without requiring developer tools. The current unsigned kit includes `Orbit.exe` but still requires the setup script, prerequisites and its extracted folder. A clean-PC installation and redistribution notices must be verified before claiming one-click installation.
 - The Windows host can prefer `runtime/node.exe`, but no release currently includes that private runtime. Assemble and test a reproducible payload, Windows installer, update and recovery flow, and WebView2 runtime provisioning before switching the public download.

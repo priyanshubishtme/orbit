@@ -46,6 +46,7 @@
     "verify:focus": "node focus-test.mjs",
     "verify:focus-site": "node native/verify.mjs --focus-site",
     "verify:room": "node study-room-test.mjs && node room-peer-test.mjs",
+    "verify:microphone": "node room-microphone-test.mjs",
     "verify:desktop-actions": "node desktop-actions-test.mjs"
   },
   "keywords": [],
