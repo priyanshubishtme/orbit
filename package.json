@@ -40,6 +40,7 @@
     "gui": "node gui-test.mjs",
     "import:courses": "node import-courses.mjs",
     "verify:site": "npm run build:site && node download-test.mjs",
+    "verify:web-room": "npm run build:site && node download-room-test.mjs",
     "verify:nora": "node native/verify.mjs --nora",
     "verify:gui": "node native/verify.mjs --gui",
     "verify:linux": "node native/verify.mjs --linux",

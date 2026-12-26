@@ -1,5 +1,10 @@
 # Orbit verification
 
+## Web study room
+
+- Added a separate lightweight room page for phones and lower-end devices. It offers four CSS-drawn scenes, three original characters, notes, tasks, a timer, seven-day bars, a 28-day activity grid and local history. Completed sessions update the charts. A private peer panel exchanges chat over WebRTC and offers optional voice and focus-score sharing.
+- A 390-pixel Edge test changed room and character, added a note and task, completed a timed session, reloaded persistent state, checked the charts and horizontal fit, and exchanged a message between two local pages. The existing desktop Linux and app code was unchanged. Cross-network calls and audible voice quality remain untested.
+
 ## Published beta and web preview
 
 - A [signed MSIX test bundle](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-msix-test-894ec12) is available beside the Windows source kit. Its SHA-256 is `9f54df7720f705c7d578c3712190eaff3414f3e1ec1639036cdda1c41ee234d0`. The signature verified, the bundled EXE hash matched the previously tested online installer, and Windows lists `Orbit.Setup` as installed on the developer PC. The signer is a self-signed test certificate, trusted locally. An independent Windows device needs explicit certificate trust. Launching Setup from the MSIX, a fresh machine install and cross-network voice remain untested.

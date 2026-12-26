@@ -4,6 +4,10 @@
 
 [Installation](https://priyanshubishtme.github.io/orbit/setup.html) · [Requirements](https://priyanshubishtme.github.io/orbit/requirements.html) · [Preview page](https://priyanshubishtme.github.io/orbit/preview.html) · [Developer page](https://priyanshubishtme.github.io/orbit/developers.html)
 
+## Web study room
+
+The [web study room](https://priyanshubishtme.github.io/orbit/room.html) runs on phones and modest computers without booting Linux. It has four original illustrated room scenes, three selectable characters, room notes, a focus timer, daily tasks, a seven-day chart, a 28-day activity grid and local session history. Its private two-person panel uses the same manual WebRTC invite exchange as the desktop, with text, optional microphone and optional focus-score sharing. The room state is stored under `orbit-room-web-v1` in that browser. It does not sync with the desktop profile or another device. Completed timer sessions count toward the charts; paused or reset sessions do not. Direct peer connections may fail across restrictive networks. No hosted room directory, short room codes or public leaderboard is provided.
+
 See the [installation guide](INSTALL.md) for prerequisites, resource choices, updates and backup. The [architecture guide](ARCHITECTURE.md) explains the desktop, Linux guests, storage and assistant.
 The [compatibility guide](COMPATIBILITY.md) lists tested applications, unverified packages and formats that the Linux Store cannot run.
 

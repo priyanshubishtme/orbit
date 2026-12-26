@@ -23,7 +23,8 @@ flowchart LR
 | Browser guest | v86 and Alpine Linux | Runs a separate 32-bit Linux guest inside the browser. Its capabilities and memory choices differ from server mode. |
 | Assistant | node-llama-cpp and Qwen models | Runs CPU inference on the local server. A separate optional provider panel sends only an explicitly submitted question to the chosen endpoint. |
 | Android companion | Android SDK Emulator and adb | Detects local SDK tools and launches an existing virtual device in a separate window. File transfer and APK installation use a native file picker and confirmation. |
-| Download page | Vite and GitHub Pages | Publishes setup instructions, the experimental installer link and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
+| Download page | Vite and GitHub Pages | Publishes setup instructions, the signed test bundle link and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
+| Web study room | JavaScript, CSS and WebRTC | Provides a phone-friendly focus room, progress charts and private two-person connection without a Linux boot. Data stays in that browser's local storage. |
 
 ## Data and resources
 

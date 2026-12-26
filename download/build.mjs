@@ -28,7 +28,7 @@ await build({
   root: resolve("download"),
   publicDir: false,
   base: "./",
-  build: { outDir: resolve("dist/download"), emptyOutDir: true },
+  build: { outDir: resolve("dist/download"), emptyOutDir: true, rollupOptions: { input: { index: resolve("download/index.html"), room: resolve("download/room.html") } } },
 });
 
 // Keep the original one-page URLs and fragments working. The same built assets
