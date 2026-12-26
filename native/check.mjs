@@ -21,6 +21,8 @@ const npm = run("cmd.exe", ["/d", "/c", "npm --version"]);
 check("npm", !!npm, npm || "Install Node.js with npm.");
 const python = run("python", ["-c", "import sys;print(sys.version.split()[0]);sys.exit(sys.version_info<(3,11))"]);
 check("Python", !!python, python || "Install Python 3.11 or newer and add it to PATH.");
+const webview = run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "native/webview2.ps1", "-CheckOnly"]);
+check("WebView2 Runtime", !!webview, webview || "Setup will download it from Microsoft if needed.", true);
 check("Windows tar", existsSync(join(win, "System32", "tar.exe")), "Required to extract desktop dependencies.");
 check("C# compiler", existsSync(join(win, "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe")), "Requires .NET Framework 4.x.");
 const seven = existsSync(join(programs, "7-Zip", "7z.exe")) || !!run("where.exe", ["7z"]);
@@ -34,5 +36,5 @@ try {
 } catch { console.log("INFO  Disk  Free space could not be measured."); }
 const gib = (bytes) => (bytes / 1073741824).toFixed(1);
 check("Host memory", totalmem() >= 7.5 * 1073741824, `${gib(totalmem())} GiB total and ${gib(freemem())} GiB currently free.`, true);
-console.log(missing ? `${missing} required checks failed. See INSTALL.md.` : "Required checks passed. See INSTALL.md for WebView2 and setup details.");
+console.log(missing ? `${missing} required checks failed. See INSTALL.md.` : "Required checks passed. See INSTALL.md for setup details.");
 process.exitCode = missing ? 1 : 0;

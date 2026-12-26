@@ -41,5 +41,10 @@
 .room-vision-note{background:#fff0bc;color:#3d3541;min-height:90px;border-radius:3px 13px 13px 13px;padding:12px;display:flex;gap:4px;align-items:start;overflow-wrap:anywhere;font-size:.9rem}
 .room-vision-note span{flex:1;min-width:0}.room-vision-note button{padding:4px;background:transparent;color:#685b58}.room-vision-note button svg{width:15px;height:15px}
 .room-privacy{font-size:.78rem;line-height:1.5;color:var(--muted)}
+.room-studio .room-panel-title button{font-size:.78rem;padding:7px 10px}
+.room-surface{height:150px;position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(180deg,#b9d5cf 0 46%,#c9a889 47%,#8c655c 100%);box-shadow:inset 0 -10px #61444035;touch-action:none}
+.room-surface:before{content:"";position:absolute;left:0;right:0;top:45%;border-top:4px solid #f5e5c5;box-shadow:0 5px 18px #23352640}
+.room-object{position:absolute;transform:translate(-50%,-50%);display:grid!important;justify-items:center;gap:3px;padding:7px 9px!important;min-width:64px;border:1px solid #ffffffaa!important;border-radius:12px!important;background:#fcfaf4e8!important;color:#203a37!important;box-shadow:0 6px 12px #283d3440;cursor:grab;touch-action:none;font-size:.7rem!important}
+.room-object svg{width:24px;height:24px}.room-object:active{cursor:grabbing}.room-object:focus-visible{outline:3px solid #72f0cb;outline-offset:3px}
 @container(max-width:650px){.room-grid{grid-template-columns:1fr}.room-note{display:none}.room-scene{min-height:260px}.room-desk{width:34%;right:3%}}
 @container(max-width:390px){.room-head{display:block}.room-options{margin-top:10px}.room-options>div{left:0;right:auto}.room-scene{min-height:320px}.room-timer{min-width:0;width:100%}.room-desk{display:none}}

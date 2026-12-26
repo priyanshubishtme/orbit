@@ -109,3 +109,7 @@ When a reload races the previous guest shutdown, retry the initial socket handsh
 - Use the existing Orbit mark in the site and desktop preview. The public preview is an isolated interactive illustration: its task list, sample lesson, settings, notes and timer do not access an installed workspace or claim to run Linux or a model.
 - Offer a Windows source kit built from a clean commit with an unsigned host executable and the WebView2 files it needs. The executable still depends on the installed checkout and local Linux setup; do not label the kit a standalone installer. Keep VM images, model weights, credentials and private files out of the archive. Preserve the separate GitHub source-only ZIP.
 - Keep the homepage concise, with feedback and FAQ near the footer; place setup, memory guidance, requirements and architecture on their dedicated pages. Preserve older homepage fragment links through redirects. The preview chart reports only the user's current preview activity, not invented productivity improvements or installed-workspace data.
+
+## Study room and setup
+
+- Treat Vira as the user's study-room design reference and retain Orbit as the product name and preserve existing storage keys. Add locally saved, accessible desk decoration while the requested walkable 3D room remains outstanding. Do not fabricate a leaderboard or represent a local chat as a hosted call.

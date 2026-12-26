@@ -31,8 +31,11 @@
 
 ## Scope and release gates
 
+- Build the requested walkable 3D room and its room editor. The current desk decoration is two-dimensional; it does not yet provide a walkable environment, voice calls or a shared leaderboard. Any hosted rooms need privacy, abuse prevention and explicit participation controls.
+
 - Build and validate a self-contained Windows installer that provisions its dependencies without requiring developer tools. The current unsigned kit includes `Orbit.exe` but still requires the setup script, prerequisites and its extracted folder. A clean-PC installation and redistribution notices must be verified before claiming one-click installation.
 - The Windows host can prefer `runtime/node.exe`, but no release currently includes that private runtime. Assemble and test a reproducible payload, Windows installer, update and recovery flow, and WebView2 runtime provisioning before switching the public download.
+- Source-kit setup provisions a missing WebView2 runtime through Microsoft's signed online bootstrapper. Verify a real missing-runtime installation and subsequent Orbit updates on clean Windows; the test suite currently simulates those cases.
 
 - Test the partner connection across independent internet providers, NAT types and real user devices. Local automated testing uses two browser contexts on one machine without a STUN server. Some networks need a relay, which is not implemented. Partner codes require a separate way to communicate and may contain network addresses. There is no account-based identity, hosted room directory, moderation or group chat.
 - Add safeguards and an authenticated service before offering public or discoverable rooms or persistent messages. Focus and website activity are local estimates and do not measure operating-system-wide time or activity inside inaccessible third-party frames.

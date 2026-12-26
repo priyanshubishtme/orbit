@@ -1,5 +1,14 @@
 # Orbit verification
 
+## Study-room desk
+
+- The existing study room now has a local desk arrangement. Plant, lamp and books can be moved with pointer dragging or arrow keys, survive reload and return to their starting positions with Reset. Responsive widths, task and vision-board persistence, Focus recovery and a local two-browser partner exchange passed. This is a two-dimensional desk, not a walkable 3D room; voice calls, a public leaderboard and hosted rooms have not been implemented.
+
+## WebView2 setup
+
+- Source-kit setup now detects the Microsoft WebView2 Evergreen Runtime in the documented Windows registry locations. If absent, it downloads Microsoft's bootstrapper, verifies a valid Microsoft Authenticode signature, runs it and checks that the runtime was registered. The read-only prerequisite checker reports whether the runtime is present.
+- The existing-runtime check detected the installed runtime on this PC. Automated tests simulated an existing runtime, a missing runtime, rejected signatures, a failed installer and an installer that did not register the runtime. They did not perform a real install or update on a clean machine; the one-click Orbit installer is still outstanding.
+
 ## Windows runtime preparation
 
 - The Windows host now prefers `runtime/node.exe` inside the Orbit folder when present, while source checkouts continue to use Node on PATH. A Windows test copied Node to an isolated folder and successfully ran it with PATH empty, then checked the source-checkout fallback. The host test build compiled.

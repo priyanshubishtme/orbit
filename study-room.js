@@ -9,6 +9,10 @@ import {
   CircleUserRound,
   Keyboard,
   Layers,
+  Flower2,
+  LampDesk,
+  BookOpenText,
+  RotateCcw,
 } from "lucide";
 import "./study-room.css";
 import { roomPeer } from "./room-peer.js";
@@ -110,6 +114,55 @@ export function studyRoom(
   desk.setAttribute("aria-hidden", "true");
   desk.innerHTML =
     '<span class="room-plant">✳</span><span class="room-books"></span><span class="room-lamp"></span>';
+  const studio = el(root, "section", null, "room-studio room-panel");
+  const studioHead = el(studio, "div", null, "row room-panel-title");
+  el(studioHead, "h2", "Decorate your desk");
+  btn(studioHead, "Reset arrangement", () => {
+    saved.decor = {};
+    positionAll();
+    persist();
+  }, RotateCcw);
+  el(studio, "p", "Drag an item or use arrow keys to move it. Your arrangement stays on this device.");
+  const surface = el(studio, "div", null, "room-surface");
+  surface.ariaLabel = "Desk decoration area";
+  const defaults = { plant: [18, 38], lamp: [52, 38], books: [80, 38] };
+  if (!saved.decor || typeof saved.decor !== "object" || Array.isArray(saved.decor)) saved.decor = {};
+  const objects = [];
+  const clamp = (value) => Math.max(8, Math.min(92, value));
+  for (const [id, label, icon] of [["plant", "Plant", Flower2], ["lamp", "Lamp", LampDesk], ["books", "Books", BookOpenText]]) {
+    const item = btn(surface, label, () => {}, icon);
+    item.classList.add("room-object");
+    item.dataset.object = id;
+    item.ariaLabel = label + ": drag or use arrow keys to move";
+    const old = saved.decor[id];
+    if (!Array.isArray(old) || old.length !== 2 || !old.every(Number.isFinite)) saved.decor[id] = [...defaults[id]];
+    else saved.decor[id] = old.map(clamp);
+    const move = (x, y) => {
+      saved.decor[id] = [clamp(x), clamp(y)];
+      item.style.left = saved.decor[id][0] + "%";
+      item.style.top = saved.decor[id][1] + "%";
+    };
+    objects.push(() => move(...(saved.decor[id] || (saved.decor[id] = [...defaults[id]]))));
+    item.onkeydown = (event) => {
+      const delta = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      move(saved.decor[id][0] + delta[0], saved.decor[id][1] + delta[1]);
+      persist();
+    };
+    item.onpointerdown = (event) => {
+      if (event.button !== 0) return;
+      item.setPointerCapture(event.pointerId);
+      const follow = (e) => {
+        const box = surface.getBoundingClientRect();
+        if (box.width && box.height) move((e.clientX - box.left) / box.width * 100, (e.clientY - box.top) / box.height * 100);
+      };
+      item.onpointermove = follow;
+      item.onpointerup = item.onpointercancel = () => { item.onpointermove = null; persist(); };
+    };
+  }
+  function positionAll() { for (const position of objects) position(); }
+  positionAll();
   const layout = el(root, "div", null, "room-grid");
   const today = el(layout, "section", null, "room-panel");
   const title = el(today, "div", null, "row room-panel-title");

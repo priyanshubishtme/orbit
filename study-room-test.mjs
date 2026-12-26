@@ -32,6 +32,18 @@ try {
     await room.locator(".room-scene").getAttribute("data-scene"),
     "forest",
   );
+  const plant = room.getByRole("button", { name: "Plant: drag or use arrow keys to move" });
+  await plant.focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await plant.evaluate(el => el.style.left), "20%");
+  const lamp = room.getByRole("button", { name: "Lamp: drag or use arrow keys to move" });
+  const surface = await room.locator('.room-surface').boundingBox();
+  const lampBox = await lamp.boundingBox();
+  await page.mouse.move(lampBox.x + lampBox.width / 2, lampBox.y + lampBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(surface.x + surface.width * .7, surface.y + surface.height * .6);
+  await page.mouse.up();
+  assert.ok(parseFloat(await lamp.evaluate(el => el.style.left)) > 65);
   await room.getByLabel("New study task").fill("Review Python loops");
   await room.locator(".room-task-form button").click();
   await room
@@ -48,6 +60,11 @@ try {
   );
   await page.reload();
   await open();
+  assert.equal(await plant.evaluate(el => el.style.left), "20%");
+  assert.ok(parseFloat(await lamp.evaluate(el => el.style.left)) > 65);
+  await room.getByRole('button', {name:'Reset arrangement'}).click();
+  assert.equal(await plant.evaluate(el => el.style.left), "18%");
+  assert.equal(await lamp.evaluate(el => el.style.left), "52%");
   assert.equal(
     await room.locator(".room-scene").getAttribute("data-scene"),
     "forest",

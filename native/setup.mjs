@@ -24,6 +24,8 @@ try {
     "-c",
     "import sys; sys.exit('Install Python 3.11 or newer from https://python.org') if sys.version_info < (3,11) else print(sys.version)",
   );
+  console.log("Checking Microsoft WebView2 Runtime");
+  run("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "native/webview2.ps1");
   run("python", "native/qemu.py");
   console.log("1 / 4   Checking desktop dependencies");
   if (!existsSync("node_modules/vite/bin/vite.js")) npm("ci");

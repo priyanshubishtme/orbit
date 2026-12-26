@@ -5,7 +5,7 @@ Orbit is an unsigned source kit for 64-bit Windows. It runs inside Windows and k
 ## Before installing
 
 1. Allow at least 5 GB of free space for setup, plus room for virtual drives and model downloads. An 8 GB host is a starting recommendation. A 16 GB host gives more room for browser tabs, a larger Linux guest and AI. These are recommendations, not measured minimums.
-2. Install Node.js 24 or newer with npm, Python 3.11 or newer on PATH, the Microsoft WebView2 Evergreen Runtime, and either 7-Zip or QEMU. Windows also needs tar and the .NET Framework 4.x compiler. See the [download page](https://priyanshubishtme.github.io/orbit/#requirements) for links.
+2. Install Node.js 24 or newer with npm, Python 3.11 or newer on PATH, and either 7-Zip or QEMU. Windows also needs tar and the .NET Framework 4.x compiler. Setup checks for Microsoft WebView2 Evergreen and, if it is missing, downloads Microsoft's bootstrapper, validates its signature and runs it. Internet access is required for that path. See the [download page](https://priyanshubishtme.github.io/orbit/requirements.html) for links.
 3. Download the source ZIP from the [setup page](https://priyanshubishtme.github.io/orbit/#install), extract the whole folder to a permanent writable location, and open it.
 4. Run `Check Orbit.cmd` to check the tools and available resources. Then run `Install Orbit.cmd`. It checks the tools, builds the Linux images and desktop, and creates shortcuts. The first build can take time. Keep the folder because the shortcuts point to it.
 5. Open Orbit from Start. Select Tour, wait for Linux online, then open Terminal and run `uname -m`. The local server reports `x86_64`.
