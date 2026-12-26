@@ -87,7 +87,7 @@ try {
     Copy-Item -LiteralPath $SevenSourceArchive -Destination (Join-Path $seven '7z2606-src.7z') -Force
     # The desktop host prefers this private Node. npm and Python remain beside it.
     Copy-Item -LiteralPath (Join-Path $node 'node.exe') -Destination (Join-Path $stage 'runtime/node.exe') -Force
-    $env:PATH = "$node;$python;$seven;$(Join-Path $env:WINDIR 'System32')"
+    $env:PATH = "$node;$python;$seven;$(Join-Path $env:WINDIR 'System32');$(Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0')"
     $env:QEMU = $null
     if ($TestSeed) {
         foreach ($name in @('node_modules', 'cache')) {
