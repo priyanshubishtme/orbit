@@ -4,6 +4,7 @@
 
 - The Windows host now prefers `runtime/node.exe` inside the Orbit folder when present, while source checkouts continue to use Node on PATH. A Windows test copied Node to an isolated folder and successfully ran it with PATH empty, then checked the source-checkout fallback. The host test build compiled.
 - The isolated Windows desktop verification passed in-app browsing, YouTube playback, a local Nora response, the reading list and Focus teardown. QEMU exited before the control channel on two attempts and recovered on a subsequent attempt; the underlying startup issue remains open. This change alone does not provide an installer or bundle a runtime.
+- A separate disposable fixture copied the tracked project, production build, installed Node modules, QEMU files and Linux guest inputs into an ignored folder. With PATH limited to Windows System32 and `QEMU` unset, its private Node started its private QEMU and the graphical guest test rendered XCalc, XClock and XTerm. The test still used this PC's Edge installation and preexisting build inputs; it did not test an installer or a fresh Windows machine. `npm run verify:portable-fixture` reproduces the fixture from the current committed source and local build inputs.
 
 ## Landing page and preview
 
