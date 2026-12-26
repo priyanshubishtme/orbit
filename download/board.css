@@ -1,0 +1,19 @@
+#vision{width:min(960px,97vw)}
+#boardTools{border:none;padding:0;margin:0;min-width:0}
+#wall{background-color:#c69564;background-image:radial-gradient(#9c6338 1px,transparent 1px);background-size:6px 6px;border:6px ridge #945332;height:clamp(320px,54svh,550px);position:relative;margin:12px 0}
+#wall button{position:absolute;touch-action:none;display:block;padding:8px;max-height:28%;overflow:auto;overflow-wrap:anywhere;cursor:grab;box-shadow:2px 4px #51313455;border:none;border-radius:1px;transform:rotate(-2deg);font-size:clamp(12px,1.6vw,18px)}
+#wall button:nth-child(even){transform:rotate(3deg)}
+#wall button.selected{outline:3px solid #4241ab;z-index:2}
+#wall img{width:100%;max-height:12svh;object-fit:contain;pointer-events:none}
+#stamps,#boardStamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#stamps h3,#boardStamps h3{grid-column:1/-1;margin:12px 0 0}
+#boardStamps button,#stamps button{padding:3px;font-size:22px}
+#boardTools summary{cursor:pointer;padding:8px}
+#boardStatus{text-align:center;color:var(--muted);font-size:14px}
+#pathList{display:grid;gap:8px;margin-top:10px}
+#pathList article{padding:14px;background:#efe6d1;border-left:5px solid #c7b892}
+#pathList article.current{background:#ddf0de;border-color:#31754f}
+#pathList p{margin:5px 0}
+#pathSelect{font:inherit;max-width:100%;padding:8px;background:white}
+@media(max-width:850px){#boardOpen{padding:4px;font-size:11px}nav{gap:2px}nav button{min-width:0;padding:4px}}
+@media(max-width:380px){nav button,#boardOpen{font-size:10px;padding:3px}}

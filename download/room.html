@@ -22,6 +22,7 @@
       <nav>
         <button id="rooms-button" aria-label="Change room"><i data-icon="House"></i>Rooms</button>
         <button id="character-button" aria-label="Choose character"><i data-icon="UserRound"></i>Character</button>
+        <button id="boardOpen"><i data-icon="Image"></i>Board</button>
         <button data-open="quests"><i data-icon="ScrollText"></i>Quests</button>
         <button data-open="progress"><i data-icon="ChartColumn"></i>Stats</button>
         <button data-open="friends"><i data-icon="Users"></i>Partner</button>
@@ -45,6 +46,17 @@
         </div>
       </div>
     </section>
+    <dialog id="vision">
+      <h2>Vision board</h2>
+      <fieldset id="boardTools" disabled>
+        <div class="row"><button id="addPin">+ Goal</button><button id="artPin">Image / GIF</button>
+        <input hidden type="file" id="pinFile" accept="image/jpeg,image/gif,image/png,image/webp">
+        <details><summary>Stickers</summary><div id="boardStamps"></div></details></div>
+        <div id="wall"></div>
+        <div class="row" id="editPin" hidden><button id="renamePin">Edit</button><button id="sizePin">Resize</button><button id="deletePin">Remove</button></div>
+      </fieldset>
+      <p id="boardStatus">Drag to arrange. Tap to edit. This board stays in this browser.</p>
+    </dialog>
     <dialog id="focus">
       <h2>Focus settings</h2>
       <label for="focus-goal">What will you finish?</label><input id="focus-goal" maxlength="100" placeholder="Example · practise Python loops">
@@ -58,6 +70,8 @@
           <form id="task-form"><input id="task-input" maxlength="120" required aria-label="New study task" placeholder="Add your next step"><button type="submit">Add</button></form>
           <ul id="tasks" class="tasks"></ul>
 <h3>Daily challenges</h3><div id="challenges"></div>
+      <h3>Study paths</h3><select id="pathSelect" aria-label="Study path"></select>
+      <p>Finish the timer to advance a stage and earn five bonus coins. Reset cancels a stage.</p><div id="pathList"></div>
     </dialog>
     <dialog id="progress"><div class="section-head"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Study stats</h2></div><span>Saved on this device</span></div>
       <div class="metrics"><div><span>Today</span><strong id="today-time">0 min</strong></div><div><span>Last 7 days</span><strong id="week-time">0 min</strong></div><div><span>Day streak</span><strong id="streak">0</strong></div><div><span>Sessions</span><strong id="session-count">0</strong></div></div>

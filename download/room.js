@@ -14,11 +14,16 @@ const characters = [
   { id: "sol", name: "Sol", detail: "Keeps a steady pace", color: "#a75643" },
   { id: "moss", name: "Moss", detail: "Finds the quiet corner", color: "#407356" },
 ];
+rooms.push({id:"snow",name:"Snow lodge",detail:"Read beside the hearth"},{id:"train",name:"City sleeper",detail:"Evening lights on the rails"});
+characters.push({id:"sky",name:"Sky",detail:"Headphones and a hoodie"},{id:"ember",name:"Ember",detail:"Scarf and reading glasses"});
+rooms.push({id:"dorm",name:"Dorm",detail:"A bed by the window",price:15},{id:"tea",name:"Tea house",detail:"A golden reading nook",price:40});
+characters.push({id:"iris",name:"Iris",detail:"Violet and starlight",price:25});
 const todayKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
 function load() {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "{}");
     return {
+      stages:value.stages||{},mission:value.mission,
       owned:Array.isArray(value.owned)?value.owned:[],
       coins:Number.isFinite(value.coins)?value.coins:undefined,
       pet:value.pet,item:value.item,position:Array.isArray(value.position)?value.position:undefined,
@@ -35,6 +40,7 @@ function load() {
   } catch { return { room:"sunroom", character:"nova", goal:"", notes:[], tasks:[], sessions:[], minutes:25, remaining:1500, until:0 }; }
 }
 const state = load();
+state.stages??={};
 function save(){
   try{localStorage.setItem(key,JSON.stringify(state));return true}
   catch{alert("Browser storage is full or unavailable. This change could not be saved.");return false}
@@ -55,20 +61,18 @@ for(const button of document.querySelectorAll("[data-open]")) button.onclick=()=
   if(button.dataset.open==="friends")document.querySelector("#partner details").open=true;
   $(button.dataset.open).showModal();
 };
-rooms.push({id:"dorm",name:"Dorm",detail:"A bed by the window",price:15},{id:"tea",name:"Tea house",detail:"A golden reading nook",price:40});
-characters.push({id:"iris",name:"Iris",detail:"Violet and starlight",price:25});
 const catalog={room:rooms,character:characters,pet:[{id:"none",name:"Solo"},{id:"cat",name:"Ginger",detail:"A quiet study buddy"}],
   item:[{id:"none",name:"Clear floor"},{id:"desk",name:"Writing desk"},{id:"fern",name:"Fern",price:10}]};
 state.owned??=[];
 state.coins??=state.sessions.reduce((sum,s)=>sum+s.minutes,0);
 state.pet??="none"; state.item??="none";
-let night;
+let backdrop;
 function paintRoom(){
   $("scene").dataset.room=state.room;
   $("character").dataset.character=state.character;
   $("coins").textContent=state.coins;
-  if(night!==(state.room==="night")){
-    night=state.room==="night";landscape($("sky"),night);
+  if(backdrop!==state.room){
+    backdrop=state.room;landscape($("sky"),backdrop);
   }
   draw($("character"),state);
   $("room-notes").replaceChildren();
@@ -155,10 +159,11 @@ $("pin").onsubmit=e=>{
   if(text){decorate(text);$("note").close();e.target.reset()}
 };
 $("stickers").onclick=()=>$("decor").showModal();
-for(const stamp of ["🌱","🌻","🌙","⭐","🪐","🍓","📚","🎧","☕","💡","🐸","🦋"]){
-  const button=document.createElement("button");button.textContent=stamp;
-  button.onclick=()=>{$("decor").close();decorate(stamp)};$("stamps").append(button);
-}
+import {board,stampPicker} from "./board.js";
+import {pathsPanel} from "./paths.js";
+board();
+stampPicker($("stamps"),stamp=>{$("decor").close();decorate(stamp)});
+const finishStage=pathsPanel(state,save,paintTimer);
 for(const k of ["gif","image"])$(k).onclick=()=>{
   $("upload").accept=k==="gif"?"image/gif":"image/png,image/jpeg,image/webp";$("upload").click();
 };
@@ -202,6 +207,7 @@ $("focus-goal").value = state.goal;
 $("focus-goal").oninput = event => { state.goal = event.target.value; save(); };
 
 function paintTimer() {
+  $("focus-goal").readOnly=!!state.mission;
   const left = remaining();
   $("clock").textContent=new Date().toLocaleTimeString("en-US");
   $("timer").textContent=format(left);
@@ -210,12 +216,12 @@ function paintTimer() {
   $("timer-help").textContent = active() ? (state.goal || "Stay with your task.") : "A little progress adds up.";
   for (const button of document.querySelectorAll("[data-minutes]")) {
     button.setAttribute("aria-pressed",String(Number(button.dataset.minutes)===state.minutes));
-    button.disabled = active();
+    button.disabled = active()||!!state.mission;
   }
   if (state.until && !left) {
     const finish=state.until;
     state.until = 0; state.remaining = state.minutes * 60;
-    state.coins+=state.minutes;
+    state.coins+=state.minutes;finishStage();
     state.sessions.push({date:todayKey(new Date(finish)),minutes:state.minutes,goal:state.goal,at:finish});
     paintRoom();paintTasks();
     state.sessions = state.sessions.slice(-365); save(); paintProgress();
@@ -233,7 +239,7 @@ $("timer-toggle").onclick = () => {
   else state.until = Date.now() + remaining()*1000;
   save(); paintTimer();
 };
-$("timer-reset").onclick = () => { state.until = 0; state.remaining = state.minutes*60; save(); paintTimer(); };
+$("timer-reset").onclick = () => { state.mission=null;state.until = 0; state.remaining = state.minutes*60; save(); paintTimer(); };
 
 const minutesFor = (day) => state.sessions.filter(s => s.date === day).reduce((sum,s)=>sum+s.minutes,0);
 function paintProgress() {
