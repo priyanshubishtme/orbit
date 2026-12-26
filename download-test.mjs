@@ -93,7 +93,7 @@ try {
       assert.equal(await p.locator("#faq").isVisible(), true);
       await p.locator("#faq summary").first().click();
       assert.match(await p.locator("#faq details").first().innerText(), /does not partition/i);
-      assert.equal(await p.locator(".cta[href='./setup.html']").count(), 1);
+      assert.equal(await p.locator(".cta[href='./room.html']").count(), 1);
       assert.equal(await p.getByRole("link",{name:"Try the preview"}).getAttribute("href"), "./preview.html#preview");
       await click("Expand preview");
       await p.waitForSelector("dialog[open]");

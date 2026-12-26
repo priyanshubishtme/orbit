@@ -19,6 +19,9 @@ function load() {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "{}");
     return {
+      owned:Array.isArray(value.owned)?value.owned:[],
+      coins:Number.isFinite(value.coins)?value.coins:undefined,
+      pet:value.pet,item:value.item,position:Array.isArray(value.position)?value.position:undefined,
       room: rooms.some(r => r.id === value.room) ? value.room : "sunroom",
       character: characters.some(c => c.id === value.character) ? value.character : "nova",
       goal: typeof value.goal === "string" ? value.goal.slice(0, 100) : "",
@@ -32,65 +35,133 @@ function load() {
   } catch { return { room:"sunroom", character:"nova", goal:"", notes:[], tasks:[], sessions:[], minutes:25, remaining:1500, until:0 }; }
 }
 const state = load();
-const save = () => localStorage.setItem(key, JSON.stringify(state));
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));return true}
+  catch{alert("Browser storage is full or unavailable. This change could not be saved.");return false}
+}
 const escapeText = (value) => { const span = document.createElement("span"); span.textContent = value; return span.innerHTML; };
 const format = (seconds) => String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
 const remaining = () => state.until ? Math.max(0, Math.ceil((state.until-Date.now())/1000)) : state.remaining;
 const active = () => state.until > Date.now();
 
-function paintRoom() {
-  const room = rooms.find(r => r.id === state.room);
-  const character = characters.find(c => c.id === state.character);
-  $("scene").dataset.room = room.id;
-  $("character").dataset.character = character.id;
-  $("character").style.setProperty("--shirt", character.color);
-  $("room-label").textContent = room.name;
-  $("character-label").textContent = character.name;
-  $("scene-title").textContent = room.name;
+import {draw,landscape,sprite} from "./pixel.js";
+import {createIcons,House,UserRound,ScrollText,ChartColumn,Users,Coins,Timer,RotateCcw,Type,Sticker,Film,Image} from "lucide";
+createIcons({nameAttr:"data-icon",icons:{House,UserRound,ScrollText,ChartColumn,Users,Coins,Timer,RotateCcw,Type,Sticker,Film,Image}});
+for(const panel of document.querySelectorAll("dialog")){
+  const close=document.createElement("button");
+  close.className="close";close.ariaLabel="Close";close.textContent="×";
+  close.onclick=()=>panel.close();panel.prepend(close);
+}
+for(const button of document.querySelectorAll("[data-open]")) button.onclick=()=>{
+  if(button.dataset.open==="friends")document.querySelector("#partner details").open=true;
+  $(button.dataset.open).showModal();
+};
+rooms.push({id:"dorm",name:"Dorm",detail:"A bed by the window",price:15},{id:"tea",name:"Tea house",detail:"A golden reading nook",price:40});
+characters.push({id:"iris",name:"Iris",detail:"Violet and starlight",price:25});
+const catalog={room:rooms,character:characters,pet:[{id:"none",name:"Solo"},{id:"cat",name:"Ginger",detail:"A quiet study buddy"}],
+  item:[{id:"none",name:"Clear floor"},{id:"desk",name:"Writing desk"},{id:"fern",name:"Fern",price:10}]};
+state.owned??=[];
+state.coins??=state.sessions.reduce((sum,s)=>sum+s.minutes,0);
+state.pet??="none"; state.item??="none";
+let night;
+function paintRoom(){
+  $("scene").dataset.room=state.room;
+  $("character").dataset.character=state.character;
+  $("coins").textContent=state.coins;
+  if(night!==(state.room==="night")){
+    night=state.room==="night";landscape($("sky"),night);
+  }
+  draw($("character"),state);
   $("room-notes").replaceChildren();
-  state.notes.forEach((note, index) => {
-    const card = document.createElement("div");
-    card.className = "room-note";
-    card.innerHTML = "<span></span><button type='button' aria-label='Remove room note'>✕</button>";
-    card.querySelector("span").textContent = note;
-    card.querySelector("button").onclick = () => { state.notes.splice(index,1); save(); paintRoom(); };
+  state.notes.forEach((note,index)=>{
+    const card=document.createElement("button");
+    card.className="room-note";card.title="Remove decoration";
+    if(/^data:image\/(gif|png|jpeg|webp);base64,/.test(note)){
+      const img=document.createElement("img");img.src=note;img.alt="Room decoration";card.append(img);
+    }else card.textContent=note;
+    card.onclick=()=>{state.notes.splice(index,1);save();paintRoom()};
     $("room-notes").append(card);
   });
 }
-function picker(kind) {
-  const items = kind === "rooms" ? rooms : characters;
-  $("picker-kind").textContent = kind === "rooms" ? "CHANGE THE VIEW" : "A COMPANION FOR THE DAY";
-  $("picker-title").textContent = kind === "rooms" ? "Choose your room" : "Choose your character";
+function move(x,y){
+  x=Math.round(Math.max(60,Math.min(240,x)));
+  const inset=Math.abs(x-150)/2;
+  state.position=[x,Math.round(Math.max(99+inset,Math.min(204-inset,y)))];
+  save();draw($("character"),state);
+}
+$("character").onclick=e=>{
+  const b=e.target.getBoundingClientRect();
+  move((e.clientX-b.x)*300/b.width,(e.clientY-b.y)*220/b.height);
+};
+$("character").onkeydown=e=>{
+  const dir={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowDown:[0,5],ArrowUp:[0,-5]}[e.key];
+  if(dir){e.preventDefault();const [x,y]=state.position||[151,162];move(x+dir[0],y+dir[1])}
+};
+function picker(kind){
+  $("picker-title").textContent="Customise";
+  $("tabs").replaceChildren();
+  for(const k of Object.keys(catalog)){
+    const tab=document.createElement("button");tab.textContent=k+"s";
+    tab.setAttribute("aria-pressed",String(k===kind));tab.onclick=()=>picker(k);
+    $("tabs").append(tab);
+  }
+  $("picker-kind").textContent=state.coins+" coins · Earn one per completed focus minute";
   $("picker-list").replaceChildren();
-  for (const item of items) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "picker-card";
-    button.setAttribute("aria-pressed", String(state[kind === "rooms" ? "room" : "character"] === item.id));
-    button.innerHTML = "<span class='picker-art'></span><strong></strong><small></small>";
-    button.querySelector(".picker-art").textContent = item.icon || "●";
-    button.querySelector(".picker-art").style.setProperty("--swatch", item.color || ({sunroom:"#deae62",library:"#5b6c88",garden:"#6d9b74",night:"#4c517b"}[item.id]));
-    button.querySelector("strong").textContent = item.name;
-    button.querySelector("small").textContent = item.detail;
-    button.onclick = () => {
-      state[kind === "rooms" ? "room" : "character"] = item.id;
-      save(); paintRoom(); $("picker").close();
+  for(const item of catalog[kind]){
+    const price=state.owned.includes(item.id)?0:item.price||0;
+    const button=document.createElement("button");
+    button.className="picker-card";
+    button.setAttribute("aria-pressed",String(state[kind]===item.id));
+    button.innerHTML="<canvas width='300' height='220'></canvas><strong></strong><small></small><b></b>";
+    const art=button.firstChild;
+    if(kind==="character")sprite(art.getContext("2d"),item.id,150,200,5);
+    else draw(art,{room:kind==="room"?item.id:"sunroom",[kind]:item.id});
+    button.querySelector("strong").textContent=item.name;
+    button.querySelector("small").textContent=item.detail||"";
+    button.lastChild.textContent=state[kind]===item.id?"Active":price?price+" coins":item.price?"Owned":"Free";
+    button.disabled=price>state.coins;
+    button.onclick=()=>{
+      if(price){
+        if(!confirm("Unlock "+item.name+" for "+price+" coins?"))return;
+        state.coins-=price;state.owned.push(item.id);
+      }
+      state[kind]=item.id;save();paintRoom();$("picker").close();
     };
     $("picker-list").append(button);
   }
-  $("picker").showModal();
+  if(!$("picker").open)$("picker").showModal();
 }
-$("rooms-button").onclick = () => picker("rooms");
-$("character-button").onclick = () => picker("characters");
-$("note-button").onclick = () => {
-  if (state.notes.length >= 6) return alert("Keep up to six room notes. Remove one before adding another.");
-  const note = prompt("A short reminder for your room");
-  if (note?.trim()) { state.notes.push(note.trim().slice(0, 80)); save(); paintRoom(); }
+$("rooms-button").onclick=()=>picker("room");
+$("character-button").onclick=()=>picker("character");
+function decorate(value){
+  if(!value)return;
+  if(state.notes.length>=6)return alert("Tap a decoration to remove it first. Six fit in this room.");
+  state.notes.push(value);
+  if(!save())state.notes.pop();
+  paintRoom();
+}
+$("note-button").onclick=()=>decorate(prompt("Room note · tap a note to remove it")?.trim().slice(0,80));
+$("stickers").onclick=()=>$("decor").showModal();
+for(const stamp of ["🌱","🌻","🌙","⭐","🪐","🍓","📚","🎧","☕","💡","🐸","🦋"]){
+  const button=document.createElement("button");button.textContent=stamp;
+  button.onclick=()=>{$("decor").close();decorate(stamp)};$("stamps").append(button);
+}
+for(const k of ["gif","image"])$(k).onclick=()=>{
+  $("upload").accept=k==="gif"?"image/gif":"image/png,image/jpeg,image/webp";$("upload").click();
 };
-
+$("upload").onchange=e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file)return;
+  if(!e.target.accept.split(",").includes(file.type)||file.size>400000)return alert("Choose a matching image under 400 KB.");
+  const reader=new FileReader();reader.onload=()=>decorate(reader.result);reader.readAsDataURL(file);
+};
 function paintTasks() {
   const current = state.tasks.filter(t => t.date === todayKey());
   $("task-count").textContent = current.filter(t => t.done).length + " / " + current.length;
+  $("challenges").replaceChildren();
+  for(const [goal,done] of [["Complete a quest",current.some(t=>t.done)],["Finish a focus session",minutesFor(todayKey())>0],["Study for an hour",minutesFor(todayKey())>=60]]){
+    const line=document.createElement("p");line.textContent=(done?"✓ ":"○ ")+goal;$("challenges").append(line);
+  }
   $("tasks").replaceChildren();
   if (!current.length) {
     const li = document.createElement("li"); li.textContent = "Add one small thing you can finish today."; $("tasks").append(li);
@@ -119,7 +190,8 @@ $("focus-goal").oninput = event => { state.goal = event.target.value; save(); };
 
 function paintTimer() {
   const left = remaining();
-  $("timer").textContent = $("clock").textContent = format(left);
+  $("clock").textContent=new Date().toLocaleTimeString("en-US");
+  $("timer").textContent=format(left);
   $("status").textContent = active() ? "Focus in progress" : "Ready for a session";
   $("timer-toggle").textContent = active() ? "Pause focus" : "Start focus";
   $("timer-help").textContent = active() ? (state.goal || "Stay with your task.") : "A little progress adds up.";
@@ -128,11 +200,14 @@ function paintTimer() {
     button.disabled = active();
   }
   if (state.until && !left) {
+    const finish=state.until;
     state.until = 0; state.remaining = state.minutes * 60;
-    state.sessions.push({date:todayKey(),minutes:state.minutes,goal:state.goal,at:Date.now()});
+    state.coins+=state.minutes;
+    state.sessions.push({date:todayKey(new Date(finish)),minutes:state.minutes,goal:state.goal,at:finish});
+    paintRoom();paintTasks();
     state.sessions = state.sessions.slice(-365); save(); paintProgress();
     $("status").textContent = "Session complete · well done";
-    $("timer").textContent = $("clock").textContent = format(state.remaining);
+    $("timer").textContent = format(state.remaining);
   }
 }
 for (const button of document.querySelectorAll("[data-minutes]")) button.onclick = () => {
