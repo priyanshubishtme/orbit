@@ -22,8 +22,8 @@ if subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip():
 inputs = root / 'cache' / 'installer-inputs'
 inputs.mkdir(parents=True, exist_ok=True)
 artifacts = [
-    ('node.zip', 'https://nodejs.org/dist/v24.12.0/node-v24.12.0-win-x64.zip', '9c125f61ae947b52e779095830f9cac267846a043ef7192183c84016aaad2812'),
-    ('python.zip', 'https://www.python.org/ftp/python/3.13.13/python-3.13.13-embed-amd64.zip', '8766a8775746235e23cf5aee5027ab1060bb981d93110577adcf3508aa0cbd55'),
+    ('node-v24.24.0.zip', 'https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip', '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'),
+    ('python-3.13.17.zip', 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip', '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'),
     ('seven.exe', 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe', '9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec'),
     ('seven-source.7z', 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.7z', 'e0364d39e8208557d939472c9a12d02ed1c12f45ca402e3b408bcaa63b36dd93'),
 ]
@@ -54,8 +54,8 @@ for test in (True, False):
             '/win32manifest:' + str(root / 'native/app.manifest'), '/out:' + str(output)]
     if test:
         args.append('/define:TEST')
-    for name in ['source.zip', 'source.sha256', 'node.zip', 'python.zip', 'seven.exe', 'seven-source.7z']:
-        args.append('/resource:' + str(inputs / name) + ',Orbit.' + name)
+    for name, resource in [('source.zip', 'source.zip'), ('source.sha256', 'source.sha256'), ('node-v24.24.0.zip', 'node.zip'), ('python-3.13.17.zip', 'python.zip'), ('seven.exe', 'seven.exe'), ('seven-source.7z', 'seven-source.7z')]:
+        args.append('/resource:' + str(inputs / name) + ',Orbit.' + resource)
     args.extend(['/resource:' + str(root / 'native/one-click.ps1') + ',Orbit.one-click.ps1', str(root / 'native/Installer.cs')])
     subprocess.run(args, check=True)
     print('Built experimental installer', output, flush=True)

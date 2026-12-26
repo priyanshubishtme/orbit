@@ -51,8 +51,8 @@ function Expand-WithTar([string]$archive, [string]$destination, [string[]]$extra
 
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Orbit requires 64-bit Windows.' }
 Verify-Archive $SourceArchive $SourceSha256
-Verify-Archive $NodeArchive '9c125f61ae947b52e779095830f9cac267846a043ef7192183c84016aaad2812'
-Verify-Archive $PythonArchive '8766a8775746235e23cf5aee5027ab1060bb981d93110577adcf3508aa0cbd55'
+Verify-Archive $NodeArchive '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'
+Verify-Archive $PythonArchive '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
 Verify-Archive $SevenArchive '9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec'
 Verify-Archive $SevenSourceArchive 'e0364d39e8208557d939472c9a12d02ed1c12f45ca402e3b408bcaa63b36dd93'
 $Target = [IO.Path]::GetFullPath($Target).TrimEnd('\')
@@ -78,9 +78,9 @@ try {
     Copy-Tree (Join-Path $source 'orbit') $stage
     if (-not ([IO.Path]::GetFullPath($source).StartsWith($stage + '\', [StringComparison]::OrdinalIgnoreCase))) { throw 'Invalid temporary source path.' }
     Remove-Item -LiteralPath $source -Recurse -Force
-    $node = Join-Path $stage 'runtime/node'
-    $python = Join-Path $stage 'runtime/python'
-    $seven = Join-Path $stage 'runtime/7zip'
+    $node = Join-Path $stage 'runtime/node-v24.24.0'
+    $python = Join-Path $stage 'runtime/python-3.13.17'
+    $seven = Join-Path $stage 'runtime/7zip-26.06'
     Expand-WithTar $NodeArchive $node @('--strip-components=1')
     Expand-WithTar $PythonArchive $python
     Expand-WithTar $SevenArchive $seven @('7z.exe', '7z.dll', 'License.txt')

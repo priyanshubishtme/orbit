@@ -31,7 +31,7 @@
 
 ## Scope and release gates
 
-- Expand the simple walkable 3D room into a richer room editor with more furniture and scenes. The opt-in two-person voice feature passed a local real-microphone packet test, but Windows WebView2 prompts, audible quality and cross-network calls remain untested. A shared leaderboard is not implemented. Any hosted rooms need privacy, abuse prevention and explicit participation controls.
+- Expand the simple walkable 3D room into a richer room editor with more furniture and scenes. The opt-in two-person voice feature passed local real-microphone packet tests in Edge and Windows WebView2; the real permission prompt, audible quality and cross-network calls remain untested. A shared leaderboard is not implemented. Any hosted rooms need privacy, abuse prevention and explicit participation controls.
 
 - Build and validate a self-contained Windows installer that provisions its dependencies without requiring developer tools. The current unsigned kit includes `Orbit.exe` but still requires the setup script, prerequisites and its extracted folder. A clean-PC installation and redistribution notices must be verified before claiming one-click installation.
 - An experimental online installer bundles pinned Node, Python, 7-Zip and 7-Zip source, then downloads QEMU, guest packages, npm dependencies and WebView2 if needed. Fresh and seeded isolated installs, an update with sentinel data, invalid-payload rejection and unmanaged-folder protection have passed on this PC. Test failure recovery, actual Windows shortcuts, WebView2 installation on a clean Windows machine and update migration from an older installed release before making it the primary download. Review distribution notices and sign the installer.
