@@ -235,7 +235,7 @@ export function studyRoom(
   el(
     bottom,
     "span",
-    "Your room, tasks and activity stay on this device. Partner messages are sent only after you connect. Focus restrictions apply inside Orbit.",
+    "Your room, tasks and activity stay on this device. Partner messages and optional voice are sent only after you connect. Focus restrictions apply inside Orbit.",
   );
   function refresh() {
     const active = me.focused(),

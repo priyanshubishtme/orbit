@@ -12,3 +12,4 @@
 .peer-messages>div{max-width:90%;padding:9px 12px;border-radius:12px;background:var(--shade);overflow-wrap:anywhere}
 .peer-messages .peer-mine{align-self:end;background:var(--high)}.peer-messages small{color:var(--muted);font-size:.72rem}.peer-messages p{margin:4px 0;white-space:pre-wrap}
 .peer-chat form{flex-wrap:nowrap}.peer-chat input{min-width:0;flex:1}
+.peer-voice-controls{gap:8px;flex-wrap:wrap}.peer-voice-status{font-weight:650;color:var(--green)}.peer-chat audio{max-width:100%;margin:10px 0}

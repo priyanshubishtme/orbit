@@ -25,8 +25,23 @@ try {
       window.RTCPeerConnection = class extends Peer {
         constructor() {
           super({ iceServers: [] });
+          window.testPeer = this;
         }
       };
+      let requested = 0;
+      navigator.mediaDevices.getUserMedia = async () => {
+        requested++;
+        if (window.testDenyMicrophone) throw new Error('Permission denied');
+        const context = new AudioContext();
+        const source = context.createOscillator();
+        const destination = context.createMediaStreamDestination();
+        source.connect(destination); source.start();
+        const stream = destination.stream;
+        window.testAudioStream = stream;
+        stream.getAudioTracks()[0].addEventListener('ended', () => { source.stop(); context.close(); });
+        return stream;
+      };
+      window.testMicrophoneRequests = () => requested;
     });
     await page.goto(server.resolvedUrls.local[0]);
     await page.click('nav [title="Study room"]');
@@ -51,6 +66,23 @@ try {
   await a.getByRole("button", { name: "Connect", exact: true }).click();
   await a.getByText("Connected to one partner").waitFor();
   await b.getByText("Connected to one partner").waitFor();
+  assert.equal(await a.evaluate(() => window.testMicrophoneRequests()), 0);
+  assert.equal(await b.evaluate(() => window.testMicrophoneRequests()), 0);
+  await a.evaluate(() => { window.testDenyMicrophone = true; });
+  await a.getByRole("button", {name:"Turn on microphone"}).click();
+  await a.getByText(/Microphone unavailable: Permission denied/).waitFor();
+  await a.evaluate(() => { window.testDenyMicrophone = false; });
+  await a.getByRole("button", {name:"Turn on microphone"}).click();
+  await a.getByText("Microphone on · sharing with your partner").waitFor();
+  assert.equal(await a.evaluate(() => window.testMicrophoneRequests()), 2);
+  assert.equal(await b.evaluate(() => window.testMicrophoneRequests()), 0);
+  await b.waitForFunction(() => document.querySelector('[aria-label="Partner audio"]')?.srcObject?.getAudioTracks().length > 0);
+  await b.waitForFunction(async () => {
+    const reports = await window.testPeer.getStats();
+    return [...reports.values()].some(report => report.type === 'inbound-rtp' && report.kind === 'audio' && report.packetsReceived > 0);
+  });
+  await a.getByRole("button", {name:"Turn off microphone"}).click();
+  await a.getByText("Microphone off", {exact:true}).waitFor();
   await a.getByLabel("Message to study partner").fill("<b>Ready to study?</b>");
   await a.getByRole("button", { name: "Send", exact: true }).click();
   await b.getByText("<b>Ready to study?</b>", { exact: true }).waitFor();
@@ -61,15 +93,18 @@ try {
   await a
     .locator('[id="Study room"]')
     .screenshot({ path: "cache/study-partner.png" });
+  await b.getByRole("button", {name:"Turn on microphone"}).click();
+  await b.getByText("Microphone on · sharing with your partner").waitFor();
   await a.getByRole("button", { name: "Disconnect" }).click();
   await b.getByText(/Partner disconnected/).waitFor();
+  assert.equal(await b.evaluate(() => window.testAudioStream.getAudioTracks()[0].readyState), 'ended');
   assert.equal(await a.locator(".peer-messages").textContent(), "");
   assert.equal(await b.locator(".peer-messages").textContent(), "");
   assert.ok(
     !(await a.evaluate(() => localStorage.vira)).includes("Ready to study"),
   );
   console.log(
-    "Two real local WebRTC peers exchanged messages, rejected an invalid code and cleared chat on disconnect",
+    "Two local WebRTC peers exchanged messages and opt-in test audio, rejected an invalid code and cleared chat on disconnect",
   );
 } finally {
   await browser.close();

@@ -1,4 +1,4 @@
-import { UsersRound, Copy, Link2, X } from "lucide";
+import { UsersRound, Copy, Link2, X, Mic, MicOff } from "lucide";
 import "./room-peer.css";
 
 // Codes and messages are held in memory and discarded on disconnect.
@@ -8,7 +8,7 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   el(
     panel,
     "p",
-    "Invite one person you trust. Exchange connection codes through a separate channel. Messages are direct, temporary and unmoderated. Closing the room disconnects the session and clears messages.",
+    "Invite one person you trust. Exchange connection codes through a separate channel. Messages and optional voice are direct, temporary and unmoderated. Closing the room disconnects the session and clears messages.",
   );
   el(
     panel,
@@ -64,6 +64,18 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   );
   const stop = btn(card, "Disconnect", () => end(), X);
   const chat = el(card, "div", null, "peer-chat");
+  const voiceInfo = el(chat, "p", "Voice is off. Each person chooses whether to share their microphone. Audio goes directly to your partner; Orbit does not record it.");
+  const voiceStatus = el(chat, "p", "Microphone off", "peer-voice-status");
+  voiceStatus.setAttribute("role", "status");
+  const voiceControls = el(chat, "div", null, "row peer-voice-controls");
+  const voiceOn = btn(voiceControls, "Turn on microphone", () => startVoice(), Mic);
+  const voiceOff = btn(voiceControls, "Turn off microphone", () => stopVoice(), MicOff);
+  voiceOff.hidden = true;
+  const audio = el(chat, "audio");
+  audio.autoplay = true;
+  audio.controls = true;
+  audio.ariaLabel = "Partner audio";
+  audio.hidden = true;
   const messages = el(chat, "div", null, "peer-messages");
   messages.setAttribute("role", "log");
   messages.ariaLabel = "Partner messages";
@@ -78,7 +90,39 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   let pc,
     channel,
     role,
-    generation = 0;
+    generation = 0,
+    microphone;
+  function stopVoice() {
+    if (microphone) for (const track of microphone.getTracks()) track.stop();
+    microphone = null;
+    const sender = pc?.getSenders().find(item => item.track?.kind === "audio");
+    if (sender) sender.replaceTrack(null).catch(() => {});
+    voiceOn.hidden = false; voiceOff.hidden = true;
+    voiceStatus.textContent = "Microphone off";
+  }
+  async function startVoice() {
+    if (!pc || channel?.readyState !== "open") return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      voiceStatus.textContent = "Microphone access is unavailable in this environment.";
+      return;
+    }
+    const current = pc, token = generation;
+    voiceOn.disabled = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (current !== pc || token !== generation) { stream.getTracks().forEach(track => track.stop()); return; }
+      const transceiver = pc.getTransceivers().find(item => item.receiver.track.kind === "audio");
+      if (!transceiver) { stream.getTracks().forEach(track => track.stop()); throw Error("Voice is not available in this connection."); }
+      try { await transceiver.sender.replaceTrack(stream.getAudioTracks()[0]); }
+      catch (error) { stream.getTracks().forEach(track => track.stop()); throw error; }
+      if (current !== pc || token !== generation) { stream.getTracks().forEach(track => track.stop()); return; }
+      microphone = stream;
+      voiceOn.hidden = true; voiceOff.hidden = false;
+      voiceStatus.textContent = "Microphone on · sharing with your partner";
+      stream.getAudioTracks()[0].onended = () => stopVoice();
+    } catch (error) { if (current === pc && token === generation) voiceStatus.textContent = "Microphone unavailable: " + error.message; }
+    finally { voiceOn.disabled = false; }
+  }
   function append(who, message) {
     const entry = el(
       messages,
@@ -101,6 +145,8 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   initial();
   function end(message = "Disconnected. Messages were cleared.") {
     generation++;
+    stopVoice();
+    audio.pause(); audio.srcObject = null; audio.hidden = true;
     if (channel) {
       channel.onclose = null;
       channel.close();
@@ -147,6 +193,12 @@ export function roomPeer(root, { el, btn, signal, notice }) {
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
     next.ondatachannel = ({ channel: data }) => wire(data);
+    next.ontrack = (event) => {
+      if (next !== pc || event.track.kind !== "audio") return;
+      audio.srcObject = event.streams[0] || new MediaStream([event.track]);
+      audio.hidden = false;
+      audio.play().catch(() => { voiceStatus.textContent = "Press play to hear your partner."; });
+    };
     next.onconnectionstatechange = () => {
       if (next !== pc) return;
       if (next.connectionState === "failed")
@@ -215,6 +267,7 @@ export function roomPeer(root, { el, btn, signal, notice }) {
     const token = ++generation;
     if (which === "answer") return;
     try {
+      pc.addTransceiver("audio", { direction: "sendrecv" });
       wire(pc.createDataChannel("orbit-study", { ordered: true }));
       await pc.setLocalDescription(await pc.createOffer());
       const code = await gather();
