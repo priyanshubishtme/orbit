@@ -13,6 +13,16 @@
 #Me .insight-nav button{white-space:nowrap;gap:4px;font-size:.82rem;padding:9px;background:transparent}
 #Me .insight-nav button:hover{background:var(--high)}
 #Me .metrics{margin:12px 0}
+#Me .my-task-card,#Me .my-focus-card{border:1px solid var(--line);background:var(--shade);border-radius:20px;padding:clamp(16px,3cqw,24px);margin:14px 0;overflow-wrap:anywhere}
+#Me .my-task-card>small,#Me .my-card-heading>small{color:var(--green);font-size:.73rem;font-weight:700;letter-spacing:.09em}
+#Me .my-task-card h2,#Me .my-focus-card h2{margin:4px 0 12px;font-size:1.18rem;letter-spacing:-.02em}
+#Me .my-task-card form input{flex:1;min-width:0;background:var(--bg)}
+#Me .my-task-card .entry{background:var(--bg);border-radius:12px;padding:9px;margin-top:8px}
+#Me .my-task-card .entry span{flex:1;min-width:90px;overflow-wrap:anywhere}
+#Me .my-task-card .entry button{padding:6px 9px;font-size:.82rem}
+#Me .my-focus-card p{color:var(--muted);font-size:.9rem;line-height:1.5}
+#Me .my-focus-card .focus-start{background:var(--bg);margin-top:0}
+#Me .my-focus-card summary{cursor:pointer;font-weight:600}
 #Me .metrics>div:nth-child(2){background:#caf1e1;color:#18453b}
 #Me .metrics>div:nth-child(2) small{color:inherit}
 .focus-start{margin-top:24px;padding:12px;border-radius:15px;background:var(--shade)}

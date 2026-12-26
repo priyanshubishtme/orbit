@@ -776,6 +776,25 @@ function academy(p) {
   side.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
 }
 function editor(p) {
+  const connection = el(p, "div", null, "row editor-connection");
+  const connectionText = el(connection, "span");
+  connectionText.setAttribute("role", "status");
+  btn(connection, "Open Terminal", () => launch("Terminal"), SquareTerminal);
+  function updateConnection() {
+    connection.hidden = online;
+    connectionText.textContent = disconnected
+      ? "Linux is offline. Open Terminal to see the error and retry. Your unsaved text is still here."
+      : "Linux is starting. You can write now and save when it is online.";
+  }
+  updateConnection();
+  const connectionTimer = setInterval(updateConnection, 1000);
+  windows
+    .get("Editor")
+    .controller.signal.addEventListener(
+      "abort",
+      () => clearInterval(connectionTimer),
+      { once: true },
+    );
   const row = el(p, "div", null, "row");
   const path = el(row, "input");
   path.value = "notes.txt";
@@ -1148,6 +1167,22 @@ function settings(panel) {
   el(avatar, "strong", state.name || "Orbit");
   el(avatar, "small", live.engine + " · " + live.ram + " MiB");
   const p = el(shell, "div", null, "pref-page");
+  let restartStatus;
+  function updateRestartStatus() {
+    if (!restartStatus) return;
+    const pending = ["engine", "ram", "capacity", "drive", "network"].some(
+      (key) => state[key] !== live[key],
+    );
+    restartStatus.textContent = pending
+      ? "Changes saved. Restart Linux below to apply them. Save work in open Linux apps first."
+      : "Running " +
+        live.engine +
+        " · " +
+        live.ram +
+        " MiB · " +
+        (live.network ? "internet enabled" : "offline");
+    restartStatus.dataset.pending = String(pending);
+  }
   function section(title) {
     const heading = el(p, "h2", title);
     heading.tabIndex = -1;
@@ -1226,6 +1261,9 @@ function settings(panel) {
     }
     if (key === "ram") {
       section("System");
+      restartStatus = el(p, "p", "", "restart-status");
+      restartStatus.setAttribute("role", "status");
+      updateRestartStatus();
       monitor(p, tools);
       const machine = el(p, "div", null, "row ram-report");
       const message = el(
@@ -1266,6 +1304,7 @@ function settings(panel) {
         panel.system();
       }
       paint();
+      updateRestartStatus();
     };
   }
   el(
@@ -1275,9 +1314,16 @@ function settings(panel) {
       ? "512 MiB uses a lightweight shell and Python. Select at least 1024 MiB for X11 apps. Reserve enough memory for Windows and Browser before selecting 4096 MiB. Each drive size selects a separate disk at /mnt/drive. Reboot to apply changes. Zero disconnects it. Network access allows the guest to reach the internet and local network."
       : "Start npm run server to use 64-bit Linux with 1–2 GiB RAM, a persistent disk and Alpine packages.",
   );
-  btn(p, "Save and reboot", async () => {
-    if (online) await save();
-    location.reload();
+  const rebootButton = btn(p, "Save and reboot", async () => {
+    if (windows.get("Editor")?.panel.dirty)
+      throw Error("Save the open Editor file before restarting Linux.");
+    rebootButton.disabled = true;
+    try {
+      if (online) await save();
+      location.reload();
+    } finally {
+      rebootButton.disabled = false;
+    }
   });
   if (hostServer) {
     section("Linux Update");

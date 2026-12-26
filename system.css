@@ -6,3 +6,5 @@
 .telemetry progress{width:100%;margin:0;height:6px}
 .system-info{display:block;letter-spacing:0;overflow-wrap:anywhere}
 .drive-choices{margin:12px 0}
+.restart-status{padding:12px 15px;border-radius:12px;background:var(--shade);font-size:.9rem;line-height:1.5}
+.restart-status[data-pending=true]{background:var(--high);color:var(--green);font-weight:600}

@@ -478,7 +478,11 @@ export function personal({
       persist,
       back: () => me(p),
     });
-    const rec = el(p, "div", null, "row focus-start");
+    const focusArea = el(p, "section", null, "my-focus-card");
+    const focusHeading = el(focusArea, "div", null, "my-card-heading");
+    el(focusHeading, "small", "YOUR STUDY SESSION");
+    el(focusHeading, "h2", "Make space to focus");
+    const rec = el(focusArea, "div", null, "row focus-start");
     const minutes = el(rec, "input");
     minutes.type = "number";
     minutes.value = profile.sprint || 25;
@@ -495,11 +499,11 @@ export function personal({
     );
     btn(rec, "Refresh", refresh);
     el(
-      p,
+      focusArea,
       "p",
       "Choose study tools before starting. Focus blocks free browsing, external links and networked Terminal. External tabs are outside Orbit.",
     );
-    const choices = el(p, "details");
+    const choices = el(focusArea, "details");
     el(choices, "summary", "Study tools during focus");
     const tools = el(choices, "div", null, "row");
     for (const name of studyTools.filter((n) => apps.names().includes(n))) {
@@ -514,9 +518,11 @@ export function personal({
       };
       el(label, "span", name);
     }
-    el(p, "h2", "Today’s tasks", "task-start");
+    const taskArea = el(p, "section", null, "my-task-card");
+    el(taskArea, "small", "YOUR PLAN");
+    el(taskArea, "h2", "Today’s tasks", "task-start");
     if (earlierUnfinished(profile.tasks, day()).length)
-      btn(p, "Carry unfinished tasks", () => {
+      btn(taskArea, "Carry unfinished tasks", () => {
         carryUnfinished(profile.tasks, day());
         persist();
         draw();
@@ -524,8 +530,8 @@ export function personal({
       });
     const n = next();
     if (n && !profile.goal)
-      btn(p, "Day " + n + " · " + apps.lesson(n), () => go(n));
-    const form = el(p, "form", null, "row");
+      btn(taskArea, "Day " + n + " · " + apps.lesson(n), () => go(n));
+    const form = el(taskArea, "form", null, "row");
     const input = el(form, "input");
     input.placeholder = "Add a task";
     input.required = true;
@@ -536,7 +542,7 @@ export function personal({
       p.querySelector("form input").focus();
     };
     tasks().forEach((task, i) => {
-      const r = el(p, "div", null, "row entry");
+      const r = el(taskArea, "div", null, "row entry");
       const box = el(r, "input");
       box.type = "checkbox";
       box.checked = task.done;
@@ -563,6 +569,11 @@ export function personal({
         refresh();
       });
     });
+    // Put the actions needed for today's session before the longer roadmap,
+    // charts and per-app limits. Existing profile data and controls stay put.
+    const afterMetrics = row.nextSibling;
+    p.insertBefore(taskArea, afterMetrics);
+    p.insertBefore(focusArea, afterMetrics);
     overview.trends();
     const ranking = Object.entries(d.usage).sort((a, b) => b[1] - a[1]);
     el(
@@ -731,6 +742,7 @@ export function personal({
       );
     const bio = el(p, "textarea");
     bio.placeholder = "Portfolio · write a short bio and project links";
+    bio.setAttribute("aria-label", "About me and project links");
     bio.value = profile.bio || "";
     bio.oninput = () => {
       profile.bio = bio.value;
