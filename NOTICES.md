@@ -19,3 +19,7 @@ This inventory covers the base APK inputs. It does not constitute distribution c
 ## Windows desktop host
 
 The Windows build downloads [Microsoft.Web.WebView2 1.0.4370.26](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26) from NuGet. The build verifies its SHA-256 digest and extracts the x64 loader, .NET Framework libraries, LICENSE.txt and NOTICE.txt to the local build output. The Evergreen Runtime is supplied by the host. Generated executables, SDK packages and profiles stay outside the repository.
+
+## Experimental Windows installer
+
+The online installer bundles the pinned [Node.js](https://nodejs.org/), [Python](https://www.python.org/) and [7-Zip](https://www.7-zip.org/) distributions and the corresponding 7-Zip source archive. The pins and hashes are in `native/build-installer.py`. Preserve the license files in the extracted distributions and the source archive when redistributing the installer. QEMU, Alpine packages, npm dependencies and the WebView2 bootstrapper are fetched during setup; they are not bundled in the executable. Review the applicable upstream terms and the release inventory before distributing a different build.

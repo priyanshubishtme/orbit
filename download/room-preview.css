@@ -1,0 +1,4 @@
+.demo .room-walk h2{font-size:1.15em;letter-spacing:-.03em}
+.demo .room-walk canvas{height:clamp(150px,24cqw,280px)}
+.demo .walk-controls{display:flex;gap:6px;flex-wrap:wrap}
+.demo .walk-controls button{border:1px solid var(--soft);border-radius:8px;padding:6px 9px}

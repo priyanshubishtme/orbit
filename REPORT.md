@@ -1,9 +1,16 @@
 # Orbit verification
 
+## Published beta and web preview
+
+- [Experimental Windows installer](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-cc09f13) is published as an unsigned prerelease. GitHub reports SHA-256 `9b1b054eb356c61f73c2fc57cc64cd64ead61f60d9cfe6663cabac833e66a91c`. The setup page links to it and keeps the developer source kit available.
+- The website preview opens the same on-demand WebGL room renderer as the desktop, with scene selection and movement controls. Chromium, Firefox and WebKit passed the production-site preview tests, including movement, settings and reset. The preview does not boot Linux or connect to a partner.
+- Canva imported a draft of the website for editing. The draft needs a visual review because image-to-design text recognition can introduce errors. No Canva edits were published to the site. Figma tools were unavailable in this session.
+
 ## Experimental Windows installer
 
 - The experimental online installer embeds pinned Node 24, Python 3.13, 7-Zip and its source. It downloads QEMU, guest packages, npm packages and missing WebView2 at setup time. It uses a staging folder, refuses unmanaged destination folders and an active Orbit desktop or port, and retains the old installation as a backup on update. It is unsigned and requires internet; it is not an offline installer.
 - A fresh test invocation with Node 24.12 and Python 3.13.13 and no preloaded Orbit dependencies downloaded QEMU and npm packages, built both Linux guests and the desktop, and exited successfully. From that installed copy, isolated tests with the bundled Node and QEMU rendered XCalc, XClock and XTerm, and the WebView2 Focus website test passed after one guest startup retry. A separate seeded install and subsequent update preserved personal, drive and project sentinel files; a corrupt source payload and an unmanaged destination were rejected without changing existing files. The bundled Node also loaded the local AI CPU backend. These tests ran on the developer's existing PC with WebView2 already installed, without creating shortcuts; they are not a clean-Windows test.
+- After repinning to Node 24.24 and Python 3.13.17, an update from the prior test installation preserved the same personal, drive and project files; the new runtime versions were confirmed. The updated installation's isolated QEMU guest rendered XCalc, XClock and XTerm. The automated install/update fixture also passed with seeded dependencies. The updated pins have not yet been tested in a fresh install on a clean Windows machine.
 
 ## Study-room desk
 

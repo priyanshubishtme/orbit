@@ -138,6 +138,14 @@ try {
       await click("Sunrise");
       assert.equal(await p.locator(".demo-room").getAttribute("data-scene"), "Sunrise");
       assert.match(await p.locator(".demo-room").innerText(), /Learn Python/);
+      await click("Walk in 3D");
+      const roomCanvas = p.locator(".demo .room-walk canvas");
+      await roomCanvas.waitFor();
+      assert.equal(await roomCanvas.evaluate(c => Boolean(c.getContext("webgl"))), true);
+      const beforeWalk = await p.locator(".demo .walk-status").innerText();
+      await click("Forward");
+      assert.notEqual(await p.locator(".demo .walk-status").innerText(), beforeWalk);
+      await click("Back to study room");
       await click("Academy");
       assert.match(await p.locator(".demo-example").innerText(), /pwd/);
       await click("Write a note");
@@ -195,6 +203,7 @@ try {
         assert.equal(await separate.locator('#phone-setup').isVisible(),true);
         await separate.click('[data-setup="pc"]');
         assert.equal(await separate.locator('#pc-setup').isVisible(),true);
+        assert.match(await separate.getByRole("link", { name: "Download experimental installer" }).getAttribute("href"), /releases\/download\/orbit-setup-beta-cc09f13\/OrbitSetup-experimental\.exe$/);
         assert.equal(await separate.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
         assert.equal(await separate.locator('[data-download]').getAttribute('href'),defaults.url);
         assert.equal(await separate.locator("#sizing").isVisible(), true);

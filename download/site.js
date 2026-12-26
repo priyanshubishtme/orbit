@@ -1,6 +1,8 @@
 import {createElement,ArrowUpRight,ArrowDownToLine,CirclePlay,SlidersHorizontal,BookOpen,SquareTerminal,Monitor,Sparkles,HardDrive,X,ArrowRight,Copy,RotateCcw,Maximize,Play,Pause} from "lucide";
 import {appIcon} from "../art.js";
 import {sky} from "../sky.js";
+import {roomWalk} from "../room-walk.js";
+import "./room-preview.css";
 import "./demo.css";
 import "./feedback.js";
 
@@ -54,14 +56,14 @@ const title=make(panel,"div","demo-title");
 const heading=make(title,"strong");
 const close=button(title,"Close window",()=>open(null),X,false);
 const pane=make(panel,"div","demo-pane");
-const apps={Me:"My day","Study room":"Study room",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora",Insights:"Session chart"};
+const apps={Me:"My day","Study room":"Study room",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora",Insights:"Session chart",Walk:"3D room"};
 for(const [id,label] of Object.entries(apps)){
- if(id==="Insights")continue;
+ if(id==="Insights"||id==="Walk")continue;
  const b=button(dock,label,()=>open(id),null,false);
  b.dataset.app=id;
  b.append(appIcon(id));
 }
-let state,active,previous,clock,flow;
+let state,active,previous,clock,flow,walkController;
 const wallpapers={Night:"url("+new URL("../public/night.png",import.meta.url).href+")"};
 function wallpaper(name){
  if(!wallpapers[name]){
@@ -99,6 +101,7 @@ function apply(){
  tick();
 }
 function open(id){
+ walkController?.abort();walkController=null;
  if(!active&&id)previous=document.activeElement;
  active=id;panel.hidden=!id;
  for(const b of dock.children)b.setAttribute("aria-pressed",String(b.dataset.app===id));
@@ -152,6 +155,15 @@ function open(id){
    const controls=make(pane,"div","time-controls demo-actions");
    button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
    button(controls,"View session chart",()=>open("Insights"));
+ }else if(id==="Walk"){
+   walkController=new AbortController();
+   const el=(parent,tag,text,cls)=>make(parent,tag,cls,text);
+   const btn=(parent,label,action)=>button(parent,label,action);
+   roomWalk(pane,{el,btn,signal:walkController.signal},()=>({
+     scene:{Forest:"forest",Night:"dusk",Sunrise:"daylight"}[state.scene],decor:{}
+   }));
+   const controls=make(pane,"div","time-controls demo-actions");
+   button(controls,"Back to study room",()=>open("Study room"));
  }else if(id==="Insights"){
    const complete=state.tasks.filter(t=>t.done).length;
    const remaining=state.tasks.length-complete;
@@ -186,6 +198,7 @@ function open(id){
    }
    const controls=make(pane,"div","time-controls demo-actions");
    button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
+   button(controls,"Walk in 3D",()=>open("Walk"),Maximize);
  }else if(id==="Academy"){
    make(pane,"b",null,"A first step with Linux");
    make(pane,"p",null,"A filesystem organizes files into directories. The pwd command prints the directory you are currently in.");
