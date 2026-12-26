@@ -8,7 +8,7 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   el(
     panel,
     "p",
-    "Invite one person you trust. Exchange connection codes through a separate channel. Messages are direct, temporary and unmoderated. They are not saved by Orbit.",
+    "Invite one person you trust. Exchange connection codes through a separate channel. Messages are direct, temporary and unmoderated. Closing the room disconnects the session and clears messages.",
   );
   el(
     panel,
@@ -93,6 +93,7 @@ export function roomPeer(root, { el, btn, signal, notice }) {
   }
   function initial() {
     exchange.hidden = chat.hidden = stop.hidden = true;
+    buttons.hidden = false;
     create.disabled = join.disabled = false;
     output.value = remote.value = text.value = "";
     messages.replaceChildren();
@@ -202,6 +203,7 @@ export function roomPeer(root, { el, btn, signal, notice }) {
     role = which;
     pc = newPeer();
     stop.hidden = false;
+    buttons.hidden = true;
     create.disabled = join.disabled = true;
     exchange.hidden = false;
     outputLabel.hidden = copy.hidden = true;

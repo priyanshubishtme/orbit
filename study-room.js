@@ -6,6 +6,9 @@ import {
   Play,
   Square,
   ListChecks,
+  CircleUserRound,
+  Keyboard,
+  Layers,
 } from "lucide";
 import "./study-room.css";
 import { roomPeer } from "./room-peer.js";
@@ -17,10 +20,21 @@ export function studyRoom(
   me,
 ) {
   const profile = state.personal;
-  const saved = (profile.room ??= { scene: "dusk", vision: [] });
+  if (
+    !profile.room ||
+    typeof profile.room !== "object" ||
+    Array.isArray(profile.room)
+  )
+    profile.room = { scene: "dusk", vision: [] };
+  const saved = profile.room;
   if (!["dusk", "forest", "daylight"].includes(saved.scene))
     saved.scene = "dusk";
-  if (!Array.isArray(saved.vision)) saved.vision = [];
+  saved.vision = Array.isArray(saved.vision)
+    ? saved.vision
+        .filter((value) => typeof value === "string")
+        .slice(0, 8)
+        .map((value) => value.slice(0, 120))
+    : [];
   const signal = windows.get("Study room").controller.signal;
   const root = el(p, "div", null, "study-room");
   const scene = el(root, "section", null, "room-scene");
@@ -122,6 +136,11 @@ export function studyRoom(
   btn(quick, "Next lesson", () => me.studyNow(), BookOpen);
   btn(quick, "Notes", () => launch("Notes"), NotebookPen);
   btn(quick, "My day", () => launch("Me"), ListChecks);
+  btn(quick, "About me", () => launch("Me")?.editPlan?.(), CircleUserRound);
+  if (state.apps.includes("Keys"))
+    btn(quick, "Typing practice", () => launch("Keys"), Keyboard);
+  if (state.apps.includes("Flashcards"))
+    btn(quick, "Flashcards", () => launch("Flashcards"), Layers);
   const board = el(layout, "section", null, "room-panel room-vision");
   const boardTitle = el(board, "div", null, "row room-panel-title");
   el(boardTitle, "h2", "Vision board");

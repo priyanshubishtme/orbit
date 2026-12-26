@@ -58,6 +58,9 @@ try {
   await b.getByLabel("Message to study partner").fill("Yes, let's start.");
   await b.getByRole("button", { name: "Send", exact: true }).click();
   await a.getByText("Yes, let's start.", { exact: true }).waitFor();
+  await a
+    .locator('[id="Study room"]')
+    .screenshot({ path: "cache/study-partner.png" });
   await a.getByRole("button", { name: "Disconnect" }).click();
   await b.getByText(/Partner disconnected/).waitFor();
   assert.equal(await a.locator(".peer-messages").textContent(), "");

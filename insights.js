@@ -38,6 +38,12 @@ export function insights(
     goal?.aim || "Choose what you’re working towards and set a daily target.",
   );
   const stats = el(intro, "div", null, "pulse-detail");
+  el(
+    intro,
+    "small",
+    "Time is estimated from activity inside Orbit.",
+    "tracking-explainer",
+  );
   const actions = el(intro, "div", null, "row");
   btn(
     actions,

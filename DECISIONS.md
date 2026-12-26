@@ -1,5 +1,11 @@
 # Orbit decisions
 
+## Study room
+
+- The room reuses the existing Focus timer and daily tasks rather than creating a second source of progress. Room scenes and the small vision board stay in the existing local profile.
+- Partner chat uses manually exchanged WebRTC invitations, supports two peers and holds messages only in memory. The browser may expose network addresses to the peer and STUN service. The interface states these limits and does not pretend the two-person connection is a public shared room. Users choose when to connect. Cross-network reliability remains unverified.
+- Activity numbers are estimates of foreground activity inside Orbit. We do not invent operating-system-wide monitoring or claim that inaccessible embedded pages are measured precisely.
+
 ## Desktop actions and compatibility
 
 - Package labels describe checked examples and unverified packages. An Alpine catalog match alone does not establish whether a program will launch or satisfy its runtime requirements.

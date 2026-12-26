@@ -1,5 +1,11 @@
 # Orbit verification
 
+## Study room and partner session
+
+- The Study room uses the existing Focus timer and daily task list. Scenery, task completion and vision-board notes survived reload. Tests covered widths from 320 to 1280 pixels. The room reports local activity estimates rather than operating-system-wide screen time.
+- Two independent browser contexts exchanged an invite and reply over a real WebRTC data channel, sent messages in both directions, rejected an invalid code, rendered markup as text and cleared messages when disconnected. The automated test used local peers without a STUN server. Cross-network operation, NAT restrictions and relay availability were not tested. The feature supports one invited partner, not public discovery or persistent accounts.
+- The selected design was informed by [Obsidian’s overview of local notes](https://help.obsidian.md/getting-started), [Notion’s guides](https://www.notion.com/help/guides) and [Forest’s focus timer](https://www.forestapp.cc/). Orbit's own implementation uses user-controlled tasks, notes and a timer without a forced streak or automatic penalty for taking a break.
+
 ## Study workflow and site update
 
 - The site now has dedicated [installation](https://priyanshubishtme.github.io/orbit/setup.html), [requirements](https://priyanshubishtme.github.io/orbit/requirements.html), [preview](https://priyanshubishtme.github.io/orbit/preview.html) and [developer](https://priyanshubishtme.github.io/orbit/developers.html) pages. Existing links to the landing page and its sections remain available. Chromium, Firefox and WebKit checks covered each page, its navigation and the preview.
