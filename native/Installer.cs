@@ -79,6 +79,8 @@ sealed class OrbitInstaller : Form
             var info = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell/v1.0/powershell.exe"), arguments) {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
             };
+            string systemModules = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell/v1.0/Modules");
+            info.EnvironmentVariables["PSModulePath"] = systemModules + ";" + (Environment.GetEnvironmentVariable("PSModulePath") ?? "");
             using (var process = new Process { StartInfo = info }) {
                 process.OutputDataReceived += (s,e) => { if (e.Data != null) output(e.Data); };
                 process.ErrorDataReceived += (s,e) => { if (e.Data != null) output(e.Data); };

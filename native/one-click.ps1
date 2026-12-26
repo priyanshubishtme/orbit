@@ -14,7 +14,11 @@ $ErrorActionPreference = 'Stop'
 
 function Verify-Archive([string]$path, [string]$expected) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing installer payload: $path" }
-    if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $expected) { throw "Installer payload checksum mismatch: $path" }
+    $stream = [IO.File]::OpenRead($path)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '') }
+    finally { $sha.Dispose(); $stream.Dispose() }
+    if ($actual -ne $expected) { throw "Installer payload checksum mismatch: $path" }
 }
 function Check-DesktopClosed {
     $mutex = $null
