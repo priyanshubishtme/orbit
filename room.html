@@ -7,9 +7,11 @@
   <meta name="description" content="A quiet, lightweight study room in Orbit. Set a goal, focus and see your progress.">
   <title>Study room · Orbit</title>
   <link rel="icon" href="./assets/orbit-Dl8FefG2.svg">
-  <script type="module" crossorigin src="./assets/room-DAxKK9WI.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/x-SJ13JHkp.js">
-  <link rel="stylesheet" crossorigin href="./assets/room-DrTD_ZW7.css">
+  <script type="module" crossorigin src="./assets/room-DaiRBxJn.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-Ci3VLxZJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
+  <link rel="modulepreload" crossorigin href="./assets/pixel-CUf9y_LU.js">
+  <link rel="stylesheet" crossorigin href="./assets/room-D3Qd7pMb.css">
 </head>
 <body>
   <main>
@@ -20,7 +22,7 @@
         <time id="clock"></time>
         <button id="wallet" data-open="progress"><i data-icon="Coins"></i><span id="coins">0</span></button>
       </header>
-      <div class="socialBar"><button id="social">Study circle <span id="count"></span></button><button id="liveMic" hidden>End mic</button></div>
+      <div class="socialBar"><button id="quiet" aria-pressed="false">Hide tools</button><button id="social">Study circle <span id="count"></span></button><a class="helpLink" href="./index.html#room-guide" target="_blank" rel="noopener" aria-label="Room guide in a new tab">Guide ↗</a><button id="liveMic" hidden>End mic</button></div>
       <nav>
         <button id="rooms-button" aria-label="Change room"><i data-icon="House"></i>Rooms</button>
         <button id="character-button" aria-label="Choose character"><i data-icon="UserRound"></i>Character</button>
@@ -29,7 +31,7 @@
         <button data-open="progress"><i data-icon="ChartColumn"></i>Stats</button>
         <button data-open="friends"><i data-icon="Users"></i>Partner</button>
       </nav>
-      <div id="scene">
+      <div id="scene"><button id="viewName" title="Choose a room"></button>
         <canvas id="character" width="300" height="220" tabindex="0" aria-label="Tap the floor or use the arrow keys to move"></canvas>
         <button id="phone" data-open="friends" aria-label="Call a study partner" title="Connect a study partner"></button><div id="room-notes"></div>
       </div>
@@ -87,8 +89,9 @@
     <dialog id="circle">
       <h2>Study circle</h2>
       <div id="lobby">
-        <p>Invite up to three friends. Joining shares your nickname, character, room, focus status and today's minutes. Keep your code private.</p>
+        <p>Invite up to seven friends. Joining shares your nickname, character, room, focus status and today's minutes. Keep your code private.</p>
         <label>Nickname<input maxlength="18" id="alias" placeholder="Student"></label>
+        <label class="row">Circle size <select id="seats"><option value="4">4 seats · small group</option><option value="8">8 seats · study club</option></select></label>
         <button id="hostRoom" class="primary">Create circle</button>
         <div class="row"><input id="invite" aria-label="Circle code" maxlength="12" placeholder="12-character code"><button id="joinRoom">Join circle</button></div>
         <small>PeerJS Cloud handles introductions. Direct connections can expose network addresses. Reports go to the host only. Leave if you feel unsafe. For two people you can also use Partner.</small>

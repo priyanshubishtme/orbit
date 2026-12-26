@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Make space to focus, learn Linux and build projects with Orbit, a study desktop for Windows.">
+  <meta name="description" content="Study in a browser room with friends, or install Orbit for Windows to learn Linux and build projects.">
   <meta name="theme-color" content="#faf9f5">
   <link rel="icon" href="./assets/orbit-Dl8FefG2.svg">
   <title>Build Orbit · Orbit</title>
-  <script type="module" crossorigin src="./assets/index-B9lCyLtP.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/x-SJ13JHkp.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-DKCgki0N.css">
+  <script type="module" crossorigin src="./assets/index-DpGJ1_FK.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-Ci3VLxZJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-B7r0WhOt.css">
 <style>body[data-page] main > * {display:none!important}
 body[data-page] main > :is(#architecture, #developers) {display:grid!important}
 body[data-page="setup"] #install > aside {display:none}
@@ -40,7 +40,7 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
 <main>
   <section class="hero">
     <div class="intro">
-      <div class="platform"><span aria-hidden="true"></span> Orbit for Windows <b>·</b> x64</div>
+      <div class="platform"><span aria-hidden="true"></span> Orbit for the web <b>·</b> Windows x64</div>
       <h1>Make space<br>to <em>focus.</em></h1>
       <p>Pick a character, set a timer and study with a friend from your phone or laptop. Get the Windows desktop for Linux, projects and Nora.</p>
       <div class="buttons">
@@ -49,12 +49,67 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
         <a class="try" href="./preview.html#preview"><i data-icon="play"></i>Try the preview</a>
 
       </div>
-      <div class="fine">Study room · no installation needed <span>·</span> <a href="./requirements.html">Check your PC</a></div>
+      <div class="fine">No installation needed for the room <span>·</span> <a href="./index.html#room-guide">Room guide</a></div>
     </div>
     <div class="showcase">
       <div class="orbit-line"></div><div class="orbit-line other"></div>
       <div id="embed"></div>
       <div class="under"><span><i class="live"></i> Interactive preview</span><button id="customize"><i data-icon="sliders"></i> Try settings</button></div>
+    </div>
+  </section>
+  <section class="room-tour" aria-label="Explore the web study room">
+    <div class="room-window">
+      <canvas id="tour-sky" width="600" height="320" aria-hidden="true"></canvas>
+      <canvas id="tour-art" width="300" height="220" aria-hidden="true"></canvas>
+      <strong id="tour-title" aria-live="polite">Lakeside loft</strong>
+    </div>
+    <div class="room-copy">
+      <small>ORBIT IN YOUR BROWSER</small>
+      <h2>Pick your study spot.</h2>
+      <p>Set a timer, pin your goals and work through a study path. Invite up to seven friends for a focus race, chat or a one-to-one call.</p>
+      <div id="tour-options" role="group" aria-label="Choose a scene">
+        <button data-room="loft" aria-pressed="true">Lakeside loft</button>
+        <button data-room="sunroom" aria-pressed="false">Sunroom</button>
+        <button data-room="train" aria-pressed="false">City sleeper</button>
+        <button data-room="snow" aria-pressed="false">Snow lodge</button>
+      </div>
+      <a class="cta" id="tour-visit" href="./room.html?room=loft">Enter Lakeside loft →</a>
+    </div>
+  </section>
+  <section id="room-guide" aria-labelledby="guide-heading">
+    <div>
+      <div class="tag">Web room guide</div>
+      <h2 id="guide-heading">Your first session</h2>
+      <p>Choose a scene above. On a phone, tap the floor to move. On a computer, click the floor or focus the character and use the arrow keys.</p>
+      <a href="./room.html">Continue in your room →</a>
+    </div>
+    <div class="instructions">
+      <details open>
+        <summary>Set a goal and start the clock</summary>
+        <p>Tap the timer, name one task and choose 15, 25 or 50 minutes. Select <b>Done</b>, then <b>Start focus</b>. Hide tools for a quieter view. Pause keeps your time. Reset discards the unfinished session.</p>
+        <p>Open <b>Quests</b> for a daily list or a four-stage path in exam prep, web development or data analysis. Finishing a stage timer advances your path and adds five coins. You check your own work.</p>
+      </details>
+      <details>
+        <summary>Decorate your room and vision board</summary>
+        <p>Open <b>Rooms</b> or <b>Character</b> to choose from nine rooms, six characters, a cat and furniture. Use the toolbar for up to six notes, stickers, images or GIFs. Tap a decoration to remove it. Room images can be up to 400 KB each.</p>
+        <p>Use <b>Board</b> for up to 24 private goals, stickers and pictures. Drag a pin to move it, or select it to resize or remove it. Images and GIFs can be up to 1.5 MB each.</p>
+      </details>
+      <details>
+        <summary>Invite friends and race together</summary>
+        <p>Open <b>Study circle</b>, enter a nickname, choose four or eight seats and create a circle. Send the 12-character code privately. Friends open the room, enter the code and select <b>Join circle</b>. Keep the host tab open.</p>
+        <p>Chat with the group or call one person. The host can start a race to 15, 25 or 50 minutes. The first member to add that many completed minutes wins. A timer already running can count. Rankings use each browser’s local day and self-reported time.</p>
+      </details>
+      <details>
+        <summary>Manage calls, reports and privacy</summary>
+        <p>Select <b>Call</b> beside a name. The recipient chooses whether to answer. Closing the panel keeps a call active. Use <b>Mute</b> to pause audio or <b>Hang up</b> to release the microphone.</p>
+        <p>Circle members see your nickname, room, character, timer status and minutes. Anyone with the code can join if space remains. <b>Report</b> mutes that guest for you and sends the reason to the host, who can remove them. If the host is the problem, leave. Reports and chat are temporary.</p>
+        <p>PeerJS Cloud introduces participants. Direct connections can reveal network addresses. If a circle fails, check the code and try <b>Partner</b> for a manual two-person connection. Some networks block both methods.</p>
+      </details>
+      <details>
+        <summary>Read your stats and keep your progress</summary>
+        <p>Each completed minute earns one coin and five XP. Open <b>Stats</b> for a daily streak, seven-day and four-week charts, a year of activity and the latest 365 sessions. Tap a square for its date and minutes.</p>
+        <p>Use one room tab in the same browser for each session. Clearing site data removes your progress and board. They do not sync with the Windows app. The separate desktop preview resets on refresh.</p>
+      </details>
     </div>
   </section>
   <div class="quick">
@@ -224,9 +279,9 @@ npm run site:preview</code></pre>
     </div>
     <form autocomplete="off">
       <div class="pair">
-        <label>Where did you use Orbit?<select name="edition"><option>Windows desktop</option><option>Web preview</option><option>Local browser</option><option>Setup only</option></select></label>
+        <label>Where did you use Orbit?<select name="edition"><option>Windows desktop</option><option>Web preview</option><option>Web study room</option><option>Local browser</option><option>Setup only</option></select></label>
         <label>What’s on your mind?<select name="kind"><option>Suggestion</option><option>Bug report</option><option>Course request</option><option>Accessibility</option></select></label>
-        <label>Area<select name="area"><option>Installation</option><option>Performance</option><option>Linux</option><option>Android</option><option>Nora</option><option>Browser</option><option>Academy</option><option>Focus</option><option>Keys</option><option>Player</option><option>Notes</option><option>Other</option></select></label>
+        <label>Area<select name="area"><option>Installation</option><option>Performance</option><option>Linux</option><option>Android</option><option>Nora</option><option>Browser</option><option>Academy</option><option>Focus</option><option>Study circles</option><option>Vision board</option><option>Keys</option><option>Player</option><option>Notes</option><option>Other</option></select></label>
         <label>Ease of use<select name="rating" required><option value="">Choose a rating</option><option value="1">1 · Stuck</option><option value="2">2 · Difficult</option><option value="3">3 · Okay</option><option value="4">4 · Easy</option><option value="5">5 · Effortless</option></select></label>
       </div>
       <label>What did you try?<textarea name="experience" required rows="3" maxlength="480" placeholder="I tried to open my first Python project…"></textarea></label>
@@ -244,7 +299,7 @@ npm run site:preview</code></pre>
       <details><summary>Can the preview run Linux apps?</summary><p>The preview demonstrates the interface only. Install the Windows desktop and start its Linux server for real commands and supported apps.</p></details>
       <details><summary>Can I install every Linux app?</summary><p>Orbit uses an Alpine Linux guest with lightweight X11 graphics. Some packages need unsupported hardware or services. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/COMPATIBILITY.md">compatibility guide</a>.</p></details>
       <details><summary>Does Focus block everything on my computer?</summary><p>No. The Windows Orbit browser can restrict top-level websites during Focus. Other apps and embedded content are outside that restriction.</p></details>
-      <details><summary>Where is my work stored?</summary><p>Your profile and synced Home stay on your PC. Export a backup, and separately back up recordings, virtual drives and Android devices.</p></details>
+      <details><summary>Where is my work stored?</summary><p>The web room saves progress in this browser. On Windows, your profile and synced Home stay on your PC. Export a backup, and separately back up recordings, virtual drives and Android devices.</p></details>
     </div>
   </section>
 </main>
