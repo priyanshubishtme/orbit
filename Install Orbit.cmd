@@ -12,6 +12,10 @@ if errorlevel 1 (
   if "%~1"=="" pause
   exit /b 1
 )
-echo Ready. Use Orbit in Start or on the Desktop.
+if "%~1"=="--no-shortcuts" (
+  echo Ready. Launch cache\desktop\Orbit.exe from this folder.
+) else (
+  echo Ready. Use Orbit in Start or on the Desktop.
+)
 popd
 if "%~1"=="" pause

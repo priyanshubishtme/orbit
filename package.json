@@ -14,6 +14,7 @@
     "verify:runtime": "node native/runtime-test.mjs",
     "verify:webview": "powershell -NoProfile -ExecutionPolicy Bypass -File native/webview2-test.ps1",
     "verify:portable-fixture": "powershell -NoProfile -ExecutionPolicy Bypass -File native/portable-fixture-test.ps1",
+    "verify:setup-fixture": "powershell -NoProfile -ExecutionPolicy Bypass -File native/setup-fixture-test.ps1",
     "site:preview": "vite preview --outDir dist/download --host 127.0.0.1 --port 4181 --strictPort",
     "build": "python guest/image.py public/vm && vite build && npm run build:site",
     "desktop:build": "vite build && npm run build:site && node native/build.mjs",

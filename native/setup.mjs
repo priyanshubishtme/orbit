@@ -53,8 +53,9 @@ try {
     console.log(
       "Direct commands enabled. For local answers use Install Orbit.cmd --model or npm run model.",
     );
-  console.log("4 / 4   Building Orbit and registering shortcuts");
-  npm("run desktop:install");
+  const noShortcuts = process.argv.includes("--no-shortcuts");
+  console.log(noShortcuts ? "4 / 4   Building Orbit without shortcuts" : "4 / 4   Building Orbit and registering shortcuts");
+  npm(noShortcuts ? "run desktop:build" : "run desktop:install");
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;
