@@ -7,58 +7,72 @@
   <meta name="description" content="A quiet, lightweight study room in Orbit. Set a goal, focus and see your progress.">
   <title>Study room · Orbit</title>
   <link rel="icon" href="./assets/orbit-Dl8FefG2.svg">
-  <script type="module" crossorigin src="./assets/room-M9Pb4p6p.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/x-DMXZIOq9.js">
-  <link rel="stylesheet" crossorigin href="./assets/room-CXoxPe9V.css">
+  <script type="module" crossorigin src="./assets/room-B3dmfPRU.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/x-SJ13JHkp.js">
+  <link rel="stylesheet" crossorigin href="./assets/room-Ca0ZYkxg.css">
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="./index.html"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20role='img'%20aria-label='Orbit'%3e%3cdefs%3e%3clinearGradient%20id='space'%20x2='.75'%20y2='1'%3e%3cstop%20stop-color='%2345487d'/%3e%3cstop%20offset='1'%20stop-color='%23141938'/%3e%3c/linearGradient%3e%3clinearGradient%20id='arc'%20x2='.8'%20y2='.5'%3e%3cstop%20stop-color='%23a7ffdd'/%3e%3cstop%20offset='1'%20stop-color='%2377c6fa'/%3e%3c/linearGradient%3e%3c/defs%3e%3crect%20width='64'%20height='64'%20rx='18'%20fill='url(%23space)'/%3e%3ccircle%20cx='32'%20cy='32'%20r='16'%20fill='none'%20stroke='%23fff9e8'%20stroke-width='5.2'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='%231b2144'%20stroke-width='7'%20stroke-linecap='round'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='url(%23arc)'%20stroke-width='3.7'%20stroke-linecap='round'/%3e%3ccircle%20cx='49'%20cy='17'%20r='5.5'%20fill='%23ffc682'/%3e%3c/svg%3e" width="32" height="32" alt="">Orbit</a>
-    <span>STUDY ROOM / WEB</span>
-    <nav><a href="./index.html">Home</a><a href="./setup.html">Windows app</a></nav>
-  </header>
   <main>
-    <section class="intro">
-      <div><p class="eyebrow">A space for one good step</p><h1>Make room for <em>focus.</em></h1><p>Choose a room, give your character a place to work, and follow a small plan. This web room runs without the Linux guest.</p></div>
-      <div class="status"><span class="status-dot"></span><span id="status">Ready for a session</span><strong id="clock">25:00</strong></div>
-    </section>
-    <div class="layout">
-      <section class="scene-card" aria-labelledby="scene-title">
-        <div class="section-head"><div><p class="eyebrow">YOUR PLACE</p><h2 id="scene-title">The study room</h2></div><button id="rooms-button" type="button">Change room</button></div>
-        <div id="scene" class="scene" data-room="sunroom">
-          <div class="window"><span></span></div><div class="shelf"><span></span><span></span><span></span></div>
-          <div class="scene-floor"></div><div class="desk"><div class="screen"></div><div class="book"></div></div>
-          <div class="chair"></div><div class="plant">✳</div>
-          <div id="character" class="character" aria-label="Character in room"><span class="hair"></span><span class="face"></span><span class="body"></span><span class="legs"></span></div>
-          <div class="scene-caption"><span id="room-label">Sunroom</span><span id="character-label">Nova</span></div>
+    <section class="stage">
+      <canvas id="sky" width="600" height="320" aria-hidden="true"></canvas>
+      <header>
+        <a class="brand" href="./index.html"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20role='img'%20aria-label='Orbit'%3e%3cdefs%3e%3clinearGradient%20id='space'%20x2='.75'%20y2='1'%3e%3cstop%20stop-color='%2345487d'/%3e%3cstop%20offset='1'%20stop-color='%23141938'/%3e%3c/linearGradient%3e%3clinearGradient%20id='arc'%20x2='.8'%20y2='.5'%3e%3cstop%20stop-color='%23a7ffdd'/%3e%3cstop%20offset='1'%20stop-color='%2377c6fa'/%3e%3c/linearGradient%3e%3c/defs%3e%3crect%20width='64'%20height='64'%20rx='18'%20fill='url(%23space)'/%3e%3ccircle%20cx='32'%20cy='32'%20r='16'%20fill='none'%20stroke='%23fff9e8'%20stroke-width='5.2'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='%231b2144'%20stroke-width='7'%20stroke-linecap='round'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='url(%23arc)'%20stroke-width='3.7'%20stroke-linecap='round'/%3e%3ccircle%20cx='49'%20cy='17'%20r='5.5'%20fill='%23ffc682'/%3e%3c/svg%3e" width="28" height="28" alt="">Orbit</a>
+        <time id="clock"></time>
+        <button id="wallet" data-open="progress"><i data-icon="Coins"></i><span id="coins">0</span></button>
+      </header>
+      <nav>
+        <button id="rooms-button" aria-label="Change room"><i data-icon="House"></i>Rooms</button>
+        <button id="character-button" aria-label="Choose character"><i data-icon="UserRound"></i>Character</button>
+        <button data-open="quests"><i data-icon="ScrollText"></i>Quests</button>
+        <button data-open="progress"><i data-icon="ChartColumn"></i>Stats</button>
+        <button data-open="friends"><i data-icon="Users"></i>Partner</button>
+      </nav>
+      <div id="scene">
+        <canvas id="character" width="300" height="220" tabindex="0" aria-label="Tap the floor or use the arrow keys to move"></canvas>
+        <button id="phone" data-open="friends" aria-label="Call a study partner" title="Connect a study partner"></button><div id="room-notes"></div>
+      </div>
+      <div class="dock">
+        <div class="controls"><button data-open="focus" aria-label="Focus settings"><i data-icon="Timer"></i><strong id="timer">25:00</strong></button>
+          <button id="timer-toggle" class="primary">Start focus</button>
+          <button id="timer-reset" aria-label="Reset timer"><i data-icon="RotateCcw"></i></button>
         </div>
-        <div class="scene-actions"><button id="character-button" type="button">Choose character</button><button id="note-button" type="button">Add room note</button></div>
-        <div id="room-notes" class="room-notes"></div>
-      </section>
-      <aside class="side">
-        <section class="panel">
-          <p class="eyebrow">RIGHT NOW</p><h2>One focus session</h2>
-          <label for="focus-goal">What will you finish?</label><input id="focus-goal" maxlength="100" placeholder="Example · practise Python loops">
+        <div id="status" role="status">Ready for a session</div>
+        <div class="tools">
+          <button id="note-button" aria-label="Add room note"><i data-icon="Type"></i>Text</button>
+          <button id="stickers"><i data-icon="Sticker"></i>Stickers</button>
+          <button id="gif"><i data-icon="Film"></i>GIF</button>
+          <button id="image"><i data-icon="Image"></i>Image</button>
+          <input type="file" hidden id="upload">
+        </div>
+      </div>
+    </section>
+    <dialog id="focus">
+      <h2>Focus settings</h2>
+      <label for="focus-goal">What will you finish?</label><input id="focus-goal" maxlength="100" placeholder="Example · practise Python loops">
           <div class="duration" role="group" aria-label="Focus length"><button type="button" data-minutes="15">15 min</button><button type="button" data-minutes="25">25 min</button><button type="button" data-minutes="50">50 min</button></div>
-          <div class="timer"><strong id="timer">25:00</strong><span id="timer-help">A little progress adds up.</span></div>
-          <div class="timer-actions"><button id="timer-toggle" class="primary" type="button">Start focus</button><button id="timer-reset" type="button">Reset</button></div>
-        </section>
-        <section class="panel">
-          <div class="section-head"><div><p class="eyebrow">TODAY</p><h2>Quest log</h2></div><span id="task-count">0 / 0</span></div>
+          
+      <p id="timer-help"></p>
+      <button class="primary" onclick="this.closest('dialog').close()">Done</button>
+    </dialog>
+    <dialog id="quests">
+      <div class="section-head"><div><p class="eyebrow">TODAY</p><h2>Quest log</h2></div><span id="task-count">0 / 0</span></div>
           <form id="task-form"><input id="task-input" maxlength="120" required aria-label="New study task" placeholder="Add your next step"><button type="submit">Add</button></form>
           <ul id="tasks" class="tasks"></ul>
-        </section>
-      </aside>
-    </div>
-    <section class="progress-panel" id="progress">
-      <div class="section-head"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Hours that became progress</h2></div><span>Saved on this device</span></div>
+<h3>Daily challenges</h3><div id="challenges"></div>
+    </dialog>
+    <dialog id="progress"><div class="section-head"><div><p class="eyebrow">YOUR PROGRESS</p><h2>Study stats</h2></div><span>Saved on this device</span></div>
       <div class="metrics"><div><span>Today</span><strong id="today-time">0 min</strong></div><div><span>Last 7 days</span><strong id="week-time">0 min</strong></div><div><span>Day streak</span><strong id="streak">0</strong></div><div><span>Sessions</span><strong id="session-count">0</strong></div></div>
-      <div class="charts"><div><h3>Last 7 days</h3><div id="week-chart" class="week-chart"></div></div><div><h3>Activity · last 28 days</h3><div id="heatmap" class="heatmap"></div></div></div>
+      <div class="charts"><div><h3>Last 7 days</h3><div id="week-chart" class="week-chart"></div></div><div><h3>Last four weeks</h3><div id="weeks" class="week-chart"></div></div></div>
+      <h3>Activity · past 365 days</h3>
+      <div id="heatmap" class="heatmap"></div><p id="day-info">Tap a square for daily totals</p>
+      <h3>Session history</h3>
       <ol id="history" class="history"></ol>
-    </section>
-    <section id="partner" class="partner"></section>
-    <p class="privacy">Room choices, tasks and progress stay in this browser. Partner chat and voice work only after you connect and share codes privately. Focus tracks time within this room.</p>
+    
+    </dialog>
+    <dialog id="friends"><section id="partner"></section></dialog>
+    <dialog id="note"><h2>Pin a reminder</h2><form id="pin"><input id="reminder" aria-label="Room reminder" required maxlength="80" placeholder="Remember to…"><p>Tap any decoration to remove it.</p><button class="primary">Pin note</button></form></dialog>
+    <dialog id="decor"><h2>Stickers</h2><div id="stamps"></div></dialog>
   </main>
-  <dialog id="picker"><form method="dialog"><button class="close" aria-label="Close picker">✕</button></form><p class="eyebrow" id="picker-kind"></p><h2 id="picker-title"></h2><div id="picker-list" class="picker-list"></div></dialog>
+  <dialog id="picker"><h2 id="picker-title"></h2><div id="tabs"></div><div id="filters"></div><p id="picker-kind"></p><div id="picker-list" class="picker-list"></div></dialog>
 </body>
 </html>
