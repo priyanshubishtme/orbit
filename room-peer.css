@@ -1,0 +1,14 @@
+.room-peer{border:1px solid var(--line);border-radius:18px;background:var(--shade);padding:16px 20px}
+.room-peer summary{cursor:pointer;font-weight:700;font-size:1.05rem;color:var(--fg)}
+.room-peer>p{font-size:.88rem;line-height:1.5;color:var(--muted);max-width:82ch}
+.room-peer .peer-disclosure{border-left:3px solid var(--green);padding-left:12px}
+.peer-card{padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.peer-heading{justify-content:space-between}.peer-heading small{color:var(--green);font-weight:600}
+.peer-card>small{display:block;margin:8px 0 12px;color:var(--muted);font-size:.74rem;overflow-wrap:anywhere}
+.peer-open{gap:8px}.peer-card button{font-size:.85rem;gap:6px}
+.peer-exchange{display:grid;gap:8px;margin:12px 0}.peer-exchange label{display:grid;gap:5px;font-size:.82rem;font-weight:600}
+.peer-exchange textarea{min-height:66px;width:100%;font:12px/1.45 Consolas,monospace;resize:vertical;overflow-wrap:anywhere}
+.peer-exchange button{width:fit-content}.peer-messages{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.peer-messages>div{max-width:90%;padding:9px 12px;border-radius:12px;background:var(--shade);overflow-wrap:anywhere}
+.peer-messages .peer-mine{align-self:end;background:var(--high)}.peer-messages small{color:var(--muted);font-size:.72rem}.peer-messages p{margin:4px 0;white-space:pre-wrap}
+.peer-chat form{flex-wrap:nowrap}.peer-chat input{min-width:0;flex:1}

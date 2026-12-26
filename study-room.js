@@ -8,9 +8,14 @@ import {
   ListChecks,
 } from "lucide";
 import "./study-room.css";
+import { roomPeer } from "./room-peer.js";
 
-// This room uses the same task and focus state as Me. It never sends data away.
-export function studyRoom(p, { el, btn, state, persist, launch, windows }, me) {
+// The room shares task and focus state with Me. Partner messages are opt-in.
+export function studyRoom(
+  p,
+  { el, btn, state, persist, launch, windows, notice },
+  me,
+) {
   const profile = state.personal;
   const saved = (profile.room ??= { scene: "dusk", vision: [] });
   if (!["dusk", "forest", "daylight"].includes(saved.scene))
@@ -147,11 +152,12 @@ export function studyRoom(p, { el, btn, state, persist, launch, windows }, me) {
     visionInput.focus();
   };
   visionInput.oninput = () => visionInput.setCustomValidity("");
+  roomPeer(root, { el, btn, signal, notice });
   const bottom = el(root, "div", null, "room-privacy");
   el(
     bottom,
     "span",
-    "Your room, tasks and activity remain on this device. Focus restrictions apply inside Orbit.",
+    "Your room, tasks and activity stay on this device. Partner messages are sent only after you connect. Focus restrictions apply inside Orbit.",
   );
   function refresh() {
     const active = me.focused(),
