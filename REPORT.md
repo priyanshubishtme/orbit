@@ -2,7 +2,7 @@
 
 ## Study-room desk
 
-- The existing study room now has a local desk arrangement. Plant, lamp and books can be moved with pointer dragging or arrow keys, survive reload and return to their starting positions with Reset. A simple local WebGL room lets users move and turn with buttons or keyboard; its furniture follows the desk arrangement. Responsive widths, task and vision-board persistence, rendered 3D geometry and movement, and Focus recovery passed. Two local browser contexts exchanged chat and opt-in synthetic audio over WebRTC; the test checked packets received, permission denial, microphone shutdown and disconnect. Real microphones, Windows WebView2 prompts and cross-network calls remain untested. A public leaderboard and hosted rooms have not been implemented.
+- The existing study room now has a local desk arrangement. Plant, lamp and books can be moved with pointer dragging or arrow keys, survive reload and return to their starting positions with Reset. A simple local WebGL room lets users move and turn with buttons or keyboard; its furniture and scenery follow the desk arrangement. Responsive widths, task and vision-board persistence, rendered 3D geometry and movement, and Focus recovery passed. Two local browser contexts exchanged chat and opt-in synthetic audio over WebRTC; the test checked packets received, permission denial, microphone shutdown and disconnect. Real microphones, Windows WebView2 prompts and cross-network calls remain untested. A public leaderboard and hosted rooms have not been implemented.
 
 ## WebView2 setup
 

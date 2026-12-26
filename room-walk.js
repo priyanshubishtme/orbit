@@ -2,7 +2,7 @@ import "./room-walk.css";
 
 // A small, on-demand WebGL room. It does not load external assets or run an
 // animation loop. Furniture positions reuse the user's local desk arrangement.
-export function roomWalk(parent, { el, btn, signal }, decor) {
+export function roomWalk(parent, { el, btn, signal }, room) {
   const box = el(parent, "section", null, "room-walk room-panel");
   el(box, "h2", "Walk around your room");
   el(box, "p", "Explore a simple 3D room. Move the desk objects above to rearrange the scene.");
@@ -61,15 +61,20 @@ export function roomWalk(parent, { el, btn, signal }, decor) {
   function draw() {
     if (signal.aborted || gl.isContextLost()) return;
     vertices.length = 0;
-    cube(-3,-.12,-3,6,.12,6,[.63,.46,.37]); // floor
-    cube(-3,0,-3,6,3,.10,[.65,.77,.76]);
-    cube(-3,0,-3,.10,3,6,[.50,.65,.65]);
-    cube(2.9,0,-3,.10,3,6,[.56,.68,.66]);
+    const scheme = {
+      dusk: [[.63,.46,.37],[.65,.68,.76],[.48,.51,.65],[.54,.57,.69]],
+      forest: [[.53,.42,.32],[.65,.77,.68],[.43,.60,.49],[.49,.64,.54]],
+      daylight: [[.72,.58,.43],[.81,.84,.76],[.62,.74,.75],[.69,.78,.75]],
+    }[room().scene] || [[.63,.46,.37],[.65,.77,.76],[.50,.65,.65],[.56,.68,.66]];
+    cube(-3,-.12,-3,6,.12,6,scheme[0]); // floor
+    cube(-3,0,-3,6,3,.10,scheme[1]);
+    cube(-3,0,-3,.10,3,6,scheme[2]);
+    cube(2.9,0,-3,.10,3,6,scheme[3]);
     cube(-1.45,.78,-2.45,2.9,.14,.95,[.55,.33,.24]); // desk
     for (const leg of [-1.35,1.15]) cube(leg,0,-2.35,.18,.78,.18,[.37,.27,.24]);
     cube(-.58,1.03,-2.38,1.16,.70,.07,[.19,.25,.31]); // monitor
     cube(-.10,.92,-2.33,.20,.12,.18,[.25,.31,.34]);
-    const place = (key) => { const p = decor()[key] || [50,38]; return [-1.25 + p[0]/100*2.2, -2.30 + p[1]/100*.50]; };
+    const place = (key) => { const p = room().decor[key] || [50,38]; return [-1.25 + p[0]/100*2.2, -2.30 + p[1]/100*.50]; };
     let [px,pz] = place("plant"); cube(px,.92,pz,.26,.22,.25,[.75,.45,.34]); cube(px+.03,1.14,pz+.03,.20,.38,.20,[.28,.55,.38]);
     [px,pz] = place("lamp"); cube(px,.92,pz,.24,.06,.24,[.76,.65,.42]); cube(px+.09,.98,pz+.09,.06,.45,.06,[.81,.72,.52]); cube(px,1.40,pz,.28,.10,.25,[.96,.83,.58]);
     [px,pz] = place("books"); cube(px,.92,pz,.38,.08,.28,[.44,.47,.68]); cube(px+.02,1.0,pz,.36,.08,.28,[.85,.64,.49]);

@@ -41,6 +41,10 @@ try {
     return new Set(Array.from({length:Math.floor(data.length/4)},(_,i)=>data[i*4]+','+data[i*4+1]+','+data[i*4+2])).size;
   });
   assert.ok(pixels > 5, '3D view should render room geometry');
+  const forestView = await walk.evaluate(c => c.toDataURL());
+  await room.getByRole('button', {name:'Daylight'}).click();
+  assert.notEqual(await walk.evaluate(c => c.toDataURL()), forestView, 'Scenery changes the 3D room');
+  await room.getByRole('button', {name:'Forest'}).click();
   const startPosition = await room.locator('.walk-status').innerText();
   await room.getByRole('button', {name:'Forward', exact:true}).click();
   assert.notEqual(await room.locator('.walk-status').innerText(), startPosition);

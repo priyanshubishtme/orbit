@@ -32,6 +32,7 @@ export function studyRoom(
   )
     profile.room = { scene: "dusk", vision: [] };
   const saved = profile.room;
+  let drawRoom = () => {};
   if (!["dusk", "forest", "daylight"].includes(saved.scene))
     saved.scene = "dusk";
   saved.vision = Array.isArray(saved.vision)
@@ -74,6 +75,7 @@ export function studyRoom(
         "aria-pressed",
         String(button.dataset.scene === saved.scene),
       );
+    drawRoom();
   }
   paintScene();
   const sceneBody = el(scene, "div", null, "room-scene-body");
@@ -129,7 +131,6 @@ export function studyRoom(
   const defaults = { plant: [18, 38], lamp: [52, 38], books: [80, 38] };
   if (!saved.decor || typeof saved.decor !== "object" || Array.isArray(saved.decor)) saved.decor = {};
   const objects = [];
-  let drawRoom = () => {};
   const clamp = (value) => Math.max(8, Math.min(92, value));
   for (const [id, label, icon] of [["plant", "Plant", Flower2], ["lamp", "Lamp", LampDesk], ["books", "Books", BookOpenText]]) {
     const item = btn(surface, label, () => {}, icon);
@@ -166,7 +167,7 @@ export function studyRoom(
   }
   function positionAll() { for (const position of objects) position(); }
   positionAll();
-  drawRoom = roomWalk(root, { el, btn, signal }, () => saved.decor);
+  drawRoom = roomWalk(root, { el, btn, signal }, () => saved);
   const layout = el(root, "div", null, "room-grid");
   const today = el(layout, "section", null, "room-panel");
   const title = el(today, "div", null, "row room-panel-title");
