@@ -6,6 +6,7 @@
 - Me places today's tasks and Focus controls before the longer roadmap and activity reports. A browser test checked task completion across reload. Linux settings now show which configuration is running and when changes need a reboot. A test checked that the Editor keeps an unsaved draft when a settings restart is requested.
 - The Linux server suite exercised terminal commands, a Python file opened and run in Editor, home persistence, XCalc, XClock, XTerm, Nano and several Alpine packages. It installed, opened and removed Xeyes, and verified that a selected package reinstalled after a networked reboot. The full suite includes additional course and project checks.
 - An Editor connection message now explains when Linux is starting or offline and provides access to Terminal recovery. The startup issue described below is still being investigated. Compatibility with every Alpine package and every website cannot be inferred from the tested examples.
+- The complete server suite subsequently passed all 90 correct and incorrect lesson submissions and the change-only sync check. The desktop suite passed browser, recovery, terminal, file, editor, app, appearance and storage checks. The package import test rejected invalid bytes, installed and removed a signed X11 app, and installed and exported a two-package list.
 
 ## Current development update
 
