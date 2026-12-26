@@ -33,7 +33,7 @@
 
 - Test the partner connection across independent internet providers, NAT types and real user devices. Local automated testing uses two browser contexts on one machine without a STUN server. Some networks need a relay, which is not implemented. Partner codes require a separate way to communicate and may contain network addresses. There is no account-based identity, hosted room directory, moderation or group chat.
 - Add safeguards and an authenticated service before offering public or discoverable rooms or persistent messages. Focus and website activity are local estimates and do not measure operating-system-wide time or activity inside inaccessible third-party frames.
-- Support user-selected websites during Focus with redirect and popup enforcement in the native host. Currently Focus closes Orbit Browser and blocks external links. Website study categories and daily limits do not form a Focus allowlist.
+- Focus website allowlisting covers top-level navigation and popups in the updated Windows Browser. Embedded frames, other applications and operating-system-wide browsing are outside this restriction. Browser mode still blocks Browser during Focus. Website study categories and daily limits remain separate from the Focus list.
 
 - Publish and link the Google Form. A form creation script exists in `download/feedback.gs`, but a signed-in Google account was unavailable to publish it. The site offers a public GitHub issue draft with an explicit review step.
 - Test the Android companion with a real Android SDK, virtual device, signed APK and file transfer. This PC reported that the SDK tools were absent. The emulator runs in a separate window and needs its own storage and resources.

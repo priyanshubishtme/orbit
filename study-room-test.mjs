@@ -40,6 +40,7 @@ try {
   await room.locator(".room-vision-form button").click();
   await room.getByLabel("Complete Review Python loops").check();
   await room.getByText("1 / 1 done").waitFor();
+  await room.getByText("Today’s plan complete · 1 step").waitFor();
   await room.getByLabel("Session length").selectOption("15");
   await room.getByRole("button", { name: "Start focus" }).click();
   await page.waitForFunction(

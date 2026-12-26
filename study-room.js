@@ -115,6 +115,8 @@ export function studyRoom(
   const title = el(today, "div", null, "row room-panel-title");
   el(title, "h2", "Today’s plan");
   const taskCount = el(title, "small");
+  const milestone = el(today, "p", "", "room-milestone");
+  milestone.setAttribute("role", "status");
   const taskList = el(today, "div", null, "room-tasks");
   const taskForm = el(today, "form", null, "row room-task-form");
   const input = el(taskForm, "input");
@@ -197,6 +199,10 @@ export function studyRoom(
     const tasks = me.tasks();
     const done = tasks.filter((task) => task.done).length;
     taskCount.textContent = done + " / " + tasks.length + " done";
+    milestone.hidden = !tasks.length || done !== tasks.length;
+    milestone.textContent = milestone.hidden
+      ? ""
+      : "Today’s plan complete · " + done + (done === 1 ? " step" : " steps");
     if (!tasks.length)
       el(taskList, "p", "Add a task or choose your next lesson.", "room-empty");
     tasks.forEach((task) => {
