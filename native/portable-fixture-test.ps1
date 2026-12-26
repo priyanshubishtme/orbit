@@ -9,7 +9,8 @@ New-Item -ItemType Directory -Path $fixture | Out-Null
 $archive = Join-Path $fixture 'tracked.zip'
 & git archive --format=zip "--output=$archive" HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Could not archive tracked source.' }
-Expand-Archive -LiteralPath $archive -DestinationPath $fixture
+& (Join-Path $env:WINDIR 'System32/tar.exe') -xf $archive -C $fixture
+if ($LASTEXITCODE -ne 0) { throw 'Could not extract tracked source.' }
 foreach ($path in @('runtime', 'cache/server', 'cache/desktop')) {
     New-Item -ItemType Directory -Path (Join-Path $fixture $path) -Force | Out-Null
 }
