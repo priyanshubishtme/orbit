@@ -1,5 +1,10 @@
 # Orbit verification
 
+## Website and Windows kit update
+
+- The homepage now introduces Focus, local Linux and guided study, with a direct route to setup and contribution links. The setup page includes a RAM guide. The preview uses the same Orbit mark and offers temporary My day tasks, a sample Linux explanation, settings, notes and a focus timer. Preview data is separate from an installed Orbit workspace and is cleared on reload.
+- The rebuilt site passed navigation, settings, preview task and lesson interactions, reset, responsive widths and workspace-isolation checks in Chromium, Firefox and WebKit. The Windows kit was built from a clean source commit and inspected: it includes the unsigned host executable, WebView2 files and notices, source and installation instructions; it excludes generated guests, model weights and installed dependencies. A fresh installation on a separate PC was not tested. Setup and its prerequisites remain necessary.
+
 ## Study room and partner session
 
 - The Study room uses the existing Focus timer and daily task list. Scenery, task completion and vision-board notes survived reload. Tests covered widths from 320 to 1280 pixels. The room reports local activity estimates rather than operating-system-wide screen time.
