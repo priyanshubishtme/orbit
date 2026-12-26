@@ -44,11 +44,14 @@ for name, url, expected in artifacts:
 source = inputs / 'source.zip'
 subprocess.run(['git', 'archive', '--format=zip', '--prefix=orbit/', '--output=' + str(source), 'HEAD'], check=True)
 (inputs / 'source.sha256').write_text(hashlib.sha256(source.read_bytes()).hexdigest() + '\n', encoding='ascii')
+(root / 'cache' / 'desktop').mkdir(parents=True, exist_ok=True)
+subprocess.run(['node', 'native/icon.mjs'], check=True)
 compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 for test in (True, False):
     output = root / 'cache' / ('OrbitSetup-test.exe' if test else 'OrbitSetup-experimental.exe')
     args = [str(compiler), '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
-            '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/out:' + str(output)]
+            '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/win32icon:' + str(root / 'cache/desktop/Orbit.ico'),
+            '/win32manifest:' + str(root / 'native/app.manifest'), '/out:' + str(output)]
     if test:
         args.append('/define:TEST')
     for name in ['source.zip', 'source.sha256', 'node.zip', 'python.zip', 'seven.exe', 'seven-source.7z']:

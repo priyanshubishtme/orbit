@@ -20,6 +20,8 @@ The host needs additional memory for the browser, emulator and operating system.
 
 ## Quick start on Windows
 
+An **experimental online installer** can be built with `npm run installer:experimental`. It bundles Node, Python and 7-Zip, then downloads other dependencies. See [the installer instructions](INSTALL.md#experimental-online-installer), including update backups and current test limits. The executable is unsigned and has not been verified on a clean Windows PC.
+
 1. If you have the shortcut, open **Orbit** from Start. Choose **Tour** in the top bar. Press **Alt+O** to talk to Nora. Click the Linux status for a live resource monitor.
 2. On a new x64 PC, install [Node.js 24+](https://nodejs.org/), [Python 3.11+](https://www.python.org/downloads/windows/) with `python` on PATH and [7-Zip](https://www.7-zip.org/) or QEMU. Windows needs the WebView2 Evergreen Runtime, Windows tar and the .NET Framework 4.x compiler. Edge is used for test automation.
 3. Double-click [Install Orbit.cmd](Install%20Orbit.cmd) in this checkout. Allow time for downloads. If QEMU is missing, setup checks the pinned Windows archive and extracts QEMU locally with 7-Zip. The program runs from this folder. Leave it in place.

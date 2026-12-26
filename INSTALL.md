@@ -2,6 +2,14 @@
 
 Orbit is an unsigned source kit for 64-bit Windows. It runs inside Windows and keeps the checkout folder. The first installation needs internet access and developer tools. The Windows kit includes a prebuilt `cache/desktop/Orbit.exe`, but it is not standalone: run setup before opening it. The source-only GitHub ZIP has no executable; setup builds one.
 
+## Experimental online installer
+
+`OrbitSetup-experimental.exe` is an unsigned, early Windows x64 installer. It bundles Node.js, Python and 7-Zip, and downloads QEMU, Linux packages, JavaScript dependencies and WebView2 if needed. Internet is required. It installs per user to `%LOCALAPPDATA%\Programs\Orbit`; it does not replace Windows. The optional Nora model downloads separately. The installer has been tested in isolated folders on the developer's PC, not on a clean Windows installation; expect Windows to show an unsigned-app warning.
+
+Before running it, save work, close Orbit and stop its existing local server. The installer refuses to proceed if Orbit or port 4180 is in use, or if its target exists without an Orbit installation marker. On update it copies the existing installation into a staging directory, builds there, then retains the previous copy in an `Orbit-backup-*` folder next to the installation. Allow enough free space for a full extra copy, including virtual drives and downloaded models. Those backups contain your private data; keep them private and manage them yourself. If the computer loses power during the final folder swap, restore the retained backup before retrying. Existing shortcuts to another checkout are left alone.
+
+Developers can build the experimental executable with `npm run installer:experimental` from a clean, committed checkout. It produces ignored files in `cache/`. `npm run verify:one-click` tests a fresh online install and update in an isolated folder without shortcuts; it downloads hundreds of megabytes and can retain multiple large folders in `cache/`.
+
 ## Before installing
 
 1. Allow at least 5 GB of free space for setup, plus room for virtual drives and model downloads. An 8 GB host is a starting recommendation. A 16 GB host gives more room for browser tabs, a larger Linux guest and AI. These are recommendations, not measured minimums.
