@@ -1,5 +1,10 @@
 # Orbit verification
 
+## Homepage and guide refinement
+
+- The landing page has compact section navigation, an FAQ, clearer Windows and Android setup instructions, and a single memory selector before the download. The dedicated setup and requirements URLs remain available. The web preview now includes a temporary study-room goal and scene controls alongside tasks, lessons, settings, notes and a timer. None of the preview starts Linux or accesses an installed profile.
+- The site test covers the FAQ, preview study room, task completion, theme changes, reset, separate page navigation, viewport widths and storage isolation in Chromium, Firefox and WebKit. The redesigned homepage and preview were also inspected at desktop size. The existing Windows kit is not a self-contained installer and still needs separately installed prerequisites; a fresh-PC one-click installation has not been implemented or tested.
+
 ## Website and Windows kit update
 
 - The homepage now introduces Focus, local Linux and guided study, with a direct route to setup and contribution links. The setup page includes a RAM guide. The preview uses the same Orbit mark and offers temporary My day tasks, a sample Linux explanation, settings, notes and a focus timer. Preview data is separate from an installed Orbit workspace and is cleared on reload.

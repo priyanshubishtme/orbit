@@ -13,11 +13,11 @@
 <a class="skip" href="#install">Skip to installation</a>
 <header id="top">
   <a class="brand" href="#top"><img src="../public/orbit.svg" alt="" width="39" height="39">Orbit</a>
-  <nav aria-label="Download page">
-    <a href="./setup.html">Installation</a>
-    <a href="./requirements.html">Requirements</a>
-    <a href="./preview.html">Preview</a>
-    <a href="./developers.html">Developers</a>
+  <nav aria-label="Main navigation">
+    <a href="#features">Explore</a>
+    <a href="#install">Install</a>
+    <a href="#guide">Guide</a>
+    <a href="#faq">FAQ</a>
     <a href="#feedback">Feedback</a>
   </nav>
   <a class="github" href="https://github.com/priyanshubishtme/orbit">GitHub <i data-icon="external"></i></a>
@@ -53,47 +53,6 @@
       <article><i data-icon="book"></i><h3>Learn by doing</h3><p>Work through lessons, keep notes and practice with projects. Activity reports are estimates of your time inside Orbit.</p></article>
     </div>
   </section>
-  <section class="setup" id="install">
-    <div>
-      <div class="tag">Installation</div>
-      <h2>Install Orbit</h2>
-      <p>Orbit runs on your existing Windows desktop. Setup builds the app on your PC. It leaves Windows installed and creates no disk partitions.</p>
-      <div class="install-choice" role="group" aria-label="Installation path">
-        <button type="button" aria-pressed="true" data-setup="pc">Windows desktop</button>
-        <button type="button" aria-pressed="false" data-setup="phone">Add Android</button>
-      </div>
-      <div id="pc-setup">
-      <ol>
-        <li><h3>Check the requirements</h3><p>Install the tools listed in <a href="#requirements">Device requirements</a>. Close Orbit before updating an existing installation.</p></li>
-        <li><h3>Extract the entire ZIP</h3><p>Choose <b>Extract All</b> in File Explorer. Keep the extracted Orbit folder in a permanent location you can write to. Your shortcuts depend on it.</p></li>
-        <li><h3>Check your PC</h3><p>Run <code>Check Orbit.cmd</code> in the extracted folder. Follow any FIX messages and the installation guide. Check the WebView2 Runtime separately.</p></li>
-        <li><h3>Run <code>Install Orbit.cmd</code></h3><p>Double-click the script inside the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
-      </ol>
-      <p>Start Orbit, wait for <b>Linux online</b>, then open Terminal and run <code>uname -m</code>. The default Windows server reports <code>x86_64</code>. Press F11 to switch between a full desktop and a window.</p>
-      <p><a href="https://github.com/priyanshubishtme/orbit/blob/main/INSTALL.md">Step-by-step setup, updates and repairs ↗</a></p>
-      </div>
-      <div id="phone-setup" hidden>
-        <ol>
-          <li><h3>Start with Orbit for Windows</h3><p>This optional mode opens a separate virtual phone. Windows, Linux and Android use separate memory. For modest hardware, use Orbit alone.</p></li>
-          <li><h3>Set up a virtual device</h3><p>Install <a href="https://developer.android.com/studio">Android Studio</a> and the emulator and platform tools in SDK Manager. In <a href="https://developer.android.com/studio/run/managing-avds">Device Manager</a> create a phone with an appropriate image. Select a Play Store image if needed.</p></li>
-          <li><h3>Open Store → Android</h3><p>Choose the phone, start it and refresh devices after boot. Install a trusted Android APK or copy a file to Downloads. Back up files before deleting the virtual device.</p></li>
-        </ol>
-      </div>
-      <p class="kit-note">Windows x64 · unsigned · requires internet on first setup</p>
-      <a class="cta" href="https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip"><i data-icon="download"></i>Download Windows kit</a>
-      <p class="package-explainer">The kit includes source, setup scripts and a prebuilt <code>Orbit.exe</code>. It is not a standalone app: run <code>Install Orbit.cmd</code> first to install dependencies, build the Linux guests and create shortcuts. Keep the extracted folder. Alternatively, get the <a data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip">source-only ZIP</a>.</p>
-    </div>
-    <aside id="requirements">
-      <i data-icon="monitor"></i>
-      <h2>Device requirements</h2>
-      <dl>
-        <dt>Operating system</dt><dd>64-bit Windows on an Intel or AMD PC. Use Windows 11 with <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a>, Windows tar and the .NET Framework 4.x compiler.</dd>
-        <dt>Memory</dt><dd>8 GB host RAM recommended, 16 GB for more tabs or a 4 GiB guest. Linux starts at 1 GiB by default. Choose 512 MiB for shell and Python only.</dd>
-        <dt>Disk &amp; network</dt><dd>Allow 5 GB free for setup, plus any optional virtual drive. First setup needs internet. Nora’s optional model downloads about 491 MB.</dd>
-        <dt>Developer tools</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
-      </dl>
-    </aside>
-  </section>
   <section id="sizing" aria-labelledby="sizing-title">
     <div>
       <div class="tag">Hardware guide</div>
@@ -111,6 +70,47 @@
       <strong id="suggested">1024 MiB</strong>
       <p id="recommend">Choose Server in Settings → System for up to two Linux windows. Start with a few browser tabs and open Nora as needed.</p>
     </div>
+  </section>
+  <section class="setup" id="install">
+    <div>
+      <div class="tag">Installation</div>
+      <h2>Install Orbit</h2>
+      <p>Orbit runs on your existing Windows desktop. Setup builds the app on your PC. It leaves Windows installed and creates no disk partitions.</p>
+      <p class="setup-lead">Start by checking <a href="#requirements">your device</a> and <a href="#sizing">choosing guest memory</a>. Then download the kit and follow the numbered steps below.</p>
+      <div class="install-choice" role="group" aria-label="Installation path">
+        <button type="button" aria-pressed="true" data-setup="pc">Windows desktop</button>
+        <button type="button" aria-pressed="false" data-setup="phone">Add Android</button>
+      </div>
+      <div id="pc-setup">
+      <ol>
+        <li><h3>Download and prepare</h3><p>Check <a href="#requirements">device requirements</a> and install the listed tools. Download the Windows kit, select <b>Extract All</b>, and keep the extracted Orbit folder in a permanent writable location.</p></li>
+        <li><h3>Check your PC</h3><p>Run <code>Check Orbit.cmd</code> in the extracted folder. Follow any FIX messages and the installation guide. Check the WebView2 Runtime separately.</p></li>
+        <li><h3>Build and launch</h3><p>Double-click <code>Install Orbit.cmd</code> in the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
+      </ol>
+      <p>Start Orbit, wait for <b>Linux online</b>, then open Terminal and run <code>uname -m</code>. The default Windows server reports <code>x86_64</code>. Press F11 to switch between a full desktop and a window.</p>
+      <p><a href="https://github.com/priyanshubishtme/orbit/blob/main/INSTALL.md">Step-by-step setup, updates and repairs ↗</a></p>
+      </div>
+      <div id="phone-setup" hidden>
+        <ol>
+        <li><h3>Start with Orbit for Windows</h3><p>Android is an optional separate emulator window, not an Android app bundled in Orbit. Windows, Linux and the virtual phone use separate memory. For modest hardware, use Orbit alone.</p></li>
+          <li><h3>Set up a virtual device</h3><p>Install <a href="https://developer.android.com/studio">Android Studio</a> and the emulator and platform tools in SDK Manager. In <a href="https://developer.android.com/studio/run/managing-avds">Device Manager</a> create a phone with an appropriate image. Select a Play Store image if needed.</p></li>
+          <li><h3>Open Store → Android</h3><p>Choose the phone, start it and refresh devices after boot. Install a trusted Android APK or copy a file to Downloads. Back up files before deleting the virtual device. This flow has not yet been verified with a real emulator on the developer's PC.</p></li>
+        </ol>
+      </div>
+      <p class="kit-note">Windows x64 · unsigned · requires internet on first setup</p>
+      <a class="cta" href="https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip"><i data-icon="download"></i>Download Windows kit</a>
+      <p class="package-explainer">The kit includes source, setup scripts and a prebuilt <code>Orbit.exe</code>. It is not a standalone app: run <code>Install Orbit.cmd</code> first to install dependencies, build the Linux guests and create shortcuts. Keep the extracted folder. Alternatively, get the <a data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip">source-only ZIP</a>.</p>
+    </div>
+    <aside id="requirements">
+      <i data-icon="monitor"></i>
+      <h2>Device requirements</h2>
+      <dl>
+        <dt>Operating system</dt><dd>64-bit Windows on an Intel or AMD PC. Use Windows 11 with <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a>, Windows tar and the .NET Framework 4.x compiler.</dd>
+        <dt>Memory</dt><dd>8 GB host RAM recommended, 16 GB for more tabs or a 4 GiB guest. Linux starts at 1 GiB by default. Choose 512 MiB for shell and Python only.</dd>
+        <dt>Disk &amp; network</dt><dd>Allow 5 GB free for setup, plus any optional virtual drive. First setup needs internet. Nora’s optional model downloads about 491 MB.</dd>
+        <dt>Developer tools</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
+      </dl>
+    </aside>
   </section>
   <section class="guide" id="guide">
     <div class="tag">Getting started</div>
@@ -152,14 +152,24 @@
   </section>
   <section id="architecture">
     <div class="tag">Architecture</div>
-    <h2>Inside a study session</h2>
-    <p>Follow the work from a keystroke to a saved file. Your desktop runs on your PC. Only the download page and the small preview run on GitHub Pages.</p>
+    <h2>Where your work happens.</h2>
+    <p>Orbit runs on your PC, with a local Linux guest for exercises. This website hosts the guide and a separate interactive preview.</p>
     <div class="architecture-flow">
-      <div><i data-icon="monitor"></i><h3>Workspace</h3><b>C# · WebView2 · JavaScript</b><p>Windows hosts the desktop and isolated web tabs. Settings and progress stay in your local profile.</p></div>
-      <div><i data-icon="terminal"></i><h3>Execution</h3><b>Node.js · QEMU · Python</b><p>The local server starts Alpine Linux. A serial connection carries terminal input and test results. Browser mode runs a smaller guest with v86.</p></div>
-      <div><i data-icon="disk"></i><h3>Storage</h3><b>IndexedDB · optional drive</b><p>Home files sync every four seconds. Media, the Linux drive and the Android phone keep independent copies.</p></div>
+      <div><i data-icon="monitor"></i><h3>Your desktop</h3><b>Windows · WebView2</b><p>Open notes, courses and websites in one workspace. Settings and lesson progress stay in your local Orbit profile.</p></div>
+      <div><i data-icon="terminal"></i><h3>Your Linux guest</h3><b>Alpine · QEMU</b><p>The local server starts Linux for terminal commands, lesson checks and supported graphical apps. Networking is optional.</p></div>
+      <div><i data-icon="disk"></i><h3>Your files</h3><b>Local profile · optional drive</b><p>Home files sync to the local profile. Export a workspace backup; recordings, virtual drives and Android need separate backups.</p></div>
     </div>
     <a href="https://github.com/priyanshubishtme/orbit/blob/main/ARCHITECTURE.md">Read the engineering guide ↗</a>
+  </section>
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div><div class="tag">Good to know</div><h2 id="faq-title">Questions before you begin?</h2><p>Start with the essentials, then explore the full guide when you're ready.</p><a href="./setup.html">Open the setup guide →</a></div>
+    <div class="faq-list">
+      <details><summary>Does Orbit replace Windows?</summary><p>No. Orbit runs inside Windows. Linux runs as a local virtual machine; setup does not partition your disk.</p></details>
+      <details><summary>Can the preview run Linux apps?</summary><p>The preview demonstrates the interface only. Install the Windows desktop and start its Linux server for real commands and supported apps.</p></details>
+      <details><summary>Can I install every Linux app?</summary><p>Orbit uses an Alpine Linux guest with lightweight X11 graphics. Some packages need unsupported hardware or services. See the <a href="https://github.com/priyanshubishtme/orbit/blob/main/COMPATIBILITY.md">compatibility guide</a>.</p></details>
+      <details><summary>Does Focus block everything on my computer?</summary><p>No. The Windows Orbit browser can restrict top-level websites during Focus. Other apps and embedded content are outside that restriction.</p></details>
+      <details><summary>Where is my work stored?</summary><p>Your profile and synced Home stay on your PC. Export a backup, and separately back up recordings, virtual drives and Android devices.</p></details>
+    </div>
   </section>
   <section id="developers">
     <div>
@@ -210,7 +220,7 @@ npm run site:preview</code></pre>
 <dialog aria-label="Orbit web preview" id="preview">
   <div class="demo-header"><strong>Orbit <span> / Web preview</span></strong><button id="reset">Reset</button><button id="exit">Close preview <i data-icon="close"></i></button></div>
   <div id="expanded"></div>
-  <p>Try Settings, My day, Academy, Notes and Focus. Changes disappear on refresh. This demonstration does not run Linux, browse websites or generate AI answers; those require the desktop app.</p>
+  <p>Try My day, Study room, Academy, Settings, Notes and Focus. Changes disappear on refresh. This demonstration does not run Linux, browse websites or generate AI answers; those require the desktop app.</p>
 </dialog>
 <script type="module" src="./site.js"></script>
 </body></html>

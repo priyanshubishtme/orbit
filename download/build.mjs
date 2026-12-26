@@ -38,7 +38,7 @@ const destination = resolve("dist/download");
 const html = await readFile(resolve(destination, "index.html"), "utf8");
 const pages = {
   setup: ["Install Orbit", "#install, #sizing, #guide"],
-  requirements: ["Orbit requirements", "#install, #sizing"],
+  requirements: ["Orbit requirements", "#install"],
   preview: ["Try Orbit", ".hero"],
   developers: ["Build Orbit", "#architecture, #developers, #feedback"],
 };
@@ -56,14 +56,15 @@ body[data-page="preview"] .showcase {width:100%}
 body[data-page="developers"] #architecture {display:block!important}
 body[data-page] main {min-height:65vh}
 body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}`;
-  const active = `href="./${name}.html"`;
+  const active = `<a href="#${name === "preview" ? "features" : name === "developers" ? "guide" : "install"}"`;
   const page = html
     .replace("<body>", `<body data-page="${name}">`)
     .replace("</head>", `<style>${rules}</style></head>`)
     .replace("<title>Orbit for Windows · Download and developer guide</title>", `<title>${title} · Orbit</title>`)
     .replace(active, `${active} aria-current="page"`)
     .replace('<a class="brand" href="#top">', '<a class="brand" href="./index.html">')
-    .replace(/href="#(install|requirements|first|linux|nora|backup|media|developers|feedback)"/g, (_, id) => {
+    .replace(/href="#(features|guide|faq|sizing|install|requirements|first|linux|nora|backup|media|developers|feedback)"/g, (_, id) => {
+      if (["features", "faq"].includes(id)) return `href="./index.html#${id}"`;
       const path = id === "requirements" ? "requirements" :
         ["developers", "feedback"].includes(id) ? "developers" : "setup";
       return `href="./${path}.html#${id}"`;

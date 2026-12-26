@@ -31,6 +31,8 @@
 
 ## Scope and release gates
 
+- Build and validate a self-contained Windows installer that provisions its dependencies without requiring developer tools. The current unsigned kit includes `Orbit.exe` but still requires the setup script, prerequisites and its extracted folder. A clean-PC installation and redistribution notices must be verified before claiming one-click installation.
+
 - Test the partner connection across independent internet providers, NAT types and real user devices. Local automated testing uses two browser contexts on one machine without a STUN server. Some networks need a relay, which is not implemented. Partner codes require a separate way to communicate and may contain network addresses. There is no account-based identity, hosted room directory, moderation or group chat.
 - Add safeguards and an authenticated service before offering public or discoverable rooms or persistent messages. Focus and website activity are local estimates and do not measure operating-system-wide time or activity inside inaccessible third-party frames.
 - Focus website allowlisting covers top-level navigation and popups in the updated Windows Browser. Embedded frames, other applications and operating-system-wide browsing are outside this restriction. Browser mode still blocks Browser during Focus. Website study categories and daily limits remain separate from the Focus list.

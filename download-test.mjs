@@ -58,6 +58,9 @@ try {
       await p.addInitScript(() => localStorage.setItem("vira", "existing"));
       await p.goto(url);
       await p.waitForSelector(".demo-bar");
+      assert.equal(await p.evaluate(() => !!(document.querySelector('#sizing').compareDocumentPosition(document.querySelector('#install')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+      for (const id of ["features", "install", "requirements", "guide", "architecture", "developers", "faq", "feedback"])
+        assert.equal(await p.locator('#'+id).isVisible(), true, id);
       await pause(2100);
       if (!demo) {
         for (const width of [320, 390, 768, 1024, 1440]) {
@@ -83,6 +86,9 @@ try {
       await p.getByLabel("Show Nora").uncheck();
       assert.equal(await p.locator(".nora").isVisible(), false);
       await click("Close window");
+      assert.equal(await p.locator("#faq").isVisible(), true);
+      await p.locator("#faq summary").first().click();
+      assert.match(await p.locator("#faq details").first().innerText(), /does not partition/i);
       assert.equal(await p.locator(".cta[href='./setup.html']").count(), 1);
       assert.equal(await p.locator(".try").getAttribute("href"), "./preview.html#preview");
       await click("Expand preview");
@@ -114,6 +120,11 @@ try {
       await p.getByLabel("New preview task").fill("Practice Linux");
       await p.getByRole("button", { name: "Add task" }).click();
       await p.getByLabel("Practice Linux").check();
+      await click("Study room");
+      await p.getByLabel("Preview study goal").fill("Learn Python");
+      await click("Sunrise");
+      assert.equal(await p.locator(".demo-room").getAttribute("data-scene"), "Sunrise");
+      assert.match(await p.locator(".demo-room").innerText(), /Learn Python/);
       await click("Academy");
       assert.match(await p.locator(".demo-example").innerText(), /pwd/);
       await click("Write a note");
@@ -179,11 +190,12 @@ try {
           assert.equal(await separate.locator(hidden).isVisible(), false, name);
           assert.equal(await separate.locator('nav [aria-current="page"]').count(), 1);
         }
-        await separate.goto(url + "requirements.html");
+        await separate.goto(url + "setup.html");
         await separate.click('[data-gb="4"]');
         assert.equal(await separate.innerText("#suggested"), "512 MiB");
-        await separate.goto(url + "setup.html");
         assert.equal(await separate.locator("#sizing").isVisible(), true);
+        await separate.goto(url + "requirements.html");
+        assert.equal(await separate.locator("#sizing").isVisible(), false);
         await separate.goto(url + "preview.html#preview");
         assert.equal(await separate.locator("#preview").isVisible(), true);
         await separate.close();

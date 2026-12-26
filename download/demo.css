@@ -47,6 +47,12 @@
 .demo-task input{accent-color:var(--accent)}
 .demo-actions{justify-content:flex-start;margin-top:14px}
 .demo-example{display:block;padding:12px;border-radius:10px;color:#d7fff1;background:#1c233e;white-space:pre-wrap;user-select:text}
+.demo-room{min-height:130px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px;border-radius:13px;color:#fff;background:linear-gradient(0deg,#153b38,#338474 58%,#b7d9bb)}
+.demo-room[data-scene=Night]{background:linear-gradient(0deg,#171d3e,#423e72 58%,#9f9dc8)}
+.demo-room[data-scene=Sunrise]{background:linear-gradient(0deg,#775165,#dd9778 58%,#ffddad)}
+.demo-room small{font-size:.68em;letter-spacing:.14em}.demo-room strong{font-size:1.15em}.demo-room span{font-size:.8em}
+.demo-goal{width:100%;margin:10px 0;color:inherit;background:var(--paper);border:1px solid var(--soft);border-radius:9px;padding:9px;font:inherit;user-select:text}
+.demo-scenes{display:flex;gap:6px;flex-wrap:wrap}.demo-scenes button{padding:6px 10px;border:1px solid var(--soft);border-radius:9px}.demo-scenes button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .dial{display:grid;place-items:center;width:min(60%,145px);aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:conic-gradient(var(--accent) var(--fill),var(--soft) 0)}
 .dial strong{display:grid;place-items:center;width:88%;height:88%;border-radius:50%;background:var(--paper);font-size:1.95em;letter-spacing:-.04em}
 .time-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}

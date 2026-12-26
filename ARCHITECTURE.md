@@ -23,6 +23,18 @@ Guest RAM is a limit for Linux, not the total memory used by Orbit. Windows, QEM
 
 The local server binds to loopback and accepts the workspace origin for control requests. The guest can reach the internet and local network when guest networking is enabled. Only install trusted packages. Native Android actions accept emulator targets rather than arbitrary shell commands. Model weights, credentials, generated VM assets and personal data stay out of Git.
 
+## Follow an action
+
+When you run a command in Terminal, the desktop sends input to the local Node service. The service connects it to the QEMU guest over its control channel; Linux executes it and returns the real output. The guest is a separate environment from Windows, so a Windows installer or an Android APK is not an Alpine package.
+
+For a graphical app, choose **Server** with at least 1 GiB in Settings, allow guest networking when required, and reboot. Search for a trusted package in **Store → Linux packages**, install it and choose **Open in X11**. The guest renders its display into Orbit. XCalc, XClock, XTerm and the tested packages in [COMPATIBILITY.md](COMPATIBILITY.md) are starting points; package availability alone does not guarantee compatibility.
+
+Home changes sync to the profile, while an attached virtual disk and Player recordings have separate lifecycles. Before moving or resetting Orbit, export the workspace from Settings and back up any virtual disk, recordings and Android device separately. Consult [RUNBOOK.md](RUNBOOK.md) for the backup procedure.
+
+## Setup boundaries
+
+The Windows source kit includes an unsigned host executable but still needs Node, Python, WebView2 and QEMU or 7-Zip. `Install Orbit.cmd` checks the prerequisites, builds the guests and app, and creates shortcuts. The public web preview has its own temporary state; it does not start the service, guest or model and does not access an installed profile. A fully self-contained one-click installer is not yet available.
+
 ## Development and checks
 
 Run `npm ci` and `npm run build` for the browser build. `npm run desktop:build` builds the Windows host. `npm run verify:site`, `npm run verify:desktop`, `npm run verify:linux`, `npm run verify:provider` and `npm run verify:media` cover different paths. The local test harness uses isolated ports and disposable workspace directories. The 90-day Linux test checks both an incorrect and a reference answer. Some imported public project stages use manual review. See [RUNBOOK.md](RUNBOOK.md), [NOTICES.md](NOTICES.md), [TODO.md](TODO.md) and [REPORT.md](REPORT.md) for operating details, licenses, remaining work and test results.

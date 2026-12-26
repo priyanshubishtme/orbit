@@ -54,7 +54,7 @@ const title=make(panel,"div","demo-title");
 const heading=make(title,"strong");
 const close=button(title,"Close window",()=>open(null),X,false);
 const pane=make(panel,"div","demo-pane");
-const apps={Me:"My day",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora"};
+const apps={Me:"My day","Study room":"Study room",Academy:"Academy",Notes:"Notes",Focus:"Focus",Settings:"Settings",Assistant:"Nora"};
 for(const [id,label] of Object.entries(apps)){
  const b=button(dock,label,()=>open(id),null,false);
  b.dataset.app=id;
@@ -144,6 +144,21 @@ function open(id){
    }
    const controls=make(pane,"div","time-controls demo-actions");
    button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
+ }else if(id==="Study room"){
+   const room=make(pane,"div","demo-room");room.dataset.scene=state.scene;
+   make(room,"small",null,"YOUR STUDY ROOM");
+   make(room,"strong",null,state.goal||"A little space to focus.");
+   make(room,"span",null,Math.floor(state.left/60)+" min ready · "+state.tasks.filter(t=>t.done).length+" tasks complete");
+   const goal=make(pane,"input","demo-goal");
+   goal.ariaLabel="Preview study goal";goal.placeholder="What are you working on?";goal.maxLength=80;goal.value=state.goal;
+   goal.oninput=()=>{state.goal=goal.value;room.querySelector("strong").textContent=state.goal||"A little space to focus."};
+   const scenes=make(pane,"div","demo-scenes");scenes.setAttribute("role","group");scenes.ariaLabel="Study room scene";
+   for(const scene of ["Forest","Night","Sunrise"]){
+     const choice=button(scenes,scene,()=>{state.scene=scene;room.dataset.scene=scene;for(const b of scenes.children)b.setAttribute("aria-pressed",String(b===choice))});
+     choice.setAttribute("aria-pressed",String(scene===state.scene));
+   }
+   const controls=make(pane,"div","time-controls demo-actions");
+   button(controls,"Choose focus time",()=>open("Focus"),CirclePlay);
  }else if(id==="Academy"){
    make(pane,"b",null,"A first step with Linux");
    make(pane,"p",null,"A filesystem organizes files into directories. The pwd command prints the directory you are currently in.");
@@ -169,7 +184,7 @@ function open(id){
      open("Focus");
    },state.until?Pause:Play);
    button(controls,"Reset timer",()=>{state.left=state.length;state.until=0;open("Focus")},RotateCcw,false);
-   for(const n of [5,25])button(controls,n+" min",()=>{state.length=state.left=n*60;state.until=0;open("Focus")});
+   for(const n of [5,15,25,50])button(controls,n+" min",()=>{state.length=state.left=n*60;state.until=0;open("Focus")});
  }else{
    const avatar=make(pane,"div","avatar");
    make(avatar,"strong",null,"Hi, I’m Nora.");
@@ -181,7 +196,7 @@ function open(id){
  close.focus({preventScroll:true});
 }
 function reset(){
- state={mode:"Light",wall:"Night",twelve:false,mascot:true,note:"",tasks:[],until:0,left:1500,length:1500};
+ state={mode:"Light",wall:"Night",twelve:false,mascot:true,note:"",tasks:[],goal:"",scene:"Forest",until:0,left:1500,length:1500};
  open(null);apply();
 }
 reset();setInterval(tick,1000);
