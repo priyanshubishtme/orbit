@@ -14,6 +14,8 @@
 - The desktop bundle built and its package structure and entry point were checked. The staged runtime served the web pages and catalog, booted Linux and ran `uname -m` and a shell command. The full installed MSIX lifecycle remains unverified.
 - `npm run verify:web-room` passed room interactions and layout checks at 320, 390, 768, 1100 and 1440 pixels.
 - `npm run verify:site` passed in Chromium, Firefox and WebKit, including the memory guide and download links.
+- `npm run verify:club` passed with eight simulated participants. Local synthetic and physical microphone checks passed for packet flow, mute and hang-up. The published room passed its two-client live smoke test. These tests used one computer and do not establish cross-network audio quality.
+- The [Windows release](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-desktop-1.1.0) contains the EXE and desktop bundle. Both download URLs responded successfully. The [live setup page](https://priyanshubishtme.github.io/orbit/setup.html) serves the new links.
 
 ## Web circle release evidence
 

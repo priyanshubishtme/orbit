@@ -4,6 +4,8 @@
 
 The [setup page](https://priyanshubishtme.github.io/orbit/setup.html) links to two different artifacts.
 
+The files are attached to the [Orbit Desktop 1.1.0 release](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-desktop-1.1.0).
+
 - **OrbitSetup.exe** is the per-user online installer. It includes Node, Python and 7-Zip. Review the estimated 1–2 GB download and give consent before starting. The progress bar shows the current stage, elapsed time and an estimate of time remaining. Network speed and build time affect that estimate. Close Orbit before updating.
 - **Orbit.msixbundle** contains the x64 desktop application, its private runtime and the Linux files. It is unsigned and uses the development identity `Orbit.StudyDesktop`. Windows does not install an unsigned bundle directly. A Store submission needs the identity assigned to the app in Partner Center and must pass certification. This release has not been submitted to the Microsoft Store.
 
