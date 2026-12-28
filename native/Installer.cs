@@ -12,6 +12,12 @@ sealed class OrbitInstaller : Form
 {
     readonly Button install = new Button();
     readonly TextBox log = new TextBox();
+    readonly Label stage = new Label(), timing = new Label();
+    readonly ProgressBar progress = new ProgressBar();
+    readonly Stopwatch elapsed = new Stopwatch();
+    readonly Timer tick = new Timer { Interval = 1000 };
+    readonly CheckBox consent = new CheckBox();
+    readonly Button details = new Button();
     bool running;
     static string Quote(string value) { return "\"" + value.Replace("\"", "\\\"") + "\""; }
 
@@ -33,27 +39,88 @@ sealed class OrbitInstaller : Form
     OrbitInstaller()
     {
         Text = "Orbit setup"; StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(620, 470); MinimumSize = new Size(520, 400);
-        var heading = new Label { Text = "Set up Orbit", Font = new Font("Segoe UI", 21, FontStyle.Bold), AutoSize = true, Location = new Point(22, 18) };
-        var description = new Label { Text = "Installs Orbit for this Windows user. Internet is required to download Linux, WebView2 if missing, and app dependencies. Close Orbit before an update.", AutoSize = false, Location = new Point(24, 70), Size = new Size(570, 48), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
-        install.Text = "Install or update"; install.Location = new Point(24, 126); install.Size = new Size(155, 38);
-        log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.Location = new Point(24, 180); log.Size = new Size(572, 260); log.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        Controls.AddRange(new Control[] { heading, description, install, log });
+        Font = new Font("Segoe UI", 10);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.White;
+        ForeColor = Color.FromArgb(32,35,60);
+        ClientSize = new Size(650, 426);
+        FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox=false;
+        Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        var heading = new Label { Text = "Install Orbit", Font = new Font("Segoe UI", 22, FontStyle.Bold), AutoSize = true, Location = new Point(28, 20) };
+        var description = new Label { Text = "Windows x64    /    Current user\r\n\r\nAllow about 1-2 GB of internet data for a first installation. Setup downloads QEMU, Linux, app packages and WebView2 if needed. Cached files may reduce usage. Retries can use more. Close Orbit before updating.", Location = new Point(32, 72), Size = new Size(585, 106) };
+        consent.Text="I agree to download the required components on this network.";
+        consent.SetBounds(32,180,585,30);
+        stage.SetBounds(32,229,585,24);
+        stage.Text="Ready to install";
+        progress.SetBounds(32,260,585,15);
+        progress.AccessibleName="Estimated installation progress";
+        timing.SetBounds(32,286,585,32);
+        timing.Text="No additional downloads until you confirm.";
+        install.Text="Install or update"; install.SetBounds(422,344,195,46);
+        install.BackColor=Color.FromArgb(66,59,160);install.ForeColor=Color.White;
+        install.FlatStyle=FlatStyle.Flat;install.Enabled=false;
+        consent.CheckedChanged+=(s,e)=>install.Enabled=consent.Checked&&!running;
+        details.Text="Show details";details.SetBounds(32,344,148,46);
+        log.Multiline=true;log.ReadOnly=true;log.ScrollBars=ScrollBars.Vertical;
+        log.SetBounds(32,410,585,135);log.Visible=false;
+        details.Click+=(s,e)=>{
+            log.Visible=!log.Visible;
+            ClientSize=new Size(ClientSize.Width,log.Visible?log.Bottom+28:install.Bottom+36);
+            details.Text=log.Visible?"Hide details":"Show details";
+        };
+        tick.Tick+=(s,e)=>RefreshTime();
+        Controls.AddRange(new Control[] { heading, description, consent, stage, progress, timing, install, details, log });
         FormClosing += (sender, e) => { if (running) { e.Cancel = true; MessageBox.Show("Wait for setup to finish before closing this window.", "Orbit setup"); } };
         install.Click += async (sender, e) => {
-            running = true; install.Enabled = false; log.Clear();
+            if (!consent.Checked||running) return;
+            running=true;install.Enabled=false;consent.Enabled=false;log.Clear();
+            progress.Value=0;elapsed.Restart();tick.Start();
+            SetStage(1,"Preparing files");
             var target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Orbit");
             try {
                 int code = await Task.Run(() => Run(target, null, false, Append));
-                Append(code == 0 ? "Setup complete. Open Orbit from Start." : "Setup stopped. Read the message above; your previous installation was retained.");
-            } catch (Exception ex) { Append("Setup stopped: " + ex.Message); }
-            running = false; install.Enabled = true;
+                Finish(code==0);
+            } catch (Exception ex) { Append(ex.Message);Finish(false); }
         };
+    }
+    void Finish(bool ok)
+    {
+        tick.Stop();elapsed.Stop();running=false;
+        if(ok) progress.Value=100;
+        stage.Text=ok?"Installed. Open Orbit from Start.":"Setup stopped. Check the details and try again.";
+        timing.Text="Elapsed "+Duration(elapsed.Elapsed.TotalSeconds);
+        if(!ok&&!log.Visible)details.PerformClick();
+        consent.Checked=false;consent.Enabled=!ok;install.Enabled=ok;
+        if(ok){install.Text="Done";install.Click+=(s,e)=>Close();}
+    }
+    static string Duration(double seconds)
+    {
+        return ((int)seconds/60)+"m "+((int)seconds%60).ToString("00")+"s";
+    }
+    void RefreshTime()
+    {
+        double seconds=elapsed.Elapsed.TotalSeconds;
+        int percent=progress.Value;
+        string estimate=percent<8||seconds<5?"Estimating time left":
+            "About "+Duration(Math.Max(1,seconds*(100-percent)/percent))+" left";
+        timing.Text=percent+"% estimated     |     "+Duration(seconds)+" elapsed     |     "+estimate;
+    }
+    void SetStage(int value,string label)
+    {
+        if(value<progress.Value)return;
+        progress.Value=value;stage.Text=label;RefreshTime();
     }
     void Append(string line)
     {
         if (IsDisposed) return;
         if (InvokeRequired) { BeginInvoke(new Action<string>(Append), line); return; }
+        if(running&&line.StartsWith("ORBIT_PROGRESS ")){
+            string[] fields=line.Split(new[]{' '},3);
+            int value;
+            if(fields.Length==3&&int.TryParse(fields[1],out value)&&value>0&&value<100)
+                SetStage(value,fields[2]);
+            return;
+        }
         log.AppendText(line + Environment.NewLine);
     }
     static int Run(string target, string seed, bool test, Action<string> output)

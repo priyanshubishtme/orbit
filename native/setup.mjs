@@ -24,11 +24,13 @@ try {
     "-c",
     "import sys; sys.exit('Install Python 3.11 or newer from https://python.org') if sys.version_info < (3,11) else print(sys.version)",
   );
-  console.log("Checking Microsoft WebView2 Runtime");
+  console.log("ORBIT_PROGRESS 8 Checking Microsoft WebView2");
   run("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "native/webview2.ps1");
+  console.log("ORBIT_PROGRESS 12 Preparing the QEMU emulator");
   run("python", "native/qemu.py");
+  console.log("ORBIT_PROGRESS 30 Installing desktop dependencies");
   console.log("1 / 4   Checking desktop dependencies");
-  if (!existsSync("node_modules/vite/bin/vite.js")) npm("ci");
+  if (!existsSync("node_modules/vite/bin/vite.js")) npm("ci --prefer-offline --no-audit --no-fund");
   else {
     try {
       npm("ls --depth=0");
@@ -37,9 +39,11 @@ try {
     }
   }
   console.log("2 / 4   Building Linux guests");
+  console.log("ORBIT_PROGRESS 48 Preparing browser Linux");
   run("python", "guest/image.py", "public/vm");
   run("python", "guest/server.py", "cache/server");
   try {
+    console.log("ORBIT_PROGRESS 86 Indexing Linux applications");
     npm("run catalog");
   } catch {
     console.warn(
@@ -55,7 +59,12 @@ try {
     );
   const noShortcuts = process.argv.includes("--no-shortcuts");
   console.log(noShortcuts ? "4 / 4   Building Orbit without shortcuts" : "4 / 4   Building Orbit and registering shortcuts");
-  npm(noShortcuts ? "run desktop:build" : "run desktop:install");
+  console.log("ORBIT_PROGRESS 90 Compiling the Windows desktop");
+  // The public download website is a separate build and isn't used by the installed app.
+  run("node", "node_modules/vite/bin/vite.js", "build");
+  console.log("ORBIT_PROGRESS 95 Building the native Orbit host");
+  run("node", "native/build.mjs");
+  if (!noShortcuts) run(resolve("cache/desktop/Orbit.exe"), "--install-shortcuts");
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;

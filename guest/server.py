@@ -13,7 +13,10 @@ base = "https://dl-cdn.alpinelinux.org/alpine/v3.25/"
 files = {}
 bundled = set()
 
-for line in (src / "server.sha256").read_text().splitlines() + ([] if lite else (src / "graphics.sha256").read_text().splitlines()):
+inputs = (src / "server.sha256").read_text().splitlines() + ([] if lite else (src / "graphics.sha256").read_text().splitlines())
+for i,line in enumerate(inputs):
+    pct = (53 if lite else 62) + int((7 if lite else 20)*i/len(inputs))
+    print(f"ORBIT_PROGRESS {pct} {'Base Linux' if lite else 'Linux desktop'} - package {i+1} of {len(inputs)}",flush=True)
     digest, relative = line.split()
     name = relative.split("/")[-1]
     path = dest / name

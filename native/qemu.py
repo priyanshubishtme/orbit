@@ -39,7 +39,12 @@ def install():
     if not archive.is_file():
         print("Downloading QEMU for the local Linux server...", flush=True)
         with urllib.request.urlopen("https://qemu.weilnetz.de/w64/2026/" + name, timeout=120) as response, tmp.open("wb") as out:
-            shutil.copyfileobj(response, out)
+            total = int(response.headers.get("Content-Length", 0))
+            while block := response.read(4 * 1024 * 1024):
+                out.write(block)
+                if total:
+                    print(f"ORBIT_PROGRESS {12+int(14*out.tell()/total)} Downloading QEMU - {out.tell()//1000000} of {total//1000000} MB", flush=True)
+    print("ORBIT_PROGRESS 27 Verifying and extracting QEMU", flush=True)
     source = archive if archive.is_file() else tmp
     with source.open("rb") as f:
         h = sha512()

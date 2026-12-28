@@ -50,6 +50,7 @@ function Expand-WithTar([string]$archive, [string]$destination, [string[]]$extra
 }
 
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Orbit requires 64-bit Windows.' }
+Write-Host 'ORBIT_PROGRESS 2 Verifying setup files'
 Verify-Archive $SourceArchive $SourceSha256
 Verify-Archive $NodeArchive '97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc'
 Verify-Archive $PythonArchive '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38'
@@ -72,6 +73,7 @@ New-Item -ItemType Directory -Path $stage | Out-Null
 $oldPath = $env:PATH
 $oldQemu = $env:QEMU
 try {
+    Write-Host 'ORBIT_PROGRESS 4 Preparing a separate installation folder'
     if (Test-Path -LiteralPath $Target) { Write-Host 'Copying the current installation and data into a staging folder...'; Copy-Tree $Target $stage }
     $source = Join-Path $stage ('.orbit-source-' + [Guid]::NewGuid().ToString('N'))
     Expand-WithTar $SourceArchive $source
@@ -81,6 +83,7 @@ try {
     $node = Join-Path $stage 'runtime/node-v24.24.0'
     $python = Join-Path $stage 'runtime/python-3.13.17'
     $seven = Join-Path $stage 'runtime/7zip-26.06'
+    Write-Host 'ORBIT_PROGRESS 6 Extracting Node, Python and 7-Zip'
     Expand-WithTar $NodeArchive $node @('--strip-components=1')
     Expand-WithTar $PythonArchive $python
     Expand-WithTar $SevenArchive $seven @('7z.exe', '7z.dll', 'License.txt')
@@ -102,6 +105,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Orbit setup failed ($LASTEXITCODE). The previous installation was not changed." }
     } finally { Pop-Location }
     Set-Content -LiteralPath (Join-Path $stage '.orbit-managed-install') -Value 'Orbit managed installation v1'
+    Write-Host 'ORBIT_PROGRESS 97 Activating the new version'
     Check-DesktopClosed
     $hadOld = Test-Path -LiteralPath $Target
     if ($hadOld) { [IO.Directory]::Move($Target, $backup) }
@@ -111,6 +115,7 @@ try {
         throw
     }
     if ($hadOld) { Write-Host "Previous installation and data retained at $backup" }
+    Write-Host 'ORBIT_PROGRESS 99 Finishing setup'
     if (-not $NoShortcuts) {
         $exe = Join-Path $Target 'cache/desktop/Orbit.exe'
         $p = Start-Process -FilePath $exe -ArgumentList '--install-shortcuts' -Wait -PassThru -WindowStyle Hidden
