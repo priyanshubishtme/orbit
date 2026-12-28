@@ -9,6 +9,8 @@ The files are attached to the [Orbit Desktop 1.1.0 release](https://github.com/p
 - **OrbitSetup.exe** is the per-user online installer. It includes Node, Python and 7-Zip. Review the estimated 1–2 GB download and give consent before starting. The progress bar shows the current stage, elapsed time and an estimate of time remaining. Network speed and build time affect that estimate. Close Orbit before updating.
 - **Orbit.msixbundle** contains the x64 desktop application, its private runtime and the Linux files. It is unsigned and uses the development identity `Orbit.StudyDesktop`. Windows does not install an unsigned bundle directly. A Store submission needs the identity assigned to the app in Partner Center and must pass certification. This release has not been submitted to the Microsoft Store.
 
+The desktop also needs the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The online EXE checks for it and installs it when missing. The desktop bundle does not include it.
+
 The earlier signed `Orbit.Setup` test bundle contained the setup program. It is a different package from the desktop bundle. The EXE remains a separate download.
 
 ## Resources

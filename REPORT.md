@@ -9,7 +9,8 @@
 
 ### Checks performed
 
-- `npm run verify:one-click -- -SeedFixture cache/exe-test-seed` passed isolated install, update, data preservation and unmanaged-folder checks. This used cached QEMU and Linux inputs. A clean online install on a separate PC remains unverified.
+- `npm run verify:one-click` passed an uncached online install, update, data preservation and unmanaged-folder checks in an isolated folder on the development PC. The graphical Linux check also passed from that installed copy. WebView2 was already present. A separate clean Windows PC and the missing-WebView2 path remain unverified.
+- The uncached run spent roughly 17 minutes downloading the 199 MB QEMU archive from its upstream host on this connection. Linux packages, npm dependencies and compilation add time. The installer displays the transfer stage and estimated time left.
 - `npm run verify:gui` rendered XCalc, XClock and XTerm in the Linux guest.
 - The desktop bundle built and its package structure and entry point were checked. The staged runtime served the web pages and catalog, booted Linux and ran `uname -m` and a shell command. The full installed MSIX lifecycle remains unverified.
 - `npm run verify:web-room` passed room interactions and layout checks at 320, 390, 768, 1100 and 1440 pixels.
