@@ -26,7 +26,7 @@ const types = {
 let packages;
 const tutor = process.argv.includes("--test-workspace")
   ? assistant("cache/desktop-test-" + port)
-  : assistant();
+  : assistant(resolve(process.env.ORBIT_DATA || "cache","personal"));
 setInterval(
   () =>
     tutor.tick().catch((e) => console.error("Schedule write failed", e.code)),
@@ -136,7 +136,7 @@ const app = createServer((req, res) => {
     return res.writeHead(302, { Location: "/download/" }).end();
   if (
     req.headers.host !== new URL(origin).host ||
-    !/^\/(?:|download\/(?:index\.html|setup\.html|requirements\.html|preview\.html|developers\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(
+    !/^\/(?:|download\/(?:index\.html|room\.html|setup\.html|requirements\.html|preview\.html|developers\.html|assets\/[\w.-]+)?|night\.png|orbit\.svg|(?:assets|vm)\/[\w.-]+)$/.test(
       path,
     )
   )
@@ -282,7 +282,7 @@ app.on("upgrade", (req, socket, head) => {
         if (drive) {
           const root = process.argv.includes("--test-workspace")
             ? "cache/desktop-test-" + port + "/drives"
-            : "cache/drives";
+            : resolve(process.env.ORBIT_DATA || "cache","drives");
           mkdirSync(root, { recursive: true });
           const file = root + "/home-" + drive + ".raw";
           if (prepare(file, drive)) flags.push("fresh");

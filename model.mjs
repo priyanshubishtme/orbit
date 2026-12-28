@@ -13,10 +13,10 @@ import { pipeline } from "node:stream/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const file = resolve("cache/assistant.gguf");
+export const file = resolve(process.env.ORBIT_DATA || "cache","assistant.gguf");
 const smallUrl =
   "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf";
-export const largeFile = resolve("cache/assistant-1.5b.gguf");
+export const largeFile = resolve(process.env.ORBIT_DATA || "cache","assistant-1.5b.gguf");
 const largeUrl =
   "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf";
 export async function verify(path = file, large = path === largeFile) {

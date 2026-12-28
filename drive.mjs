@@ -106,7 +106,7 @@ if (
   });
   guard.listen(Number(process.env.PORT || 4180), "127.0.0.1", () => {
     try {
-      manage(resolve("cache/drives"), op, Number(amount), copy);
+      manage(resolve(process.env.ORBIT_DATA || "cache","drives"), op, Number(amount), copy);
       console.log("Disk operation completed");
     } finally {
       guard.close();

@@ -58,7 +58,7 @@ for (const file of files) {
   if (!existsSync(to) || !readFileSync(from).equals(readFileSync(to)))
     copyFileSync(from, to);
 }
-await import("./icon.mjs");
+copyFileSync(resolve("native/Orbit.ico"),resolve(out,"Orbit.ico"));
 const test = process.argv.includes("--test");
 const staged = process.argv.includes("--staged");
 if (test && staged) throw Error("Choose either a test or a staged build.");

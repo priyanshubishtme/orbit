@@ -60,8 +60,9 @@ try {
   const noShortcuts = process.argv.includes("--no-shortcuts");
   console.log(noShortcuts ? "4 / 4   Building Orbit without shortcuts" : "4 / 4   Building Orbit and registering shortcuts");
   console.log("ORBIT_PROGRESS 90 Compiling the Windows desktop");
-  // The public download website is a separate build and isn't used by the installed app.
   run("node", "node_modules/vite/bin/vite.js", "build");
+  console.log("ORBIT_PROGRESS 93 Preparing the offline guide and study room");
+  run("node","download/build.mjs");
   console.log("ORBIT_PROGRESS 95 Building the native Orbit host");
   run("node", "native/build.mjs");
   if (!noShortcuts) run(resolve("cache/desktop/Orbit.exe"), "--install-shortcuts");

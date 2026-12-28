@@ -112,9 +112,12 @@ sealed partial class Orbit : Form
 
     Process Node(string args)
     {
-        return Process.Start(new ProcessStartInfo(OrbitRuntime.Node(root), args) {
+        var info = new ProcessStartInfo(OrbitRuntime.Node(root), args) {
             UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root
-        });
+        };
+        if (File.Exists(Path.Combine(root,"AppxManifest.xml")))
+            info.EnvironmentVariables["ORBIT_DATA"] = Path.Combine(profile,"StoreData");
+        return Process.Start(info);
     }
 
     Task<CoreWebView2Environment> EnvironmentFor(string name)

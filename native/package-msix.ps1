@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $sdk = Join-Path $root 'cache/sdk-buildtools/bin/10.0.28000.0/x64/makeappx.exe'
-$installer = Join-Path $root 'cache/OrbitSetup-experimental.exe'
+$installer = Join-Path $root 'cache/OrbitSetup.exe'
 $stage = Join-Path $root 'cache/msix-stage'
 $packageFolder = Join-Path $root 'cache/msix-package'
 $output = Join-Path $root 'cache/Orbit-Setup.msixbundle'
