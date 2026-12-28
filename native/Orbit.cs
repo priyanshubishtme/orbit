@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net.Http;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -18,9 +20,20 @@ using Microsoft.Web.WebView2.WinForms;
 sealed partial class Orbit : Form
 {
 #if TEST
-    static readonly string Home = "http://127.0.0.1:" + int.Parse(Environment.GetEnvironmentVariable("ORBIT_TEST_PORT") ?? "4180") + "/";
+    static readonly int Port = int.Parse(Environment.GetEnvironmentVariable("ORBIT_TEST_PORT") ?? "4180");
+    static readonly string Home = "http://127.0.0.1:" + Port + "/";
 #else
-    const string Home = "http://127.0.0.1:4180/";
+    static readonly bool Packaged = File.Exists(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"../../AppxManifest.xml")));
+    static readonly int Port = Packaged ? AvailablePort() : 4180;
+    static readonly string Home = "http://127.0.0.1:" + Port + "/";
+    static int AvailablePort()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
 #endif
     readonly string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../.."));
     readonly string profile;
@@ -29,6 +42,7 @@ sealed partial class Orbit : Form
     readonly Dictionary<int, WebView2> tabs = new Dictionary<int, WebView2>();
     CoreWebView2Environment sites;
     bool closing, waiting;
+    Process packagedServer;
 
     [STAThread]
     static void Main(string[] args)
@@ -116,7 +130,11 @@ sealed partial class Orbit : Form
             UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root
         };
         if (File.Exists(Path.Combine(root,"AppxManifest.xml")))
+        {
             info.EnvironmentVariables["ORBIT_DATA"] = Path.Combine(profile,"StoreData");
+            info.EnvironmentVariables["PORT"] = Port.ToString();
+            if (args.Contains("--desktop-child")) info.RedirectStandardInput = true;
+        }
         return Process.Start(info);
     }
 
@@ -137,7 +155,13 @@ sealed partial class Orbit : Form
             if (!File.Exists(Path.Combine(root, "dist/index.html")))
                 throw new Exception("Run npm run build in the Orbit workspace first.");
 #if !TEST
-            if (!await Ready())
+            if (Packaged)
+            {
+                packagedServer = Node("server.mjs --desktop-child");
+                for (int i = 0; i < 40 && !packagedServer.HasExited && !await Ready(); i++) await Task.Delay(400);
+                if (packagedServer.HasExited) throw new Exception("The packaged Orbit server stopped during startup.");
+            }
+            else if (!await Ready())
             {
                 using (var launcher = Node("open-orbit.mjs"))
                     await Task.Run(() => launcher.WaitForExit(22000));
@@ -236,5 +260,15 @@ sealed partial class Orbit : Form
         closing = true;
         ClearTabs();
         BeginInvoke(new Action(Close));
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (packagedServer != null)
+        {
+            try { packagedServer.StandardInput.Close(); } catch (InvalidOperationException) { }
+            packagedServer.Dispose();
+        }
+        base.OnFormClosed(e);
     }
 }

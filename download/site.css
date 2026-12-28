@@ -162,6 +162,13 @@ header .github{background:#262942;color:white;border:0}header .github:hover{back
 .instructions summary{font-size:1.02rem;line-height:1.45}
 .instructions details[open] summary{color:var(--violet)}
 .instructions p{font-size:.96rem}
+.setup-download,.bundle-download{margin:20px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fffdf8}
+.setup-download .cta{display:inline-flex;margin-bottom:8px}
+.setup-download p,.bundle-download p{font-size:.92rem;line-height:1.55;margin-top:6px;max-width:58ch}
+.bundle-download{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#f1effc}
+.bundle-download strong{font-size:1.08rem}
+.bundle-download .try{flex:none;background:#fffdf8}
+@media(max-width:740px){.bundle-download{align-items:start;flex-direction:column}}
 @media(max-width:970px){
   header{gap:12px;padding-inline:12px}
   header nav{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}

@@ -36,6 +36,13 @@ export function circle(snapshot){
     unread=0;$("count").textContent=members.size?members.size+"/"+capacity:"";
     room.showModal();
   };
+  $("rankButton").onclick=()=>{
+    $("social").click();
+    const target=members.size?$("ranking"):$("network");
+    if(!members.size)banner("Create or join a circle to see its leaderboard.");
+    target.focus();
+    target.scrollIntoView({block:"nearest"});
+  };
   function say(text,report=false){
     const row=document.createElement("p");row.textContent=text;
     if(report)row.className="flag";
@@ -85,7 +92,7 @@ export function circle(snapshot){
   function profile(raw){
     if(!raw||!valid(raw.id))return;
     return {id:raw.id,name:clean(raw.name,18)||"Student",
-      room:["loft","garden","night","tea","library","dorm","sunroom","snow","train"].includes(raw.room)?raw.room:"sunroom",
+      room:["loft","garden","night","tea","library","dorm","sunroom","snow","train","observatory","harbor"].includes(raw.room)?raw.room:"sunroom",
       character:["sol","nova","iris","moss","sky","ember"].includes(raw.character)?raw.character:"nova",
       minutes:Number.isInteger(raw.minutes)&&raw.minutes>=0&&raw.minutes<=1440?raw.minutes:0,
       points:Number.isInteger(raw.points)&&raw.points>=0&&raw.points<=1440?raw.points:0,active:raw.active===true};

@@ -14,7 +14,7 @@ for(const [width,height] of [[320,680],[390,844],[768,1024],[1100,750],[1440,900
   await p.click(".room-tour [data-room=loft]");
   await p.waitForFunction(()=>document.querySelector("#tour-art").getContext("2d").getImageData(150,130,1,1).data[3]>0);
   if(width===1100)await p.locator(".room-tour").screenshot({path:"cache/loft-home.png"});
-  await p.click(".fine a");
+  await p.click('nav a[href="./index.html#room-guide"]');
   assert.equal(await p.locator("#room-guide details").count(),5);
   for(const part of await p.locator("#room-guide details:not(:first-child) summary").all())await part.click();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

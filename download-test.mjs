@@ -203,7 +203,9 @@ try {
         assert.equal(await separate.locator('#phone-setup').isVisible(),true);
         await separate.click('[data-setup="pc"]');
         assert.equal(await separate.locator('#pc-setup').isVisible(),true);
-        assert.match(await separate.getByRole("link", { name: "Download signed test bundle" }).getAttribute("href"), /orbit-msix-test-894ec12\/Orbit-Setup-signed-test\.msixbundle$/);
+        assert.equal(await separate.getByRole("link",{name:"Download Orbit for Windows"}).getAttribute("href"),"https://github.com/priyanshubishtme/orbit/releases/download/orbit-desktop-1.1.0/OrbitSetup.exe");
+        assert.equal(await separate.getByRole("link",{name:"Download desktop bundle"}).getAttribute("href"),"https://github.com/priyanshubishtme/orbit/releases/download/orbit-desktop-1.1.0/Orbit.msixbundle");
+        assert.equal(await separate.locator('a[href*="signed-test.msixbundle"]').count(),0);
         assert.equal(await separate.getByRole("link", { name: "Download Windows kit" }).getAttribute("href"), "https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip");
         assert.equal(await separate.locator('[data-download]').getAttribute('href'),defaults.url);
         assert.equal(await separate.locator("#sizing").isVisible(), true);

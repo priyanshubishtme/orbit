@@ -158,6 +158,15 @@ const wss = new WebSocketServer({
   noServer: true,
   maxPayload: 32 * 1024 * 1024,
 });
+// The packaged desktop owns this server. Closing its input ends the session.
+if (process.argv.includes("--desktop-child")) {
+  process.stdin.resume();
+  process.stdin.once("end", () => {
+    for (const socket of wss.clients) socket.terminate();
+    app.close();
+    setTimeout(() => process.exit(0), 2000).unref();
+  });
+}
 let busy = false;
 // Windows may terminate only the PowerShell wrapper when its sign-in task
 // is stopped. Keep the listener's lifetime tied to that wrapper.

@@ -23,7 +23,7 @@ flowchart LR
 | Browser guest | v86 and Alpine Linux | Runs a separate 32-bit Linux guest inside the browser. Its capabilities and memory choices differ from server mode. |
 | Assistant | node-llama-cpp and Qwen models | Runs CPU inference on the local server. A separate optional provider panel sends only an explicitly submitted question to the chosen endpoint. |
 | Android companion | Android SDK Emulator and adb | Detects local SDK tools and launches an existing virtual device in a separate window. File transfer and APK installation use a native file picker and confirmation. |
-| Download page | Vite and GitHub Pages | Publishes setup instructions, the signed test bundle link and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
+| Download page | Vite and GitHub Pages | Publishes setup instructions, the online EXE and desktop bundle links and a limited preview with the local WebGL room renderer. Release metadata is read from Neon during publication, not from visitors. |
 | Web study room | JavaScript, CSS and WebRTC | Provides a phone-friendly focus room, progress charts and private circles or manual pairing without a Linux boot. Data stays in that browser's local storage. |
 
 ## Data and resources
@@ -63,3 +63,7 @@ The static room page loads the PeerJS client only when creating or joining a cir
 The circle module bounds the visible message log to 60 entries and drops a link exceeding 20 messages per three-second window. It skips sends when the transport buffer is backed up. Each participant publishes a profile only when it changes. Thumbnail canvases are reused until the room or avatar changes. Activity, tasks, pin contents, image files and private goals stay local. Only the nickname, session ID, character, room, current focus flag, daily minute total, race state, chat and explicit reports are exchanged as application data.
 
 The limits apply per circle. The client cannot enforce verified identities, accurate scores or protection against a malicious host. A service-wide deployment would need capacity testing, independent moderation and managed signaling and relays.
+
+## Windows desktop bundle
+
+The MSIX includes the desktop host, Node, QEMU, Linux images and built web assets. The packaged host selects a local port and owns its server process. User data is stored in the Orbit local application data folder. The online installer instead builds into a writable per-user installation. See [Windows packaging](WINDOWS-PACKAGING.md).

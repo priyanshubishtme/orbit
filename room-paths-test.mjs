@@ -19,9 +19,12 @@ try{
   assert.equal(await p.locator("nav").isVisible(),false);
   await p.click("#quiet");
   await p.click("#rooms-button");await p.getByText("Lakeside loft",{exact:true}).click();
-  for(const name of ["Snow lodge","City sleeper"]){
+  for(const name of ["Snow lodge","City sleeper","Observatory","Harbor studio"]){
     await p.click("#rooms-button");await p.getByText(name,{exact:true}).click();
   }
+  await p.click("#rankButton");
+  assert.match(await p.innerText("#network"),/Create or join/);
+  await p.keyboard.press("Escape");
   await p.click("#character-button");await p.getByText("Ember",{exact:true}).click();
   await p.screenshot({path:"cache/express.png"});
   await p.click("#boardOpen");

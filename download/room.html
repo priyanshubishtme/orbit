@@ -18,7 +18,7 @@
         <time id="clock"></time>
         <button id="wallet" data-open="progress"><i data-icon="Coins"></i><span id="coins">0</span></button>
       </header>
-      <div class="socialBar"><button id="quiet" aria-pressed="false">Hide tools</button><button id="social">Study circle <span id="count"></span></button><a class="helpLink" href="./index.html#room-guide" target="_blank" rel="noopener" aria-label="Room guide in a new tab">Guide ↗</a><button id="liveMic" hidden>End mic</button></div>
+      <div class="socialBar"><button id="quiet" aria-pressed="false">Hide tools</button><button id="social">Study circle <span id="count"></span></button><button id="rankButton">Leaderboard</button><a class="helpLink" href="./index.html#room-guide" target="_blank" rel="noopener" aria-label="Room guide in a new tab">Guide ↗</a><button id="liveMic" hidden>End mic</button></div>
       <nav>
         <button id="rooms-button" aria-label="Change room"><i data-icon="House"></i>Rooms</button>
         <button id="character-button" aria-label="Choose character"><i data-icon="UserRound"></i>Character</button>
@@ -92,7 +92,7 @@
         <div class="row"><input id="invite" aria-label="Circle code" maxlength="12" placeholder="12-character code"><button id="joinRoom">Join circle</button></div>
         <small>PeerJS Cloud handles introductions. Direct connections can expose network addresses. Reports go to the host only. Leave if you feel unsafe. For two people you can also use Partner.</small>
       </div>
-      <div class="row"><span id="network" role="status"></span><button id="cancel" hidden>Leave circle</button></div>
+      <div class="row"><span id="network" role="status" tabindex="-1"></span><button id="cancel" hidden>Leave circle</button></div>
       <section id="party" hidden>
         <div class="row"><code id="code"></code><button id="copyCode">Copy code</button></div>
         <div class="race">
@@ -102,7 +102,7 @@
             <button id="raceToggle">Start race</button>
           </div>
         </div>
-        <div class="circleGrid"><section><h3>Circle leaderboard</h3><small>Today · self-reported focus minutes</small><div id="ranking"></div></section>
+        <div class="circleGrid"><section><h3>Circle leaderboard</h3><small>Today · self-reported focus minutes</small><div id="ranking" tabindex="-1"></div></section>
         <section><h3>Room chat</h3><div id="messages" role="log"></div>
         <form class="row" id="chatForm"><input id="chatLine" maxlength="280" aria-label="Circle message" placeholder="Send a message"><button>Post</button></form>
         <div id="voice" class="row"></div><output id="callStats" hidden></output><audio controls id="listen"></audio>

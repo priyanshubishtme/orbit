@@ -1,22 +1,16 @@
 # Install Orbit on Windows
 
-Orbit is an unsigned source kit for 64-bit Windows. It runs inside Windows and keeps the checkout folder. The first installation needs internet access and developer tools. The Windows kit includes a prebuilt `cache/desktop/Orbit.exe`, but it is not standalone: run setup before opening it. The source-only GitHub ZIP has no executable; setup builds one.
+## Windows downloads
 
-## Experimental online installer
+Open the [Windows setup page](https://priyanshubishtme.github.io/orbit/setup.html) and choose **Download Orbit for Windows**. Open `OrbitSetup.exe`, review the data estimate and consent to the downloads. The progress bar shows the current stage, elapsed time and an estimated time remaining. Expand **Show details** for the setup log.
 
-### Signed MSIX test bundle
+The online installer includes Node, Python and 7-Zip and downloads Linux, QEMU, app dependencies and WebView2 when needed. Allow roughly 1–2 GB of network data and at least 5 GB of free disk space. Actual usage varies. Close Orbit before updating. The installer retains the previous installation as a backup, which can contain personal data.
 
-The [signed test bundle](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-msix-test-894ec12) is an x64 MSIX containing Orbit Setup. Its SHA-256 is `9f54df7720f705c7d578c3712190eaff3414f3e1ec1639036cdda1c41ee234d0`. The bundle signature verifies and Windows registered `Orbit.Setup` version `1.0.0.0` on the development PC. The certificate subject is `CN=85434AF5-74BD-4E8F-90F0-13F9EA1270DE`, a self-signed test identity. Another PC must explicitly trust the release's public `.cer` certificate before it can install the bundle. Keep the private signing key private. Opening the installed Setup app and completing a clean PC installation have not been verified. This MSIX installs the Setup app, which then downloads and installs Orbit into the user's local Programs folder.
+The separate desktop MSIX bundle contains the app and Linux runtime. It is unsigned and uses a development identity. It requires the publisher's matching identity and appropriate signing before installation or Store submission. The earlier signed Orbit Setup test bundle contains the setup program, not the desktop app. See [Windows packaging](WINDOWS-PACKAGING.md).
 
-For a Windows signing tool that asks for an MSIX or MSIXBundle, build an unsigned `Orbit-Setup.msixbundle` with `npm run package:msix`. The bundle contains the same online `OrbitSetup.exe`, with a Windows desktop app identity and Orbit logo. The default publisher is `CN=Priyanshu Bisht`; it must match the subject of the certificate used for signing. To set a different identity, run `powershell -NoProfile -ExecutionPolicy Bypass -File native/package-msix.ps1 -Publisher 'CN=Your Certificate Subject'`. The build uses Microsoft.Windows.SDK.BuildTools 10.0.28000.3231 extracted under ignored `cache/sdk-buildtools`, and writes the bundle under ignored `cache/`. Signing and an actual MSIX install remain separate checks. The package launches the online setup app, so internet access and the setup requirements below still apply.
+## Source installation
 
-If a signing tool reports `SignerSign() failed (0x8007000B)`, check **Event Viewer → Applications and Services Logs → Microsoft → Windows → AppxPackagingOM → Operational**. Event 150 identifies a mismatch between the package publisher and certificate subject. Rebuild with `-Publisher` set to the certificate's exact subject before signing. A self-signed test certificate may sign successfully yet still be untrusted for installation or public distribution. Use a trusted publisher certificate for the public release.
-
-Download `OrbitSetup-experimental.exe` from the [experimental release](https://github.com/priyanshubishtme/orbit/releases/tag/orbit-setup-beta-894ec12). It is an unsigned, early Windows x64 installer. It bundles Node.js, Python and 7-Zip, and downloads QEMU, Linux packages, JavaScript dependencies and WebView2 if needed. Internet is required. It installs per user to `%LOCALAPPDATA%\Programs\Orbit`; it does not replace Windows. The optional Nora model downloads separately. The installer has been tested in isolated folders on the developer's PC, not on a clean Windows installation; expect Windows to show an unsigned-app warning.
-
-Before running it, save work, close Orbit and stop its existing local server. The installer refuses to proceed if Orbit or port 4180 is in use, or if its target exists without an Orbit installation marker. On update it copies the existing installation into a staging directory, builds there, then retains the previous copy in an `Orbit-backup-*` folder next to the installation. Allow enough free space for a full extra copy, including virtual drives and downloaded models. Those backups contain your private data; keep them private and manage them yourself. If the computer loses power during the final folder swap, restore the retained backup before retrying. Existing shortcuts to another checkout are left alone.
-
-Developers can build the experimental executable with `npm run installer:experimental` from a clean, committed checkout. It produces ignored files in `cache/`. `npm run verify:one-click` tests a fresh online install and update in an isolated folder without shortcuts; it downloads hundreds of megabytes and can retain multiple large folders in `cache/`.
+The instructions below apply to building from the source kit. The online EXE supplies its own private Node, Python and 7-Zip runtimes.
 
 ## Before installing
 

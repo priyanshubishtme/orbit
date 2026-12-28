@@ -18,6 +18,7 @@ const characters = [
 rooms.push({id:"snow",name:"Snow lodge",detail:"Read beside the hearth"},{id:"train",name:"City sleeper",detail:"Evening lights on the rails"});
 characters.push({id:"sky",name:"Sky",detail:"Headphones and a hoodie"},{id:"ember",name:"Ember",detail:"Scarf and reading glasses"});
 rooms.push({id:"dorm",name:"Dorm",detail:"A bed by the window",price:15},{id:"tea",name:"Tea house",detail:"A golden reading nook",price:40});
+rooms.push({id:"observatory",name:"Observatory",detail:"A telescope under the stars"},{id:"harbor",name:"Harbor studio",detail:"A waterside desk with sailboats"});
 characters.push({id:"iris",name:"Iris",detail:"Violet and starlight",price:25});
 const todayKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
 function load() {
