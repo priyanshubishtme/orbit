@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#faf9f5">
   <link rel="icon" href="./assets/orbit-Dl8FefG2.svg">
   <title>Try Orbit · Orbit</title>
-  <script type="module" crossorigin src="./assets/index-DpGJ1_FK.js"></script>
+  <script type="module" crossorigin src="./assets/index-BuoulD-2.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-Ci3VLxZJ.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-B7r0WhOt.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-eB3M6wm3.css">
 <style>body[data-page] main > * {display:none!important}
 body[data-page] main > :is(.hero) {display:grid!important}
 body[data-page="setup"] #install > aside {display:none}
@@ -29,11 +29,12 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
   <a class="brand" href="./index.html"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20role='img'%20aria-label='Orbit'%3e%3cdefs%3e%3clinearGradient%20id='space'%20x2='.75'%20y2='1'%3e%3cstop%20stop-color='%2345487d'/%3e%3cstop%20offset='1'%20stop-color='%23141938'/%3e%3c/linearGradient%3e%3clinearGradient%20id='arc'%20x2='.8'%20y2='.5'%3e%3cstop%20stop-color='%23a7ffdd'/%3e%3cstop%20offset='1'%20stop-color='%2377c6fa'/%3e%3c/linearGradient%3e%3c/defs%3e%3crect%20width='64'%20height='64'%20rx='18'%20fill='url(%23space)'/%3e%3ccircle%20cx='32'%20cy='32'%20r='16'%20fill='none'%20stroke='%23fff9e8'%20stroke-width='5.2'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='%231b2144'%20stroke-width='7'%20stroke-linecap='round'/%3e%3cpath%20d='M14%2033C-9%2065%2051%2033%2055%2017Q57%2010%2045%2015'%20fill='none'%20stroke='url(%23arc)'%20stroke-width='3.7'%20stroke-linecap='round'/%3e%3ccircle%20cx='49'%20cy='17'%20r='5.5'%20fill='%23ffc682'/%3e%3c/svg%3e" alt="" width="39" height="39">Orbit</a>
   <nav aria-label="Main navigation">
     <a href="./room.html">Study room</a>
-    <a href="./requirements.html">Requirements</a>
+    <a href="./index.html#room-guide">Guide</a>
     <a href="./setup.html">Download</a>
+    <a href="./requirements.html">Requirements</a>
     <a href="./preview.html#preview" aria-current="page">Preview</a>
     <a href="./developers.html">Developers</a>
-    <a href="./index.html#feedback">Feedback</a>
+
   </nav>
   <a class="github" href="https://github.com/priyanshubishtme/orbit">GitHub <i data-icon="external"></i></a>
 </header>
@@ -45,11 +46,11 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
       <p>Pick a character, set a timer and study with a friend from your phone or laptop. Get the Windows desktop for Linux, projects and Nora.</p>
       <div class="buttons">
         <a class="cta" href="./room.html"><i data-icon="play"></i>Try the study room</a>
-        <a class="try" href="./setup.html"><i data-icon="monitor"></i>Windows setup</a>
+        <a class="try" href="./setup.html"><i data-icon="download"></i>Windows setup</a>
         <a class="try" href="./preview.html#preview"><i data-icon="play"></i>Try the preview</a>
 
       </div>
-      <div class="fine">No installation needed for the room <span>·</span> <a href="./index.html#room-guide">Room guide</a></div>
+      <div class="fine">Web room · no install <span>·</span> <a href="./setup.html">Windows setup guide</a> <span>·</span> <a href="./index.html#feedback">Feedback</a></div>
     </div>
     <div class="showcase">
       <div class="orbit-line"></div><div class="orbit-line other"></div>
@@ -146,6 +147,12 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
       <span>Suggested guest RAM</span>
       <strong id="suggested">1024 MiB</strong>
       <p id="recommend">Choose Server in Settings → System for up to two Linux windows. Start with a few browser tabs and open Nora as needed.</p>
+      <div class="allocation" aria-label="Suggested guest share of selected PC memory">
+        <div class="allocation-bar" role="img" aria-label="Guest 1 GiB of 8 GiB"><span id="guest-share"></span></div>
+        <div class="allocation-legend"><span>● Linux guest</span><span>● Other host use</span></div>
+        <small id="allocation-text">1 GiB guest · 7 GiB for Windows and other apps</small>
+        <small>Planning estimate, not a live memory reading. Orbit and Windows need additional headroom.</small>
+      </div>
     </div>
   </section>
   <section class="setup" id="install">
@@ -153,17 +160,25 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
       <div class="tag">Installation</div>
       <h2>Install Orbit</h2>
       <p>Orbit runs on your existing Windows desktop. Setup builds the app on your PC. It leaves Windows installed and creates no disk partitions.</p>
-      <p class="setup-lead">Start by checking <a href="./requirements.html#requirements">your device</a> and <a href="./setup.html#sizing">choosing guest memory</a>. Choose the signed test bundle or build from the Windows kit below.</p>
+      <p class="setup-lead">Check <a href="./requirements.html">your device</a> first. You’ll choose Linux memory, apps and optional tools inside Orbit.</p>
+      <div class="setup-download">
+        <a class="cta" href="https://github.com/priyanshubishtme/orbit/releases/download/orbit-desktop-1.1.0/OrbitSetup.exe"><i data-icon="download"></i>Download Orbit for Windows</a>
+        <p>OrbitSetup.exe · x64 · about 58 MB · unsigned</p>
+        <p>Plan for roughly 1–2 GB of additional downloads on a first install. Actual usage varies. Windows may show an unknown publisher warning.</p>
+      </div>
+      <div class="bundle-download">
+        <div><strong>Desktop MSIX bundle</strong><p>Orbit app for x64 Windows · about 342 MB. This bundle is unsigned and requires the matching publisher identity and signing before installation or Store submission. It includes the Linux runtime.</p></div>
+        <a class="try" href="https://github.com/priyanshubishtme/orbit/releases/download/orbit-desktop-1.1.0/Orbit.msixbundle"><i data-icon="download"></i>Download desktop bundle</a>
+      </div>
       <div class="install-choice" role="group" aria-label="Installation path">
         <button type="button" aria-pressed="true" data-setup="pc">Windows desktop</button>
         <button type="button" aria-pressed="false" data-setup="phone">Add Android</button>
       </div>
       <div id="pc-setup">
-      <p>The signed test bundle installs an Orbit Setup app. Open it and choose <b>Install or update</b> to download the desktop and Linux components. Its self-signed certificate must be trusted on this PC. The steps below apply to the source kit.</p>
       <ol>
-        <li><h3>Download and prepare</h3><p>Check <a href="./requirements.html#requirements">device requirements</a> and install the listed tools. Download the Windows kit, select <b>Extract All</b>, and keep the extracted Orbit folder in a permanent writable location.</p></li>
-        <li><h3>Check your PC</h3><p>Run <code>Check Orbit.cmd</code> in the extracted folder. Follow any FIX messages and the installation guide. Setup will install Microsoft's WebView2 Runtime if it is missing.</p></li>
-        <li><h3>Build and launch</h3><p>Double-click <code>Install Orbit.cmd</code> in the extracted folder. It checks dependencies, downloads verified guest files, builds Orbit and creates shortcuts. Wait for “Ready” and launch <b>Orbit</b> from Start.</p></li>
+        <li><h3>Open OrbitSetup.exe</h3><p>Save your work and close Orbit before updating. The EXE includes private copies of Node, Python and 7-Zip.</p></li>
+        <li><h3>Approve the downloads</h3><p>Review the data estimate and tick the consent box. Choose <b>Install or update</b>. Setup checks WebView2, downloads the required components and builds Linux on your PC.</p></li>
+        <li><h3>Follow the progress bar</h3><p>Elapsed time is measured. The remaining time is estimated from completed stages and can change during large transfers. Open <b>Show details</b> to see the current operation.</p></li>
       </ol>
       <p>Start Orbit, wait for <b>Linux online</b>, then open Terminal and run <code>uname -m</code>. The default Windows server reports <code>x86_64</code>. Press F11 to switch between a full desktop and a window.</p>
       <p><a href="https://github.com/priyanshubishtme/orbit/blob/main/INSTALL.md">Step-by-step setup, updates and repairs ↗</a></p>
@@ -175,10 +190,7 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
           <li><h3>Open Store → Android</h3><p>Choose the phone, start it and refresh devices after boot. Install a trusted Android APK or copy a file to Downloads. Back up files before deleting the virtual device. This flow has not yet been verified with a real emulator on the developer's PC.</p></li>
         </ol>
       </div>
-      <p class="kit-note">Windows x64 · internet required for setup</p>
-      <a class="cta" href="https://github.com/priyanshubishtme/orbit/releases/download/orbit-msix-test-894ec12/Orbit-Setup-signed-test.msixbundle"><i data-icon="download"></i>Download signed test bundle</a>
-      <p class="package-explainer">This bundle opens Orbit Setup, which downloads and installs the desktop and Linux components. It is signed with a self-signed test certificate. Windows must trust that certificate on each device before installation. <a href="https://github.com/priyanshubishtme/orbit/releases/tag/orbit-msix-test-894ec12">Read release details and get the public certificate ↗</a></p>
-      <p class="kit-note">Build from source</p>
+      <p class="kit-note">Developer downloads</p>
       <a class="try" href="https://priyanshubishtme.github.io/orbit/Orbit-Windows-Source.zip"><i data-icon="download"></i>Download Windows kit</a>
       <p class="package-explainer">The kit includes source, setup scripts and a prebuilt <code>Orbit.exe</code>. It is not a standalone app: run <code>Install Orbit.cmd</code> first to install dependencies, build the Linux guests and create shortcuts. Keep the extracted folder. Alternatively, get the <a data-download href="https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip">source-only ZIP</a>.</p>
     </div>
@@ -189,7 +201,7 @@ body[data-page] nav a[aria-current="page"]{color:var(--violet);font-weight:700}<
         <dt>Operating system</dt><dd>64-bit Windows on an Intel or AMD PC. Use Windows 11 with <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a>, Windows tar and the .NET Framework 4.x compiler.</dd>
         <dt>Memory</dt><dd>8 GB host RAM recommended, 16 GB for more tabs or a 4 GiB guest. Linux starts at 1 GiB by default. Choose 512 MiB for shell and Python only.</dd>
         <dt>Disk &amp; network</dt><dd>Allow 5 GB free for setup, plus any optional virtual drive. First setup needs internet. Nora’s optional model downloads about 491 MB.</dd>
-        <dt>Developer tools</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
+        <dt>Source builds only</dt><dd><a href="https://nodejs.org/en/download">Node.js 24+</a> with npm, <a href="https://www.python.org/downloads/windows/">Python 3.11+</a> on PATH and <a href="https://www.7-zip.org/">7-Zip</a> or QEMU. Setup can extract QEMU locally with 7-Zip.</dd>
       </dl>
       <a class="requirement-next" href="./setup.html">Continue to Windows setup →</a>
     </aside>
