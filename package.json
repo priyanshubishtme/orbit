@@ -14,6 +14,7 @@
     "installer:experimental": "python native/build-installer.py",
     "package:setup-msix": "powershell -NoProfile -ExecutionPolicy Bypass -File native/package-msix.ps1",
     "package:msix": "npm run desktop:stage && python native/store.py",
+    "verify:bundle": "node native/store-smoke.mjs",
     "installer:windows": "python native/build-installer.py",
     "verify:one-click": "powershell -NoProfile -ExecutionPolicy Bypass -File native/one-click-test.ps1",
     "verify:runtime": "node native/runtime-test.mjs",

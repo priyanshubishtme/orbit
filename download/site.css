@@ -168,6 +168,13 @@ header .github{background:#262942;color:white;border:0}header .github:hover{back
 .bundle-download{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#f1effc}
 .bundle-download strong{font-size:1.08rem}
 .bundle-download .try{flex:none;background:#fffdf8}
+.allocation{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.allocation-bar{height:16px;background:#d7d8e4;border-radius:20px;overflow:hidden}
+#guest-share{display:block;width:12.5%;height:100%;background:#6154c5;transition:width .2s ease}
+.allocation-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;font-weight:650;margin:7px 0}
+.allocation-legend span:first-child{color:#5145b9}.allocation-legend span:last-child{color:#64677b}
+.allocation small{font-size:.8rem;color:var(--muted)}
+.allocation small{display:block}
 @media(max-width:740px){.bundle-download{align-items:start;flex-direction:column}}
 @media(max-width:970px){
   header{gap:12px;padding-inline:12px}

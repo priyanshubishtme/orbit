@@ -1,5 +1,20 @@
 # Orbit verification
 
+## Windows downloads and study room
+
+- The online EXE now asks for download consent and shows the current stage, elapsed time and estimated time remaining. The estimate can change while downloads and builds run.
+- The separate x64 desktop MSIX bundle contains Orbit and its Linux runtime. It is unsigned and uses a development identity. It has not been installed through the Microsoft Store or submitted for certification. The older signed test bundle contains Orbit Setup.
+- The setup page offers both downloads. The hardware guide now shows the suggested guest share of host RAM. This is a planning estimate and does not measure current memory use.
+- The web room adds Observatory and Harbor studio and a direct entry to the circle leaderboard. The leaderboard uses self-reported completed focus minutes. Real cross-network voice and large public deployments still require independent testing.
+
+### Checks performed
+
+- `npm run verify:one-click -- -SeedFixture cache/exe-test-seed` passed isolated install, update, data preservation and unmanaged-folder checks. This used cached QEMU and Linux inputs. A clean online install on a separate PC remains unverified.
+- `npm run verify:gui` rendered XCalc, XClock and XTerm in the Linux guest.
+- The desktop bundle built and its package structure and entry point were checked. The staged runtime served the web pages and catalog, booted Linux and ran `uname -m` and a shell command. The full installed MSIX lifecycle remains unverified.
+- `npm run verify:web-room` passed room interactions and layout checks at 320, 390, 768, 1100 and 1440 pixels.
+- `npm run verify:site` passed in Chromium, Firefox and WebKit, including the memory guide and download links.
+
 ## Web circle release evidence
 
 **Status — limited beta.** One Windows PC and one active Wi-Fi route were available. Independent-provider speech testing, mobile handoff and service-wide concurrency remain unverified. Follow the [two-network acceptance check](CIRCLE-TESTING.md) before describing this as production-validated.

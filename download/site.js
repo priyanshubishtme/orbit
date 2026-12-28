@@ -278,6 +278,10 @@ for (const b of memoryButtons) {
     const [ram,details]=setups[b.dataset.gb];
     $("#suggested").textContent=ram;
     $("#recommend").textContent=details;
+    const total=Number(b.dataset.gb),guest=parseInt(ram,10)/1024;
+    $("#guest-share").style.width=100*guest/total+"%";
+    $(".allocation-bar").setAttribute("aria-label",`Guest ${guest} GiB of ${total} GiB`);
+    $("#allocation-text").textContent=`${guest} GiB guest · ${total-guest} GiB for Windows and other apps`;
   };
 }
 

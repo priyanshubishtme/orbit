@@ -40,3 +40,5 @@ The packaged desktop starts its own local server and writes user data under the 
 ## Verification
 
 Run `npm run verify:one-click` to test an isolated install and update. It needs internet and can retain several large test folders. Run `npm run verify:gui` for the Linux graphical guest and `npm run verify:web-room` and `npm run verify:site` for browser checks. See [REPORT.md](REPORT.md) for results and remaining limitations.
+
+After building a bundle, run `npm run verify:bundle -- cache/store-XXXX/app` with the build directory printed by the packager. This starts the packaged Node server using a separate data folder, opens the bundled web pages, searches the catalog and boots the real Linux shell. The test folder is retained under `cache/`.

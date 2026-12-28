@@ -79,8 +79,15 @@ manifest=f'''<?xml version="1.0" encoding="utf-8"?>
 (stage/"AppxManifest.xml").write_text(manifest,encoding="utf8")
 msix=package/"Orbit-x64.msix"
 output=work/"Orbit.msixbundle"
-run(sdk,"pack","/d",stage,"/p",msix,"/o")
-run(sdk,"bundle","/d",package,"/p",output,"/o")
+with (work/"pack.log").open("w",encoding="utf8") as log:
+    for command in [
+        [sdk,"pack","/d",stage,"/p",msix,"/o"],
+        [sdk,"bundle","/d",package,"/p",output,"/o"],
+    ]:
+        print("Running",command[1],flush=True)
+        result=subprocess.run(command,cwd=root,stdout=log,stderr=subprocess.STDOUT)
+        if result.returncode:
+            raise RuntimeError("Packaging failed. See "+str(work/"pack.log"))
 with zipfile.ZipFile(output) as bundle:
     assert bundle.testzip() is None and "Orbit-x64.msix" in bundle.namelist()
 with zipfile.ZipFile(msix) as app:

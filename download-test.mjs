@@ -198,6 +198,7 @@ try {
         for (const [gb, ram] of [[4,512],[16,2048],[8,1024]]){
           await separate.click('[data-gb="'+gb+'"]');
           assert.equal(await separate.innerText("#suggested"),ram+" MiB");
+          assert.equal(await separate.locator(".allocation-bar").getAttribute("aria-label"),`Guest ${ram/1024} GiB of ${gb} GiB`);
         }
         await separate.click('[data-setup="phone"]');
         assert.equal(await separate.locator('#phone-setup').isVisible(),true);
