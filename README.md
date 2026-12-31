@@ -2,6 +2,10 @@
 
 The [Windows setup page](https://priyanshubishtme.github.io/orbit/setup.html) offers the online EXE and a separate desktop MSIX bundle. The desktop bundle is unsigned and uses a development identity. Store publication requires the publisher's Partner Center identity and certification. See [Windows packaging](WINDOWS-PACKAGING.md) for the distinction and build steps.
 
+**Where to start**
+
+Start with one study session and a local note. Check that progress survives a restart before importing more material. If distributing a build, review [component notices](NOTICES.md) and bundled software separately.
+
 [Download and setup](https://priyanshubishtme.github.io/orbit/) · [Interactive web preview](https://priyanshubishtme.github.io/orbit/#preview) · [Windows source ZIP](https://github.com/priyanshubishtme/orbit/archive/refs/heads/main.zip) · [Developer guide](https://priyanshubishtme.github.io/orbit/#developers)
 
 [Installation](https://priyanshubishtme.github.io/orbit/setup.html) · [Requirements](https://priyanshubishtme.github.io/orbit/requirements.html) · [Preview page](https://priyanshubishtme.github.io/orbit/preview.html) · [Developer page](https://priyanshubishtme.github.io/orbit/developers.html)
@@ -209,3 +213,7 @@ Both guests have a real terminal. The server includes three offline X11 apps and
 [v86](https://github.com/copy/v86) uses the [BSD two-clause license](https://github.com/copy/v86/blob/master/LICENSE). Its notice is copied into dist/vm/v86-license.txt. The Alpine guest, Linux kernel, BusyBox, Python, SeaBIOS and VGA BIOS have their own licenses. Upstream sources include [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports), [Linux](https://kernel.org/) and [v86 firmware](https://github.com/copy/v86/tree/3d290f2/bios). Generated images are excluded from Git. Review corresponding source and notice obligations before redistributing builds.
 
 See [NOTICES.md](NOTICES.md), DECISIONS.md, REPORT.md and TODO.md for project scope, testing and known limits.
+
+## Code reuse
+
+The [MIT license](LICENSE) applies to original source code contributed by Priyanshu Bisht and participating collaborators who authorized this license. This grant excludes third-party code, artwork, media, fonts, model weights, datasets, personal documents and branding. Existing notices and attribution requirements remain in effect.
